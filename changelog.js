@@ -4,19 +4,6 @@
 
 module.exports = [
   {
-    date: '2026-11-29',
-    items: [
-      { commit: '', type: 'improved', title: 'Mobile-first UI refresh across all screens',
-        details: [
-          'The entire app now loads the Inter typeface for sharper, cleaner text on all screens.',
-          'Buttons, form inputs and select boxes are at least 44 × 44 dp on phones, meeting iOS and Android touch-target guidelines so they are easier to tap in the field.',
-          'The site punch-in, attendance check-in, leave application and other key modals now open as full-screen sheets on small phones so there is more room to fill in details without zooming.',
-          'Cards across every page have a consistent shadow, padding and corner radius for a unified look on both desktop and mobile.',
-          'The active sidebar link and bottom navigation tab are now highlighted in the brand red so it is always clear which section you are in.',
-        ] },
-    ],
-  },
-  {
     date: '2026-11-27',
     items: [
       { commit: '', type: 'improved', title: 'Site punch-in now records a voice note instead of typed remarks',
