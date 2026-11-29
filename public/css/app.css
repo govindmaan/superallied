@@ -1,0 +1,229 @@
+/* ══ Super Allied – elevate layer ═════════════════════════════════════════
+   Loads after Bootstrap + style.css. Keeps token overrides and UI polish in
+   one place. PDF/print templates keep their own inline styles on purpose.
+   Target: 390 px iPhones as primary device. ≤ 250 lines. */
+
+/* ── Refined brand tokens ───────────────────────────────────────── */
+:root {
+  /* Warmer red that pops on OLED/AMOLED screens */
+  --sa-brand:        #d32f2f;
+  --sa-brand-hover:  #b71c1c;
+  --sa-brand-shadow: rgba(211, 47, 47, .30);
+
+  /* Elevation scale — consistent shadow depth */
+  --sa-elev-1: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
+  --sa-elev-2: 0 4px 14px rgba(0,0,0,.09), 0 2px 4px rgba(0,0,0,.04);
+  --sa-elev-3: 0 10px 28px rgba(0,0,0,.12), 0 4px 10px rgba(0,0,0,.05);
+
+  /* Shape – slightly larger radii for a friendly, modern look */
+  --sa-radius-sm: 7px;
+  --sa-radius:    10px;
+  --sa-radius-lg: 14px;
+
+  /* Bootstrap focus ring wired to the brand */
+  --bs-focus-ring-color:  rgba(211, 47, 47, .25);
+  --bs-focus-ring-width:  3px;
+  --bs-focus-ring-blur:   0;
+}
+
+/* ── Typography ─────────────────────────────────────────────────── */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04";
+}
+
+/* ── Cards ───────────────────────────────────────────────────────── */
+.card {
+  border: none !important;
+  box-shadow: var(--sa-elev-1) !important;
+  border-radius: var(--sa-radius-lg) !important;
+}
+.card-header {
+  background: var(--sa-surface) !important;
+  border-bottom: 1px solid var(--sa-border) !important;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 14px 20px !important;
+  border-radius: var(--sa-radius-lg) var(--sa-radius-lg) 0 0 !important;
+}
+.shadow-sm { box-shadow: var(--sa-elev-1) !important; }
+
+/* ── Buttons ─────────────────────────────────────────────────────── */
+.btn {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border-radius: var(--sa-radius) !important;
+  transition: transform .12s ease, box-shadow .15s ease, background .15s ease;
+}
+.btn:active:not(:disabled) { transform: scale(.97); }
+/* Touch-target: at least 44 × 44 dp on phones */
+@media (max-width: 991.98px) {
+  .btn:not(.btn-sm):not(.btn-xs):not(.btn-link):not(.round-btn):not(.pw-toggle) {
+    min-height: 44px;
+  }
+}
+/* Brand primary */
+.btn-danger, .btn-danger:focus {
+  background: var(--sa-brand) !important;
+  border-color: var(--sa-brand) !important;
+}
+.btn-danger:hover {
+  background: var(--sa-brand-hover) !important;
+  border-color: var(--sa-brand-hover) !important;
+  box-shadow: 0 4px 12px var(--sa-brand-shadow) !important;
+}
+.btn-outline-danger { color: var(--sa-brand) !important; border-color: var(--sa-brand) !important; }
+.btn-outline-danger:hover { background: var(--sa-brand) !important; }
+
+/* ── Form controls ───────────────────────────────────────────────── */
+.form-control, .form-select {
+  border-radius: var(--sa-radius) !important;
+  border-color: var(--sa-border);
+  font-size: 15px;
+  padding: 10px 14px;
+}
+@media (max-width: 991.98px) {
+  .form-control:not(.form-control-sm):not(.form-control-lg),
+  .form-select:not(.form-select-sm):not(.form-select-lg) {
+    min-height: 44px;
+  }
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--sa-brand);
+  box-shadow: 0 0 0 3px var(--bs-focus-ring-color);
+}
+.form-label { font-weight: 600; font-size: 13px; margin-bottom: 5px; color: var(--sa-text); }
+
+/* ── Tables ──────────────────────────────────────────────────────── */
+.table th {
+  background: #f8f9fa;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--sa-text-muted);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.table-hover > tbody > tr:hover > * {
+  background-color: rgba(211, 47, 47, .035) !important;
+}
+.table-responsive { border-radius: var(--sa-radius-lg); overflow: hidden; }
+
+/* ── Page headers ────────────────────────────────────────────────── */
+.page-header {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--sa-border);
+  margin-bottom: 20px;
+}
+.page-header h4, .page-header h5 {
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+/* ── Modals — slide-up bottom sheet on small phones ─────────────── */
+@media (max-width: 575.98px) {
+  .modal.fade .modal-dialog:not(.modal-fullscreen):not(.modal-fullscreen-sm-down) {
+    transform: translateY(60px);
+    margin: 0;
+    max-width: 100vw;
+  }
+  .modal.show .modal-dialog:not(.modal-fullscreen):not(.modal-fullscreen-sm-down) {
+    transform: translateY(0);
+  }
+  .modal-dialog:not(.modal-fullscreen):not(.modal-fullscreen-sm-down) .modal-content {
+    border-radius: 20px 20px 0 0;
+    border: none;
+    box-shadow: 0 -4px 24px rgba(0,0,0,.18);
+    max-height: 90svh;
+    overflow-y: auto;
+  }
+  .modal:not(.modal-fullscreen):not(.modal-fullscreen-sm-down) {
+    --bs-modal-margin: 0;
+  }
+  .modal .modal-dialog.modal-dialog-centered:not(.modal-fullscreen) {
+    align-items: flex-end;
+    min-height: 100%;
+  }
+}
+
+/* ── Empty states ────────────────────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--sa-text-muted);
+}
+.empty-state .empty-icon {
+  font-size: 3rem;
+  margin-bottom: 14px;
+  opacity: .35;
+  display: block;
+}
+.empty-state .empty-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--sa-text);
+  margin-bottom: 6px;
+}
+.empty-state .empty-sub { font-size: 14px; }
+
+/* ── Dashboard tiles ─────────────────────────────────────────────── */
+.tile {
+  border-radius: var(--sa-radius-lg) !important;
+  box-shadow: var(--sa-elev-1) !important;
+  transition: transform .15s ease, box-shadow .15s ease !important;
+}
+.tile:hover, .tile:active {
+  transform: translateY(-3px) !important;
+  box-shadow: var(--sa-elev-2) !important;
+}
+@media (max-width: 575.98px) {
+  .tile { padding: 16px 10px !important; min-height: 100px !important; }
+  .tile-icon { font-size: 1.75rem !important; margin-bottom: 5px !important; }
+  .tile-label { font-size: 13px !important; }
+}
+
+/* ── KPI / stat cards ────────────────────────────────────────────── */
+.kpi { padding: 16px 20px !important; }
+.stat-chip {
+  border-radius: var(--sa-radius);
+  font-weight: 600;
+  padding: 5px 14px;
+  font-size: 12px;
+}
+
+/* ── Sidebar: active links use the brand accent ──────────────────── */
+.brand-logo { border-radius: var(--sa-radius) !important; }
+#sidebar .sb-link.active {
+  background: rgba(211, 47, 47, .18) !important;
+  color: #fff !important;
+  font-weight: 600;
+}
+#sidebar .sb-top-link.active {
+  background: rgba(211, 47, 47, .18) !important;
+}
+#sidebar .sb-section-hdr.has-active { color: rgba(255,255,255,.95); }
+
+/* ── Bottom nav: brand accent for active tab ─────────────────────── */
+@media (max-width: 991.98px) {
+  .bn-item.active { color: var(--sa-brand) !important; }
+  .bn-center .bn-icon {
+    background: var(--sa-brand) !important;
+    box-shadow: 0 6px 18px var(--sa-brand-shadow) !important;
+  }
+}
+
+/* ── Focus rings ─────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 3px solid var(--sa-brand) !important;
+  outline-offset: 2px !important;
+}
+.btn:focus-visible, .form-control:focus-visible, .form-select:focus-visible {
+  box-shadow: 0 0 0 3px var(--bs-focus-ring-color) !important;
+  outline: none !important;
+}
+
+/* ── Smooth scroll (honours reduced-motion) ──────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
