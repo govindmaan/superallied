@@ -104,6 +104,13 @@ function getPositionPermissions(positionCode, roleOverride) {
   return getUserPermissions(roleOverride || '');
 }
 
+// Send an in-app + push + WhatsApp notification to every admin and manager.
+function notifyAdmins(title, body = '', url = '/') {
+  const admins = db.prepare("SELECT id FROM users WHERE role IN ('admin','manager') AND is_hr_active=1").all();
+  admins.forEach(a => createNotification(a.id, title, body, 'info', url));
+  require('../lib/whatsapp').sendToAdmin(`*${title}*\n${body}`);
+}
+
 // In-app notification, also pushed to the user's phones/browsers that have notifications on
 function createNotification(userId, title, body = '', type = 'info', link = '') {
   try {
@@ -261,4 +268,4 @@ function nextEmployeeCode() {
   return String(Math.max(EMP_CODE_START, (r?.m || 0) + 1));
 }
 
-module.exports = { nextEmployeeCode, getSettings, getFY, today, nextQuotationNumber, nextSpareQuotationNumber, nextChallanNumber, numberToWords, calcQuotation, formatINR, createNotification, getUserPermissions, getPositionPermissions, auditLog, nextEnquiryNumber, nextEnquiryQuotationNumber, getEnquiryTimeline, checkFollowupNotifications, nextExpenseNumber, nextComplaintNumber, routeLeadByDistrict, EMP_CODE_START };
+module.exports = { nextEmployeeCode, getSettings, getFY, today, nextQuotationNumber, nextSpareQuotationNumber, nextChallanNumber, numberToWords, calcQuotation, formatINR, createNotification, notifyAdmins, getUserPermissions, getPositionPermissions, auditLog, nextEnquiryNumber, nextEnquiryQuotationNumber, getEnquiryTimeline, checkFollowupNotifications, nextExpenseNumber, nextComplaintNumber, routeLeadByDistrict, EMP_CODE_START };

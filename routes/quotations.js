@@ -1,6 +1,6 @@
 // Machine quotations (create, edit, cancel, PDF) and the profit calculator.
 const express = require('express');
-const { db, getSettings, nextQuotationNumber, calcQuotation, formatINR, numberToWords } = require('../db');
+const { db, getSettings, nextQuotationNumber, calcQuotation, formatINR, numberToWords, notifyAdmins } = require('../db');
 const { requireLogin, requireAdmin, requirePerm } = require('../lib/auth');
 const { generatePDFWithLetterhead } = require('../pdf');
 const { paymentQr } = require('../services/paymentQr');
@@ -143,6 +143,15 @@ router.post('/quotations', requireLogin, requirePerm('quotations'), (req, res) =
       req.body.tyre_option||'IT', extras.salesperson.id,
       extras.date, extras.extraItems
     );
+  const creatorName = db.prepare('SELECT full_name FROM users WHERE id=?').get(req.session.userId)?.full_name || 'Staff';
+  const custName = db.prepare('SELECT name FROM customers WHERE id=?').get(+customer_id)?.name || '';
+  const machName = db.prepare('SELECT display_name FROM machines WHERE id=?').get(+machine_id)?.display_name || '';
+  notifyAdmins(
+    `New Quotation: ${quotationNumber}`,
+    `${creatorName} created ${quotationNumber} for ${custName} — ${machName}`,
+    '/quotations'
+  );
+
   req.session.flash = { success: `Quotation ${quotationNumber} created.` };
   res.redirect('/quotations');
 });
@@ -196,7 +205,7 @@ router.get('/quotations/:id/edit', requireLogin, requirePerm('quotations'), (req
 
 router.post('/quotations/:id', requireLogin, requirePerm('quotations'), (req, res) => {
   const isAdmin = res.locals.hasPerm('*');
-  const existing = db.prepare('SELECT user_id, salesperson_id, cancelled_at FROM quotations WHERE id=?').get(req.params.id);
+  const existing = db.prepare('SELECT user_id, salesperson_id, cancelled_at, status FROM quotations WHERE id=?').get(req.params.id);
   if (!existing || existing.cancelled_at || (!isAdmin && existing.user_id !== req.session.userId)) {
     req.session.flash = { error: existing?.cancelled_at ? 'This quotation is cancelled.' : `You don't have permission to edit this quotation.` };
     return res.redirect('/quotations');
@@ -228,6 +237,22 @@ router.post('/quotations/:id', requireLogin, requirePerm('quotations'), (req, re
       tyre_option||'IT', extras.date, extras.extraItems,
       req.params.id
     );
+  // Notify admins when a quotation moves to a significant status
+  const newStatus = status || 'draft';
+  if (newStatus !== existing.status && (newStatus === 'approved' || newStatus === 'accepted')) {
+    const qRow = db.prepare(`SELECT qo.quotation_number, c.name AS customer_name, m.display_name AS machine_name
+      FROM quotations qo JOIN customers c ON c.id=qo.customer_id JOIN machines m ON m.id=qo.machine_id
+      WHERE qo.id=?`).get(req.params.id);
+    if (qRow) {
+      const label = newStatus === 'accepted' ? 'Order Accepted' : 'Quotation Approved';
+      notifyAdmins(
+        `${label}: ${qRow.quotation_number}`,
+        `${qRow.customer_name} — ${qRow.machine_name}`,
+        `/quotations/${req.params.id}`
+      );
+    }
+  }
+
   req.session.flash = { success: 'Quotation updated.' };
   res.redirect(`/quotations/${req.params.id}`);
 });

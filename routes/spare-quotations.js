@@ -1,6 +1,6 @@
 const express = require('express');
 const router  = express.Router();
-const { db, getSettings, nextSpareQuotationNumber, formatINR, numberToWords, auditLog, createNotification } = require('../db');
+const { db, getSettings, nextSpareQuotationNumber, formatINR, numberToWords, auditLog, createNotification, notifyAdmins } = require('../db');
 const { sparesApprovers, canApproveSpares } = require('../lib/org');
 const challans = require('./challans');
 
@@ -129,6 +129,14 @@ router.post('/', (req, res) => {
     it.tax_rate||18, it.tax_amount||0, it.net_rate||0, it.line_total||0));
 
   auditLog(req.session.userId, 'SPARE_QTN_CREATED', 'spare_quotations', qid, quotationNo);
+
+  const creatorName = db.prepare('SELECT full_name FROM users WHERE id=?').get(req.session.userId)?.full_name || 'Staff';
+  notifyAdmins(
+    `New Spare Quotation: ${quotationNo}`,
+    `${creatorName} created ${quotationNo} for ${f.customer_name.trim()}${f.machine_no ? ' — Machine ' + f.machine_no : ''}`,
+    `/spare-quotations/${qid}`
+  );
+
   req.session.flash = { success: `Quotation ${quotationNo} created.` };
   res.redirect(`/spare-quotations/${qid}`);
 });
@@ -318,6 +326,13 @@ router.post('/:id/approve', (req, res) => {
     newApproval === 'approved' ? 'Quotation approved' : 'Quotation rejected',
     `${q.quotation_no}${notes ? ' — ' + notes : ''}`, newApproval === 'approved' ? 'success' : 'warning',
     `/spare-quotations/${q.id}`);
+  if (newApproval === 'approved') {
+    notifyAdmins(
+      `Spare Quotation Approved: ${q.quotation_no}`,
+      `${q.customer_name}${q.machine_no ? ' — Machine ' + q.machine_no : ''} — approved by ${res.locals.user?.full_name || 'approver'}`,
+      `/spare-quotations/${q.id}`
+    );
+  }
   req.session.flash = { success: `Quotation ${newApproval}.` };
   res.redirect(`/spare-quotations/${req.params.id}`);
 });

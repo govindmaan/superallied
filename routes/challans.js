@@ -7,7 +7,7 @@
 const express = require('express');
 const router  = express.Router();
 const path = require('path');
-const { db, getSettings, nextChallanNumber, formatINR, numberToWords, auditLog, createNotification, today } = require('../db');
+const { db, getSettings, nextChallanNumber, formatINR, numberToWords, auditLog, createNotification, notifyAdmins, today } = require('../db');
 const { accountsDesk, storeDesk } = require('../lib/org');
 const { generatePDFWithLetterhead } = require('../pdf');
 const LETTERHEAD_PATH = path.join(__dirname, '..', 'Super Allied Letterhead.pdf');
@@ -185,6 +185,13 @@ router.post('/:id/invoice', (req, res) => {
     .run(no, date, req.session.userId, d.c.id);
   auditLog(req.session.userId, d.c.invoiced_at ? 'CHALLAN_INVOICE_CHANGED' : 'CHALLAN_INVOICED', 'spare_challans', d.c.id,
     `${d.c.challan_no}: ${d.c.invoice_no ? d.c.invoice_no + ' → ' : ''}${no}`);
+  if (!d.c.invoiced_at) {
+    notifyAdmins(
+      `Payment Recorded: Invoice ${no}`,
+      `Challan ${d.c.challan_no} — ${d.c.customer_name} invoiced as ${no}`,
+      `/challans/${d.c.id}`
+    );
+  }
   req.session.flash = { success: `Invoice ${no} saved on ${d.c.challan_no}.` };
   res.redirect(back);
 });

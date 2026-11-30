@@ -71,7 +71,8 @@ test('Service Coordinator is in Operations and can make spare quotations', async
 
 test('approval goes to the Head of Operations; another manager cannot approve', async () => {
   await post(`/spare-quotations/${qid}/submit-approval`, coord);
-  assert.deepEqual(notes(headOps), ['Spare quotation to approve']);
+  // headOps is a manager, so they also get the creation notification
+  assert.ok(notes(headOps).includes('Spare quotation to approve'));
   assert.equal((await post(`/spare-quotations/${qid}/approve`, rsm, { action: 'approve' })).status, 403);
   await post(`/spare-quotations/${qid}/approve`, headOps, { action: 'approve' });
   assert.equal(db.prepare('SELECT approval_status FROM spare_quotations WHERE id=?').get(qid).approval_status, 'approved');

@@ -1,6 +1,6 @@
 const express = require('express');
 const router  = express.Router();
-const { db, auditLog } = require('../db');
+const { db, auditLog, notifyAdmins } = require('../db');
 const { requireManagerOrAdmin } = require('../lib/auth');
 
 // ── Log a field visit (JSON API) ──────────────────────────────────────────────
@@ -37,8 +37,16 @@ router.post('/', (req, res) => {
 
   auditLog(req.session.userId, 'site_visit_created', 'field_visits', result.lastInsertRowid, customer_name.trim());
 
+  const visitId = `VIS-${String(result.lastInsertRowid).padStart(5,'0')}`;
+  const actorName = db.prepare('SELECT full_name FROM users WHERE id=?').get(req.session.userId)?.full_name || 'Staff';
+  notifyAdmins(
+    `New Site Visit: ${customer_name.trim()}`,
+    `${actorName} logged a visit to ${customer_name.trim()}${phone ? ' (' + phone + ')' : ''}${purpose ? ' — ' + purpose : ''} [${visitId}]`,
+    '/visits/admin'
+  );
+
   const visit = db.prepare('SELECT * FROM field_visits WHERE id=?').get(result.lastInsertRowid);
-  res.json({ ok: true, visitId: `VIS-${String(result.lastInsertRowid).padStart(5,'0')}`, visit });
+  res.json({ ok: true, visitId, visit });
 });
 
 // ── My visits list ────────────────────────────────────────────────────────────

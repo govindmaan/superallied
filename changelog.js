@@ -4,6 +4,18 @@
 
 module.exports = [
   {
+    date: '2026-11-30',
+    items: [
+      { commit: '', type: 'new', title: 'WhatsApp notifications for every key event',
+        details: [
+          'Every important action now sends a WhatsApp message to the admin — site visits, new quotations, quotation approved or accepted, spare quotation created or approved, and payment (invoice) recorded.',
+          'Messages go to the admin\'s personal WhatsApp number and to the announcement group, so nothing is missed even when the app is not open.',
+          'Setup: add OPENWA_URL, OPENWA_SESSION_ID, ADMIN_WA_PHONE (phone with country code, e.g. 919876543210) and ADMIN_WA_GROUP_ID (group chat ID, e.g. 120363…@g.us) to the environment variables. All are optional — if not set, WhatsApp notifications are silently skipped and nothing else changes.',
+          'The same events also create in-app and push (browser/phone) notifications for all admins and managers.',
+        ] },
+    ],
+  },
+  {
     date: '2026-11-27',
     items: [
       { commit: '', type: 'improved', title: 'Site punch-in now records a voice note instead of typed remarks',
