@@ -43,73 +43,119 @@ router.get('/api/search', requireLogin, (req, res) => {
   }
 
   const results = [];
-  const limit = 15;
+  const CAT_LIMIT = 5; // max results per category so no one section crowds out others
   // Each section only returns what this user may see elsewhere in the app
   const role    = res.locals.user?.role;
   const uid     = req.session.userId;
   const isAdmin = role === 'admin';
+  const isMgr   = ['admin', 'manager'].includes(role);
   const can     = (p) => isAdmin || res.locals.hasPerm(p);
   const none    = [];  // result for sections this user can't see
 
   try {
-    // Search machines by model_code and display_name
+    // ── Machines: model_code, display_name ────────────────────────────────────
     const machines = db.prepare(`
       SELECT id, display_name, model_code, basic_price
       FROM machines
-      WHERE active=1 AND (
-        LOWER(display_name) LIKE ?
-        OR LOWER(model_code) LIKE ?
-      )
+      WHERE active=1 AND (LOWER(display_name) LIKE ? OR LOWER(model_code) LIKE ?)
       LIMIT ?
-    `).all(`%${query}%`, `%${query}%`, limit);
+    `).all(`%${query}%`, `%${query}%`, CAT_LIMIT);
 
-    machines.forEach(m => {
-      results.push({
-        category: 'Machines',
-        title: m.display_name,
-        meta: `${m.model_code} • ₹${m.basic_price.toLocaleString('en-IN')}`,
-        link: `/machines/${m.id}`
-      });
-    });
+    machines.forEach(m => results.push({
+      category: 'Machines',
+      title: m.display_name,
+      meta: `${m.model_code} • ₹${m.basic_price.toLocaleString('en-IN')}`,
+      link: `/machines/${m.id}`
+    }));
 
-    // Search enquiries by number, customer name, or phone
+    // ── Enquiries: number, customer name, phone ───────────────────────────────
     const enquiries = !(can('enquiries') || role === 'manager') ? none : db.prepare(`
       SELECT id, enquiry_number, customer_name, phone, current_stage
       FROM enquiries
       WHERE (LOWER(enquiry_number) LIKE ? OR LOWER(customer_name) LIKE ? OR phone LIKE ?)
-        ${['admin', 'manager'].includes(role) ? '' : `AND assigned_to = ${Number(uid)}`}
+        ${isMgr ? '' : `AND assigned_to = ${Number(uid)}`}
       ORDER BY updated_at DESC
       LIMIT ?
-    `).all(`%${query}%`, `%${query}%`, `%${query}%`, limit);
+    `).all(`%${query}%`, `%${query}%`, `%${query}%`, CAT_LIMIT);
 
-    enquiries.forEach(e => {
-      results.push({
-        category: 'Enquiries',
-        title: `${e.enquiry_number} — ${e.customer_name}`,
-        meta: e.phone || '',
-        link: `/enquiries/${e.id}`
-      });
-    });
+    enquiries.forEach(e => results.push({
+      category: 'Enquiries',
+      title: `${e.enquiry_number} — ${e.customer_name}`,
+      meta: e.phone || '',
+      link: `/enquiries/${e.id}`
+    }));
 
-    // Search customers by name or phone
+    // ── Complaints: number, customer name, mobile ─────────────────────────────
+    const complaints = !(can('service_complaints') || isMgr) ? none : db.prepare(`
+      SELECT id, complaint_number, customer_name, customer_mobile, status
+      FROM complaints
+      WHERE LOWER(complaint_number) LIKE ?
+        OR LOWER(customer_name) LIKE ?
+        OR customer_mobile LIKE ?
+      ORDER BY opened_at DESC
+      LIMIT ?
+    `).all(`%${query}%`, `%${query}%`, `%${query}%`, CAT_LIMIT);
+
+    complaints.forEach(c => results.push({
+      category: 'Complaints',
+      title: `${c.complaint_number} — ${c.customer_name || '—'}`,
+      meta: `${c.status}${c.customer_mobile ? ' • 📞 ' + c.customer_mobile : ''}`,
+      link: `/complaints/${c.id}`
+    }));
+
+    // ── Telecaller Leads: lead number, customer name, phone ───────────────────
+    const leads = !(can('telecaller_admin') || isMgr) ? none : db.prepare(`
+      SELECT id, lead_number, customer_name, customer_phone, district
+      FROM leads
+      WHERE LOWER(lead_number) LIKE ?
+        OR LOWER(customer_name) LIKE ?
+        OR customer_phone LIKE ?
+      ORDER BY updated_at DESC
+      LIMIT ?
+    `).all(`%${query}%`, `%${query}%`, `%${query}%`, CAT_LIMIT);
+
+    leads.forEach(l => results.push({
+      category: 'Leads',
+      title: `${l.lead_number} — ${l.customer_name}`,
+      meta: `${l.district || ''}${l.customer_phone ? ' • 📞 ' + l.customer_phone : ''}`.trim().replace(/^•\s*/, ''),
+      link: `/telecaller/call/${l.id}`
+    }));
+
+    // ── Databank: phone, name, district ──────────────────────────────────────
+    const databank = !can('databank') ? none : db.prepare(`
+      SELECT id, name, phone, district, bull_stage
+      FROM databank
+      WHERE phone LIKE ?
+        OR LOWER(name) LIKE ?
+        OR LOWER(district) LIKE ?
+      ORDER BY updated_at DESC
+      LIMIT ?
+    `).all(`%${query}%`, `%${query}%`, `%${query}%`, CAT_LIMIT);
+
+    databank.forEach(d => results.push({
+      category: 'Databank',
+      title: d.name || d.phone,
+      meta: `${d.phone}${d.district ? ' • ' + d.district : ''}`,
+      link: `/databank/${d.id}`
+    }));
+
+    // ── Customers: name, phone ────────────────────────────────────────────────
     const customers = !can('customers') ? none : db.prepare(`
       SELECT id, name, phone, gstin
       FROM customers
       WHERE deleted_at IS NULL AND (LOWER(name) LIKE ? OR phone LIKE ?)
         ${isAdmin ? '' : `AND created_by = ${Number(uid)}`}
       LIMIT ?
-    `).all(`%${query}%`, `%${query}%`, limit);
+    `).all(`%${query}%`, `%${query}%`, CAT_LIMIT);
 
-    customers.forEach(c => {
-      results.push({
-        category: 'Customers',
-        title: c.name,
-        meta: c.phone ? `📞 ${c.phone}` : '',
-        link: `/customers`
-      });
-    });
+    customers.forEach(c => results.push({
+      category: 'Customers',
+      title: c.name,
+      meta: c.phone ? `📞 ${c.phone}` : '',
+      link: `/customers`
+    }));
 
-    // Search quotations by quotation_number or customer name
+    // ── Quotations: number, customer name ────────────────────────────────────
     const quotations = !can('quotations') ? none : db.prepare(`
       SELECT q.id, q.quotation_number, c.name as customer_name, m.display_name as machine_name
       FROM quotations q
@@ -119,75 +165,68 @@ router.get('/api/search', requireLogin, (req, res) => {
         ${isAdmin ? '' : `AND q.cancelled_at IS NULL AND q.user_id = ${Number(uid)}`}
       ORDER BY q.created_at DESC
       LIMIT ?
-    `).all(`%${query}%`, `%${query}%`, limit);
+    `).all(`%${query}%`, `%${query}%`, CAT_LIMIT);
 
-    quotations.forEach(q => {
-      results.push({
-        category: 'Quotations',
-        title: `#${q.quotation_number} - ${q.customer_name}`,
-        meta: q.machine_name,
-        link: `/quotations/${q.id}`
-      });
-    });
+    quotations.forEach(q => results.push({
+      category: 'Quotations',
+      title: `#${q.quotation_number} - ${q.customer_name}`,
+      meta: q.machine_name,
+      link: `/quotations/${q.id}`
+    }));
 
-    // Search spare parts by part number or description
+    // ── Spare Parts: part numbers, description ───────────────────────────────
     const spareParts = !can('spare_parts') ? none : db.prepare(`
       SELECT id, sap_part_no, rnd_part_no, material_description, mrp_price
       FROM spare_parts
-      WHERE LOWER(sap_part_no) LIKE ?
-        OR LOWER(rnd_part_no) LIKE ?
-        OR LOWER(material_description) LIKE ?
+      WHERE LOWER(sap_part_no) LIKE ? OR LOWER(rnd_part_no) LIKE ? OR LOWER(material_description) LIKE ?
       LIMIT ?
-    `).all(`%${query}%`, `%${query}%`, `%${query}%`, limit);
+    `).all(`%${query}%`, `%${query}%`, `%${query}%`, CAT_LIMIT);
 
-    spareParts.forEach(p => {
-      results.push({
-        category: 'Spare Parts',
-        title: `${p.sap_part_no || p.rnd_part_no} - ${p.material_description}`,
-        meta: p.mrp_price ? `₹${p.mrp_price.toLocaleString('en-IN')}` : '',
-        link: `/spare-parts`
-      });
-    });
+    spareParts.forEach(p => results.push({
+      category: 'Spare Parts',
+      title: `${p.sap_part_no || p.rnd_part_no} - ${p.material_description}`,
+      meta: p.mrp_price ? `₹${p.mrp_price.toLocaleString('en-IN')}` : '',
+      link: `/spare-parts`
+    }));
 
-    // Search sold machines by machine_no or chassis_number
+    // ── Sold Machines: machine_no, chassis, engine, customer name ─────────────
     const soldMachines = !can('sold_machines') ? none : db.prepare(`
       SELECT id, machine_no, chassis_number, customer_name, engine_number
       FROM sold_machines
-      WHERE LOWER(machine_no) LIKE ? OR LOWER(chassis_number) LIKE ? OR LOWER(engine_number) LIKE ?
+      WHERE LOWER(machine_no) LIKE ?
+        OR LOWER(chassis_number) LIKE ?
+        OR LOWER(engine_number) LIKE ?
+        OR LOWER(customer_name) LIKE ?
       LIMIT ?
-    `).all(`%${query}%`, `%${query}%`, `%${query}%`, limit);
+    `).all(`%${query}%`, `%${query}%`, `%${query}%`, `%${query}%`, CAT_LIMIT);
 
-    soldMachines.forEach(s => {
-      results.push({
-        category: 'Sold Machines',
-        title: s.machine_no || s.chassis_number,
-        meta: `${s.customer_name} • ${s.engine_number || ''}`.trim(),
-        link: `/sold-machines/${s.id}`
-      });
-    });
+    soldMachines.forEach(s => results.push({
+      category: 'Sold Machines',
+      title: `${s.machine_no || s.chassis_number}${s.customer_name ? ' — ' + s.customer_name : ''}`,
+      meta: s.engine_number || '',
+      link: `/sold-machines/${s.id}`
+    }));
 
-    // Search employees by name or employee_code
+    // ── Employees: name, employee_code, mobile ───────────────────────────────
     const employees = db.prepare(`
-      SELECT id, full_name, employee_code, designation
+      SELECT id, full_name, employee_code, designation, mobile
       FROM users
       WHERE is_hr_active=1 AND (
         LOWER(full_name) LIKE ?
         OR LOWER(employee_code) LIKE ?
+        OR mobile LIKE ?
       )
       LIMIT ?
-    `).all(`%${query}%`, `%${query}%`, limit);
+    `).all(`%${query}%`, `%${query}%`, `%${query}%`, CAT_LIMIT);
 
-    employees.forEach(e => {
-      results.push({
-        category: 'Employees',
-        title: e.full_name,
-        meta: `${e.employee_code} • ${e.designation || ''}`.trim(),
-        link: `/hr/employees/${e.id}`
-      });
-    });
+    employees.forEach(e => results.push({
+      category: 'Employees',
+      title: e.full_name,
+      meta: [e.employee_code, e.designation, e.mobile ? '📞 ' + e.mobile : ''].filter(Boolean).join(' • '),
+      link: `/hr/employees/${e.id}`
+    }));
 
-    // Limit total results to 15
-    res.json({ results: results.slice(0, 15) });
+    res.json({ results });
   } catch(e) {
     console.error('Search error:', e);
     res.json({ results: [] });

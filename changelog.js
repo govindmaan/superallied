@@ -6,6 +6,13 @@ module.exports = [
   {
     date: '2026-12-06',
     items: [
+      { commit: '', type: 'improved', title: 'Universal search now covers complaints, leads, databank and phone numbers',
+        details: [
+          'The search bar in the top menu (desktop) and the mobile drawer now searches across Complaints, Telecaller Leads, and Databank contacts in addition to Enquiries, Customers, Machines, Sold Machines, Quotations, Spare Parts and Employees.',
+          'Typing a phone number now finds matching records in Enquiries, Complaints, Leads, Customers, Databank, and Employees — so you can look up any contact by their mobile number from one place.',
+          'Sold Machine results now also show the customer name, and Employee results show the employee\'s mobile number.',
+          'Results are now capped at 5 per category (instead of 15 total) so that one busy section no longer crowds out others.',
+        ] },
       { commit: '', type: 'new', title: 'Dedicated dashboards for Sales Coordinator and Service Coordinator',
         details: [
           'Sales Coordinator now lands on a desk-first home screen showing 5 KPI cards (Active Enquiries, New Today, New This Month, Overdue Follow-ups, Sales Closed), a pipeline stage breakdown, an overdue follow-up table with phone and WhatsApp call buttons, and a due-today table.',

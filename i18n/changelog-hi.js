@@ -1,6 +1,12 @@
 // Hindi text for the Help page, keyed by the English title in changelog.js.
 // d lists the details in the same order. An entry missing here shows in English.
 module.exports = {
+  'Universal search now covers complaints, leads, databank and phone numbers': { t: 'यूनिवर्सल सर्च में अब शिकायतें, लीड, डेटाबैंक और फ़ोन नंबर भी', d: [
+    'टॉप मेनू (डेस्कटॉप) और मोबाइल ड्रॉअर का सर्च बार अब Enquiries, Customers, Machines, Sold Machines, Quotations, Spare Parts और Employees के साथ-साथ Complaints, Telecaller Leads और Databank contacts में भी खोजता है।',
+    'फ़ोन नंबर टाइप करने पर Enquiries, Complaints, Leads, Customers, Databank और Employees — सभी जगह से मिलती-जुलती एंट्री मिलती हैं, इसलिए किसी का भी मोबाइल नंबर एक जगह से खोजा जा सकता है।',
+    'Sold Machine के रिज़ल्ट में अब ग्राहक का नाम भी दिखता है, और Employee के रिज़ल्ट में मोबाइल नंबर भी।',
+    'अब हर कैटेगरी में अधिकतम 5 रिज़ल्ट आते हैं (पहले पूरे 15 रिज़ल्ट एक ही जगह से आ जाते थे), इसलिए कोई एक सेक्शन बाकी सबके रिज़ल्ट नहीं दबाता।',
+  ] },
   'Dedicated dashboards for Sales Coordinator and Service Coordinator': { t: 'Sales Coordinator और Service Coordinator के लिए अलग डैशबोर्ड', d: [
     'Sales Coordinator का होम स्क्रीन अब डेस्क-फ़र्स्ट है: 5 KPI कार्ड (सक्रिय पूछताछ, आज की नई, इस महीने की नई, देर से बाकी फ़ॉलो-अप, बिक्री बंद), पाइपलाइन स्टेज ब्रेकडाउन, देर से बाकी फ़ॉलो-अप टेबल (फ़ोन और WhatsApp बटन के साथ), और आज के फ़ॉलो-अप की सूची।',
     'Service Coordinator का होम स्क्रीन अब डेस्क-फ़र्स्ट है: 6 KPI कार्ड (Open, Assigned, Visited, इस महीने बंद, स्पेयर कोटेशन स्वीकृति बाकी, इस महीने स्पेयर जारी), बिना असाइनमेंट की शिकायतें (जिन पर तुरंत ध्यान चाहिए), सक्रिय शिकायतों की टेबल, स्पेयर कोटेशन स्वीकृति सूची, और हाल में बंद शिकायतें।',
