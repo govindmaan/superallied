@@ -801,7 +801,34 @@ function createTables() {
       decision_note TEXT DEFAULT '',
       created_at    DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    -- PDF catalogues and YouTube videos that salespersons can share via
+    -- WhatsApp from an enquiry or lead page. Admin manages these in /whatsapp-content.
+    CREATE TABLE IF NOT EXISTS whatsapp_content (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      type          TEXT NOT NULL CHECK(type IN ('catalogue','video')),
+      title         TEXT NOT NULL,
+      machine_model TEXT NOT NULL DEFAULT '',
+      file_path     TEXT,
+      youtube_url   TEXT,
+      active        INTEGER NOT NULL DEFAULT 1,
+      sort_order    INTEGER NOT NULL DEFAULT 0,
+      created_by    INTEGER REFERENCES users(id),
+      created_at    DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
   `);
+
+  // Seed the five standard Bull machine catalogues (idempotent — skips if title already exists).
+  const seedCatalogues = [
+    { title: 'Bull SD76 AC Catalogue',          machine_model: 'Bull SD76 AC' },
+    { title: 'Bull SD76 Super Smart Catalogue', machine_model: 'Bull SD76 Super Smart' },
+    { title: 'Bull CH76 Catalogue',             machine_model: 'Bull CH76' },
+    { title: 'Bull Challenger Turbo Catalogue', machine_model: 'Bull Challenger Turbo' },
+    { title: 'Bull AV490 Catalogue',            machine_model: 'Bull AV490' },
+  ];
+  const ins = db.prepare(`INSERT OR IGNORE INTO whatsapp_content (type, title, machine_model, active, sort_order)
+    SELECT 'catalogue', ?, ?, 1, 0 WHERE NOT EXISTS (SELECT 1 FROM whatsapp_content WHERE title = ?)`);
+  for (const c of seedCatalogues) ins.run(c.title, c.machine_model, c.title);
 }
 
 module.exports = { createTables };
