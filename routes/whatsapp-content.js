@@ -28,7 +28,7 @@ router.get('/api/whatsapp-content', requireLogin, (req, res) => {
 });
 
 // ── Admin: upload a catalogue PDF (base64) ────────────────────────────────────
-router.post('/api/whatsapp-content/upload', requireLogin, adminOnly, (req, res) => {
+router.post('/upload', requireLogin, adminOnly, (req, res) => {
   const { data, id } = req.body;
   if (!data || !data.startsWith('data:application/pdf')) {
     return res.status(400).json({ error: 'Only PDF files are accepted.' });

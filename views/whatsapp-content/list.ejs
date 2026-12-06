@@ -116,7 +116,7 @@ document.getElementById('pdfFileInput').addEventListener('change', async e => {
   const reader = new FileReader();
   reader.onload = async ev => {
     try {
-      const r = await fetch('/api/whatsapp-content/upload', {
+      const r = await fetch('/whatsapp-content/upload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ data: ev.target.result, id: _uploadId }),
