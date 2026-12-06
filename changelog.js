@@ -6,6 +6,11 @@ module.exports = [
   {
     date: '2026-12-06',
     items: [
+      { commit: '', type: 'improved', title: 'Spare quotation and dispatch PDF now show the machine owner\'s contact number',
+        details: [
+          'The Contact field in the spare part quotation PDF and the dispatch challan PDF now shows the machine owner\'s mobile number (from the Contact / Mobile field on the quotation form).',
+          'Previously it was showing the company\'s generic contact phone number from Settings.',
+        ] },
       { commit: '', type: 'improved', title: 'Spare part quotation: Service Advisor is now mandatory and correctly labelled',
         details: [
           'The person responsible for a spare part quotation is now labelled "Service Advisor" everywhere — on the quotation form, the detail view, and the printed PDF (previously showed as "Salesperson" or "Prepared By").',

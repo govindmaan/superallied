@@ -1,6 +1,10 @@
 // Hindi text for the Help page, keyed by the English title in changelog.js.
 // d lists the details in the same order. An entry missing here shows in English.
 module.exports = {
+  'Spare quotation and dispatch PDF now show the machine owner\'s contact number': { t: 'स्पेयर कोटेशन और डिस्पैच PDF में अब मशीन मालिक का कॉन्टैक्ट नंबर दिखता है', d: [
+    'स्पेयर पार्ट कोटेशन PDF और डिस्पैच चालान PDF में Contact फ़ील्ड अब मशीन मालिक का मोबाइल नंबर दिखाती है (कोटेशन फ़ॉर्म के Contact / Mobile फ़ील्ड से)।',
+    'पहले यह Settings में सेट कंपनी के जनरल कॉन्टैक्ट नंबर को दिखाता था।',
+  ] },
   'Spare part quotation: Service Advisor is now mandatory and correctly labelled': { t: 'स्पेयर पार्ट कोटेशन: Service Advisor अब अनिवार्य और सही नाम से दिखता है', d: [
     'स्पेयर पार्ट कोटेशन में जिम्मेदार व्यक्ति का लेबल अब हर जगह "Service Advisor" है — कोटेशन फ़ॉर्म, डिटेल व्यू, और प्रिंटेड PDF में (पहले "Salesperson" या "Prepared By" दिखता था)।',
     'Service Advisor फ़ील्ड अब अनिवार्य है: इसे चुने बिना कोटेशन सेव नहीं होगी।',
