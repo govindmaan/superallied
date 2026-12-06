@@ -1,6 +1,14 @@
 // Hindi text for the Help page, keyed by the English title in changelog.js.
 // d lists the details in the same order. An entry missing here shows in English.
 module.exports = {
+  'Share on WhatsApp — catalogues, videos and greeting messages from enquiry and lead pages': { t: 'WhatsApp पर शेयर करें — कैटलॉग, वीडियो और ग्रीटिंग मैसेज, Enquiry और My Leads पेज से', d: [
+    'हर Enquiry डिटेल पेज और My Leads डिटेल पेज पर अब एक हरा "Share on WhatsApp" बटन दिखता है (केवल तब जब फ़ोन नंबर सेव हो)।',
+    'बटन दबाने पर एक पॉपअप खुलता है जिसमें तीन टैब हैं — Greeting Message, PDF Catalogue, और YouTube Video।',
+    'Greeting: ग्राहक का नाम और आपका नाम के साथ एक तैयार मैसेज पहले से भरा आता है, जिसे भेजने से पहले बदला जा सकता है।',
+    'PDF Catalogue: लिस्ट में से मशीन का कैटलॉग चुनें; WhatsApp पर PDF डाउनलोड लिंक के साथ मैसेज तैयार हो जाता है और आपके अपने WhatsApp अकाउंट से भेजा जाता है।',
+    'YouTube Video: लिस्ट में से डेमो वीडियो चुनें; YouTube लिंक के साथ मैसेज तैयार हो जाता है।',
+    'Admin, Admin → WhatsApp Content में PDF कैटलॉग और YouTube लिंक मैनेज कर सकते हैं — PDF अपलोड करें, YouTube लिंक जोड़ें, मशीन मॉडल सेट करें, और हर आइटम को चालू/बंद करें।',
+  ] },
   'Universal search now covers complaints, leads, databank and phone numbers': { t: 'यूनिवर्सल सर्च में अब शिकायतें, लीड, डेटाबैंक और फ़ोन नंबर भी', d: [
     'टॉप मेनू (डेस्कटॉप) और मोबाइल ड्रॉअर का सर्च बार अब Enquiries, Customers, Machines, Sold Machines, Quotations, Spare Parts और Employees के साथ-साथ Complaints, Telecaller Leads और Databank contacts में भी खोजता है।',
     'फ़ोन नंबर टाइप करने पर Enquiries, Complaints, Leads, Customers, Databank और Employees — सभी जगह से मिलती-जुलती एंट्री मिलती हैं, इसलिए किसी का भी मोबाइल नंबर एक जगह से खोजा जा सकता है।',

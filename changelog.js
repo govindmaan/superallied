@@ -6,6 +6,15 @@ module.exports = [
   {
     date: '2026-12-06',
     items: [
+      { commit: '', type: 'new', title: 'Share on WhatsApp — catalogues, videos and greeting messages from enquiry and lead pages',
+        details: [
+          'Every enquiry detail page and My Leads detail page now shows a green "Share on WhatsApp" button (only appears if a phone number is saved).',
+          'Tapping it opens a popup with three tabs — Greeting Message, PDF Catalogue, and YouTube Video.',
+          'Greeting: a ready-made message with the customer name and your name is pre-filled and editable before you send.',
+          'PDF Catalogue: pick a machine-specific PDF catalogue from the list; a WhatsApp message with the download link is composed and sent via your own WhatsApp account.',
+          'YouTube Video: pick a demonstration video from the list; a message with the YouTube link is composed and sent.',
+          'Admin can manage the catalogue PDFs and YouTube links from Admin → WhatsApp Content (upload PDFs, add YouTube links, set machine models, enable/disable each item).',
+        ] },
       { commit: '', type: 'improved', title: 'Universal search now covers complaints, leads, databank and phone numbers',
         details: [
           'The search bar in the top menu (desktop) and the mobile drawer now searches across Complaints, Telecaller Leads, and Databank contacts in addition to Enquiries, Customers, Machines, Sold Machines, Quotations, Spare Parts and Employees.',

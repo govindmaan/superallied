@@ -43,6 +43,7 @@ const myleadsRoutes         = require('./routes/myleads');
 const orgRoutes             = require('./routes/org');
 const complaintsRoutes      = require('./routes/complaints');
 const pushRoutes            = require('./routes/push');
+const whatsappContentRoutes = require('./routes/whatsapp-content');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
@@ -198,6 +199,7 @@ app.use('/databank',          requireLogin, requirePerm('databank'),          da
 app.use('/telecaller',        requireLogin, requirePerm('telecaller'),        telecallerRoutes);
 app.use('/complaints',        requireLogin, requirePerm('service_complaints'), complaintsRoutes);
 app.use('/my-leads',          requireLogin, requirePerm('enquiries'),         myleadsRoutes);
+app.use('/whatsapp-content',  requireLogin, whatsappContentRoutes);
 
 // Old "My Route" page now lives in the route map
 app.get('/my-route', requireLogin, (req, res) => res.redirect('/route-map'));

@@ -7,7 +7,12 @@
       <h4 class="mb-0 fw-bold"><%= enquiry.enquiry_number %></h4>
       <small class="text-muted"><%= t("Created") %> <%= new Date(enquiry.created_at).toLocaleDateString(locale) %> <%= t("by") %> <%= enquiry.creator_name || t('Unknown') %></small>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex gap-2 flex-wrap">
+      <% if (enquiry.phone) { %>
+      <button class="btn btn-sm btn-success fw-semibold" onclick="openWAShare('<%= enquiry.customer_name %>', '<%= enquiry.phone %>', '<%= enquiry.machine_interested || enquiry.machine_model || '' %>')">
+        <i class="bi bi-whatsapp me-1"></i><%= t("Share on WhatsApp") %>
+      </button>
+      <% } %>
       <% if (user.role === 'admin') { %><a href="/enquiries/<%= enquiry.id %>/edit" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil me-1"></i><%= t("Edit") %></a><% } %>
       <a href="/enquiries" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i><%= t("Back") %></a>
     </div>
@@ -369,4 +374,6 @@ if (SpeechRec) {
   rec.onend = () => { listening = false; micBtn.classList.remove('btn-danger'); micBtn.innerHTML = '<i class="bi bi-mic"></i>'; };
 }
 </script>
+
+<%- include('../partials/whatsapp-share-modal', { salespersonName: user.full_name || user.username }) %>
 </body></html>

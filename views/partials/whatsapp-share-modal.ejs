@@ -1,0 +1,194 @@
+<!-- WhatsApp Share Modal — include once per page that has the Share button -->
+<!-- Requires: openWAShare(customerName, phone, machineName) to trigger it   -->
+
+<div class="modal fade" id="waShareModal" tabindex="-1" aria-labelledby="waShareTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:420px">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header" style="background:#25D366;color:#fff">
+        <h5 class="modal-title fw-bold" id="waShareTitle"><i class="bi bi-whatsapp me-2"></i>Share on WhatsApp</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+
+        <!-- Tab nav -->
+        <ul class="nav nav-pills gap-2 p-3 pb-0 border-bottom" id="waTabNav">
+          <li class="nav-item">
+            <button class="nav-link active px-3 py-1" id="waTabGreetBtn" onclick="switchWATab('greet')">
+              <i class="bi bi-chat-text me-1"></i>Greeting
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link px-3 py-1" id="waTabCatalogueBtn" onclick="switchWATab('catalogue')">
+              <i class="bi bi-file-earmark-pdf me-1"></i>Catalogue
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link px-3 py-1" id="waTabVideoBtn" onclick="switchWATab('video')">
+              <i class="bi bi-youtube me-1"></i>Video
+            </button>
+          </li>
+        </ul>
+
+        <!-- Greeting tab -->
+        <div id="waTabGreet" class="p-3">
+          <label class="form-label small fw-semibold text-muted">Message (edit before sending)</label>
+          <textarea id="waGreetMsg" class="form-control" rows="8" style="font-size:13px;resize:vertical"></textarea>
+          <button class="btn btn-success w-100 mt-3 fw-semibold" onclick="sendWAGreeting()">
+            <i class="bi bi-whatsapp me-2"></i>Open WhatsApp
+          </button>
+        </div>
+
+        <!-- Catalogue tab -->
+        <div id="waTabCatalogue" class="p-3" style="display:none">
+          <div id="catalogueList" class="list-group list-group-flush mb-3"></div>
+          <div id="catalogueEmpty" class="text-muted small text-center py-3" style="display:none">
+            No catalogues available. Ask admin to upload PDF catalogues in Admin → WhatsApp Content.
+          </div>
+          <div id="cataloguePreview" class="border rounded p-3 mb-3" style="display:none;background:#f8f9fa">
+            <label class="form-label small fw-semibold text-muted">Message (edit before sending)</label>
+            <textarea id="waCatalogMsg" class="form-control" rows="7" style="font-size:13px;resize:vertical"></textarea>
+            <div class="d-flex gap-2 mt-2">
+              <a id="waCatalogPDFBtn" href="#" target="_blank" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Open PDF first
+              </a>
+            </div>
+          </div>
+          <button class="btn btn-success w-100 fw-semibold" id="sendCatalogBtn" style="display:none" onclick="sendWACatalogue()">
+            <i class="bi bi-whatsapp me-2"></i>Open WhatsApp
+          </button>
+        </div>
+
+        <!-- Video tab -->
+        <div id="waTabVideo" class="p-3" style="display:none">
+          <div id="videoList" class="list-group list-group-flush mb-3"></div>
+          <div id="videoEmpty" class="text-muted small text-center py-3" style="display:none">
+            No videos available. Ask admin to add YouTube links in Admin → WhatsApp Content.
+          </div>
+          <div id="videoPreview" class="border rounded p-3 mb-3" style="display:none;background:#f8f9fa">
+            <label class="form-label small fw-semibold text-muted">Message (edit before sending)</label>
+            <textarea id="waVideoMsg" class="form-control" rows="8" style="font-size:13px;resize:vertical"></textarea>
+          </div>
+          <button class="btn btn-success w-100 fw-semibold" id="sendVideoBtn" style="display:none" onclick="sendWAVideo()">
+            <i class="bi bi-whatsapp me-2"></i>Open WhatsApp
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // State set by openWAShare()
+  let _phone = '', _name = '', _machine = '';
+  const _sp = '<%= salespersonName %>';
+
+  // Cached content
+  let _content = null;
+
+  // Format phone: strip non-digits, prepend 91 if 10 digits
+  function fmt(p) {
+    const d = p.replace(/\D/g, '');
+    return d.length === 10 ? '91' + d : d.length === 12 ? d : d;
+  }
+
+  window.openWAShare = function(name, phone, machine) {
+    _phone   = phone;
+    _name    = name;
+    _machine = machine || '';
+    // Pre-fill greeting
+    document.getElementById('waGreetMsg').value = greetingText(_name, _sp);
+    // Load content lazily
+    if (!_content) {
+      loadContent().then(() => populateLists());
+    } else {
+      populateLists();
+    }
+    switchWATab('greet');
+    new bootstrap.Modal(document.getElementById('waShareModal')).show();
+  };
+
+  async function loadContent() {
+    try {
+      const r = await fetch('/api/whatsapp-content');
+      _content = await r.json();
+    } catch { _content = []; }
+  }
+
+  function populateLists() {
+    const cats = (_content || []).filter(c => c.type === 'catalogue');
+    const vids = (_content || []).filter(c => c.type === 'video');
+    renderList('catalogueList', 'catalogueEmpty', cats, selectCatalogue);
+    renderList('videoList',     'videoEmpty',     vids, selectVideo);
+  }
+
+  function renderList(listId, emptyId, items, onSelect) {
+    const ul = document.getElementById(listId);
+    const em = document.getElementById(emptyId);
+    ul.innerHTML = '';
+    if (!items.length) { em.style.display = ''; return; }
+    em.style.display = 'none';
+    items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2';
+      btn.innerHTML = `<span><i class="bi ${item.type==='catalogue' ? 'bi-file-earmark-pdf text-danger' : 'bi-youtube text-danger'} me-2"></i><strong>${item.title}</strong>${item.machine_model ? '<br><small class="text-muted ms-4">' + item.machine_model + '</small>' : ''}</span><i class="bi bi-chevron-right text-muted"></i>`;
+      btn.onclick = () => { ul.querySelectorAll('.active').forEach(el => el.classList.remove('active')); btn.classList.add('active'); onSelect(item); };
+      ul.appendChild(btn);
+    });
+  }
+
+  function selectCatalogue(item) {
+    const appBase = window.location.origin;
+    const pdfUrl  = item.file_path ? appBase + item.file_path : null;
+    let msg = `Namaste ${_name} ji,\n\nPlease find the PDF catalogue for our ${item.machine_model || item.title} below.\n`;
+    if (pdfUrl) msg += `\n${pdfUrl}\n`;
+    else        msg += `\n(PDF catalogue for ${item.title} — please contact us to receive it.)\n`;
+    msg += `\nFor further information regarding pricing, finance or product demonstrations, please feel free to contact us.\n\nRegards,\n${_sp}\nSuper Allied`;
+    document.getElementById('waCatalogMsg').value = msg;
+    if (pdfUrl) { document.getElementById('waCatalogPDFBtn').href = pdfUrl; document.getElementById('waCatalogPDFBtn').style.display = ''; }
+    else        { document.getElementById('waCatalogPDFBtn').style.display = 'none'; }
+    document.getElementById('cataloguePreview').style.display = '';
+    document.getElementById('sendCatalogBtn').style.display = '';
+  }
+
+  function selectVideo(item) {
+    const msg = `Namaste ${_name} ji,\n\nPlease watch this demonstration video of our ${item.machine_model || item.title}.\n\n${item.youtube_url}\n\nFor further information, please contact me.\n\nRegards,\n${_sp}\nSuper Allied`;
+    document.getElementById('waVideoMsg').value = msg;
+    document.getElementById('videoPreview').style.display = '';
+    document.getElementById('sendVideoBtn').style.display = '';
+  }
+
+  function greetingText(customer, sp) {
+    return `Namaste ${customer} ji,\n\nGreetings from Super Allied, authorised dealer of Bull Construction Equipment.\n\nThank you for your interest in our machines. Please feel free to contact us for any information regarding pricing, finance or product demonstrations.\n\nRegards,\n${sp}\nSuper Allied`;
+  }
+
+  window.switchWATab = function(tab) {
+    ['greet','catalogue','video'].forEach(t => {
+      document.getElementById('waTab' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = t === tab ? '' : 'none';
+      document.getElementById('waTab' + t.charAt(0).toUpperCase() + t.slice(1) + 'Btn').classList.toggle('active', t === tab);
+    });
+  };
+
+  window.sendWAGreeting = function() {
+    const msg = document.getElementById('waGreetMsg').value.trim();
+    window.open('https://wa.me/' + fmt(_phone) + '?text=' + encodeURIComponent(msg), '_blank');
+  };
+  window.sendWACatalogue = function() {
+    const msg = document.getElementById('waCatalogMsg').value.trim();
+    window.open('https://wa.me/' + fmt(_phone) + '?text=' + encodeURIComponent(msg), '_blank');
+  };
+  window.sendWAVideo = function() {
+    const msg = document.getElementById('waVideoMsg').value.trim();
+    window.open('https://wa.me/' + fmt(_phone) + '?text=' + encodeURIComponent(msg), '_blank');
+  };
+
+  // Reset preview state when modal closes
+  document.getElementById('waShareModal').addEventListener('hidden.bs.modal', () => {
+    ['cataloguePreview','videoPreview'].forEach(id => document.getElementById(id).style.display = 'none');
+    ['sendCatalogBtn','sendVideoBtn'].forEach(id => document.getElementById(id).style.display = 'none');
+    document.querySelectorAll('#catalogueList .active, #videoList .active').forEach(el => el.classList.remove('active'));
+  });
+})();
+</script>

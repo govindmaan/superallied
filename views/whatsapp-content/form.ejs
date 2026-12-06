@@ -1,0 +1,97 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/sidebar', { active: 'whatsapp-content', user }) %>
+<div class="main-content">
+
+  <div class="page-header d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0 fw-bold"><i class="bi bi-whatsapp me-2 text-success"></i><%= title %></h4>
+    <a href="/whatsapp-content" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i><%= t('Back') %></a>
+  </div>
+
+  <% if (flash.error) { %><div class="alert alert-danger alert-dismissible py-2"><%= flash.error %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><% } %>
+
+  <div class="card border-0 shadow-sm" style="max-width:520px">
+    <div class="card-body p-4">
+      <form method="POST" action="<%= item ? '/whatsapp-content/'+item.id+'/edit' : '/whatsapp-content' %>">
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><%= t('Type') %></label>
+          <select name="type" class="form-select" id="typeSelect" required onchange="toggleFields()">
+            <option value="catalogue" <%= (!item || item.type==='catalogue') ? 'selected':'' %>><%= t('PDF Catalogue') %></option>
+            <option value="video"     <%= (item?.type==='video') ? 'selected':'' %>><%= t('YouTube Video') %></option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><%= t('Title') %> <span class="text-danger">*</span></label>
+          <input type="text" name="title" class="form-control" value="<%= item?.title || '' %>" required placeholder="<%= t('e.g. Bull SD76 AC Catalogue') %>">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><%= t('Machine Model') %></label>
+          <input type="text" name="machine_model" class="form-control" value="<%= item?.machine_model || '' %>" placeholder="<%= t('e.g. Bull SD76 AC') %>">
+          <div class="form-text"><%= t('Used in the WhatsApp message template.') %></div>
+        </div>
+
+        <div class="mb-3" id="ytField" style="display:none">
+          <label class="form-label fw-semibold"><%= t('YouTube URL') %> <span class="text-danger">*</span></label>
+          <input type="url" name="youtube_url" class="form-control" value="<%= item?.youtube_url || '' %>" placeholder="https://www.youtube.com/watch?v=...">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><%= t('Sort Order') %></label>
+          <input type="number" name="sort_order" class="form-control" value="<%= item?.sort_order ?? 0 %>" min="0" style="width:100px">
+          <div class="form-text"><%= t('Lower number = shown first in the popup.') %></div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-success fw-semibold"><i class="bi bi-check-lg me-1"></i><%= item ? t('Save Changes') : t('Add Content') %></button>
+          <a href="/whatsapp-content" class="btn btn-outline-secondary"><%= t('Cancel') %></a>
+        </div>
+      </form>
+
+      <% if (item?.type === 'catalogue') { %>
+      <hr class="my-4">
+      <div>
+        <div class="fw-semibold mb-2"><i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i><%= t('PDF File') %></div>
+        <% if (item.file_path) { %>
+          <a href="<%= item.file_path %>" target="_blank" class="btn btn-outline-danger btn-sm me-2"><i class="bi bi-eye me-1"></i><%= t('View current PDF') %></a>
+        <% } else { %>
+          <span class="text-muted small"><%= t('No PDF uploaded yet.') %></span>
+        <% } %>
+        <button class="btn btn-outline-secondary btn-sm ms-2" onclick="document.getElementById('pdfInput').click()"><i class="bi bi-upload me-1"></i><%= item.file_path ? t('Replace PDF') : t('Upload PDF') %></button>
+        <input type="file" id="pdfInput" accept="application/pdf" style="display:none">
+        <div id="uploadStatus" class="text-muted small mt-2"></div>
+      </div>
+      <script>
+      document.getElementById('pdfInput').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 20*1024*1024) { alert('PDF must be under 20 MB.'); return; }
+        document.getElementById('uploadStatus').textContent = 'Uploading...';
+        const reader = new FileReader();
+        reader.onload = async ev => {
+          const r = await fetch('/api/whatsapp-content/upload', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ data: ev.target.result, id: <%= item.id %> }),
+          });
+          const j = await r.json();
+          if (j.ok) { document.getElementById('uploadStatus').textContent = 'Uploaded! Reload to see it.'; location.href='/whatsapp-content'; }
+          else document.getElementById('uploadStatus').textContent = j.error || 'Upload failed.';
+        };
+        reader.readAsDataURL(file);
+      });
+      </script>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleFields() {
+  const isVideo = document.getElementById('typeSelect').value === 'video';
+  document.getElementById('ytField').style.display = isVideo ? '' : 'none';
+}
+toggleFields();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

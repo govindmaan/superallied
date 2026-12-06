@@ -35,6 +35,13 @@
         <div class="col-6"><a href="tel:+91<%= digits %>" class="btn btn-success btn-lg w-100 py-2"><i class="bi bi-telephone-fill me-1"></i><%= t("Call") %></a></div>
         <div class="col-6"><% if (waHref) { %><a href="<%= waHref %>" target="_blank" rel="noopener" class="btn btn-outline-success btn-lg w-100 py-2"><i class="bi bi-whatsapp me-1"></i><%= t("WhatsApp") %></a><% } else { %><button class="btn btn-outline-secondary btn-lg w-100 py-2" disabled><%= t("No mobile") %></button><% } %></div>
       </div>
+      <% if (lead.phone) { %>
+      <div class="mt-2">
+        <button class="btn btn-success btn-sm w-100 fw-semibold" onclick="openWAShare('<%= lead.customer_name %>', '<%= lead.phone %>', '<%= lead.machine_interested || '' %>')">
+          <i class="bi bi-whatsapp me-1"></i><%= t("Share on WhatsApp") %>
+        </button>
+      </div>
+      <% } %>
       <div class="d-flex flex-wrap gap-2 mt-2">
         <form method="post" action="/my-leads/<%= lead.id %>/contacted" class="flex-fill"><button class="btn btn-outline-primary w-100 btn-sm"><i class="bi bi-check2-circle me-1"></i><%= t("Mark Contacted") %></button></form>
         <button class="btn btn-outline-info btn-sm flex-fill" data-bs-toggle="modal" data-bs-target="#meetingModal"><i class="bi bi-calendar-plus me-1"></i><%= t("Meeting / Demo") %></button>
@@ -142,4 +149,5 @@
 </div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('../partials/whatsapp-share-modal', { salespersonName: user.full_name || user.username }) %>
 </body></html>
