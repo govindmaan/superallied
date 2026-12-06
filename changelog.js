@@ -4,6 +4,17 @@
 
 module.exports = [
   {
+    date: '2026-12-06',
+    items: [
+      { commit: '', type: 'improved', title: 'New top menu bar on desktop',
+        details: [
+          'On a laptop or desktop screen the navigation has moved to a horizontal bar across the top of the page — Sales, Service, Operations, Support and Admin each appear as a dropdown tab showing only the links your role can see.',
+          'On phones and tablets nothing changes: tap the hamburger (☰) icon at the top left to open the full menu drawer, just as before.',
+          'The search box, language switch, Help link, your name and logout button are now on the right side of the top bar on desktop.',
+        ] },
+    ],
+  },
+  {
     date: '2026-11-30',
     items: [
       { commit: '', type: 'new', title: 'WhatsApp notifications for every key event',

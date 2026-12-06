@@ -160,6 +160,99 @@
      'support');
 %>
 
+<!-- ═══ Top Navigation Bar (desktop ≥ 992px) ══════════════════════════════ -->
+<nav id="topnav" class="d-none d-lg-flex align-items-center">
+
+  <!-- Brand -->
+  <a href="/" class="topnav-brand d-flex align-items-center gap-2 text-decoration-none flex-shrink-0">
+    <div class="brand-logo">SA</div>
+    <div class="lh-sm">
+      <div class="fw-bold text-white" style="font-size:14px;line-height:1.15">Super Allied</div>
+      <div class="text-white-50" style="font-size:11px"><%= t('Bull CE Dealer') %></div>
+    </div>
+  </a>
+
+  <div class="topnav-sep mx-3"></div>
+
+  <!-- Main nav links -->
+  <ul class="topnav-nav mb-0 d-flex align-items-center list-unstyled gap-1">
+    <li>
+      <a href="/" class="topnav-link<%= active==='dashboard' ? ' active' : '' %>">
+        <i class="bi bi-speedometer2 me-1"></i><%= t('Dashboard') %>
+      </a>
+    </li>
+    <% sections.forEach(sec => { %>
+    <li class="dropdown">
+      <button type="button"
+              class="topnav-link dropdown-toggle<%= sec.id === activeSection ? ' active' : '' %>"
+              data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi <%= sec.icon %> me-1"></i><%= t(sec.label) %>
+      </button>
+      <ul class="dropdown-menu topnav-dropdown-menu shadow mt-0 py-1">
+        <% sec.groups.forEach((g, gi) => { %>
+          <% if (gi > 0) { %><li><hr class="dropdown-divider my-1"></li><% } %>
+          <% if (g.label) { %><li><h6 class="dropdown-header" style="font-size:10px;font-weight:700;letter-spacing:.7px"><%= t(g.label) %></h6></li><% } %>
+          <% g.items.forEach(it => { %>
+          <li>
+            <a href="<%= it.href %>" class="dropdown-item<%= it.href === activeHref ? ' active' : '' %>">
+              <i class="bi <%= it.icon %> me-2 opacity-75"></i><%= t(it.label) %>
+              <% if (it.badge > 0) { %><span class="badge bg-danger ms-2 float-end"><%= it.badge %></span><% } %>
+            </a>
+          </li>
+          <% }) %>
+        <% }) %>
+      </ul>
+    </li>
+    <% }) %>
+  </ul>
+
+  <!-- Right-side tools -->
+  <div class="ms-auto d-flex align-items-center gap-2 flex-shrink-0 ps-2">
+
+    <!-- Search -->
+    <div class="topnav-search position-relative">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text topnav-srch-icon border-0"><i class="bi bi-search text-white-50"></i></span>
+        <input type="text" id="universalSearch" class="form-control topnav-srch-input border-0"
+               placeholder="<%= t('Search...') %>" autocomplete="off">
+      </div>
+      <div class="search-dropdown" id="searchDropdown"></div>
+    </div>
+
+    <!-- Language toggle -->
+    <div class="btn-group btn-group-sm lang-switch" role="group" aria-label="<%= t('Language') %>">
+      <% Object.entries(LANGS).forEach(([code, L]) => { %>
+      <button type="button" class="btn <%= lang === code ? 'btn-light' : 'btn-outline-light' %>"
+              aria-pressed="<%= lang === code %>" onclick="setLang('<%= code %>')"><%= L.label %></button>
+      <% }) %>
+    </div>
+
+    <!-- Help -->
+    <a href="/help" class="btn btn-sm <%= active==='help' ? 'btn-light' : 'btn-outline-light' %>"
+       title="<%= t('Help & Updates') %>" aria-label="<%= t('Help & Updates') %>">
+      <i class="bi bi-question-circle"></i>
+    </a>
+
+    <!-- User + logout dropdown -->
+    <div class="dropdown">
+      <button type="button" class="topnav-user-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-person-circle me-1"></i><span class="topnav-uname"><%= user ? (user.full_name || user.username) : '' %></span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow mt-1 py-0">
+        <li class="px-3 py-2 border-bottom">
+          <div class="text-muted" style="font-size:11px"><%= t('Logged in as') %></div>
+          <div class="fw-semibold" style="font-size:13px"><%= user ? (user.full_name || user.username) : '' %></div>
+          <span class="badge bg-secondary"><%= user?.position_title || (isAdmin ? 'Admin' : '') %></span>
+        </li>
+        <li><a class="dropdown-item py-2" href="/profile"><i class="bi bi-person-circle me-2 text-muted"></i><%= t('My Profile') %></a></li>
+        <li><hr class="dropdown-divider my-0"></li>
+        <li><a class="dropdown-item py-2 text-danger" href="/logout"><i class="bi bi-box-arrow-right me-2"></i><%= t('Logout') %></a></li>
+      </ul>
+    </div>
+  </div>
+
+</nav>
+
 <!-- Mobile Top Bar -->
 <div class="mobile-topbar">
   <button class="hamburger-btn" onclick="toggleSidebar()" aria-label="<%= t("Open menu") %>">
@@ -250,9 +343,9 @@
     <div class="search-input-wrapper">
       <div class="input-group input-group-sm">
         <span class="input-group-text bg-secondary border-0"><i class="bi bi-search text-white"></i></span>
-        <input type="text" class="form-control border-0" id="universalSearch" placeholder="<%= t("Search...") %>" autocomplete="off">
+        <input type="text" class="form-control border-0" id="sidebarSearch" placeholder="<%= t("Search...") %>" autocomplete="off">
       </div>
-      <div class="search-dropdown" id="searchDropdown"></div>
+      <div class="search-dropdown" id="sidebarDropdown"></div>
     </div>
   </div>
 
@@ -342,7 +435,7 @@ function toggleSection(id) {
 (function restoreSections() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(SB_KEY)); } catch (e) {}
-  if (!Array.isArray(saved)) return; // first visit: keep the server's role-based default
+  if (!Array.isArray(saved)) return;
   document.querySelectorAll('.sb-section').forEach(sec => {
     const id = sec.dataset.section;
     setSection(id, saved.includes(id) || sec.dataset.hasActive === '1');
@@ -359,62 +452,49 @@ function closeSidebarOnMobile() {
   }
 }
 
-// Universal search
-const searchInput = document.getElementById('universalSearch');
-const searchDropdown = document.getElementById('searchDropdown');
-let searchTimeout;
-
-if (searchInput) {
-  searchInput.addEventListener('input', async (e) => {
-    clearTimeout(searchTimeout);
-    const query = e.target.value.trim();
-
-    if (!query) {
-      searchDropdown.classList.remove('show');
-      return;
-    }
-
-    searchTimeout = setTimeout(async () => {
+// Search — shared logic for topnav (desktop) and sidebar (mobile)
+function setupSearch(inputId, dropId, isMobileDrawer) {
+  const inp  = document.getElementById(inputId);
+  const drop = document.getElementById(dropId);
+  if (!inp || !drop) return;
+  let timer;
+  inp.addEventListener('input', async e => {
+    clearTimeout(timer);
+    const q = e.target.value.trim();
+    if (!q) { drop.classList.remove('show'); return; }
+    timer = setTimeout(async () => {
       try {
-        const resp = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-        const results = await resp.json();
-
-        if (!results.results || results.results.length === 0) {
-          searchDropdown.innerHTML = '<div class="p-2 text-muted small text-center">' + T('No results found') + '</div>';
-          searchDropdown.classList.add('show');
-          return;
+        const r    = await fetch('/api/search?q=' + encodeURIComponent(q));
+        const data = await r.json();
+        if (!data.results || !data.results.length) {
+          drop.innerHTML = '<div class="p-2 text-muted small text-center">' + T('No results found') + '</div>';
+          drop.classList.add('show'); return;
         }
-
-        let html = '';
-        let currentCategory = '';
-
-        results.results.forEach(item => {
-          if (item.category !== currentCategory) {
-            if (currentCategory) html += '</div>';
-            html += `<div class="search-result-category">${T(item.category)}</div>`;
-            currentCategory = item.category;
+        let html = '', cat = '';
+        data.results.forEach(item => {
+          if (item.category !== cat) {
+            if (cat) html += '</div>';
+            html += '<div class="search-result-category">' + T(item.category) + '</div>';
+            cat = item.category;
           }
-          html += `
-            <a href="${item.link}" class="search-result-item" onclick="closeSidebarOnMobile()">
-              <div class="search-result-title">${item.title}</div>
-              ${item.meta ? `<div class="search-result-meta">${item.meta}</div>` : ''}
-            </a>
-          `;
+          html += '<a href="' + item.link + '" class="search-result-item"' +
+            (isMobileDrawer ? ' onclick="closeSidebarOnMobile()"' : '') + '>' +
+            '<div class="search-result-title">' + item.title + '</div>' +
+            (item.meta ? '<div class="search-result-meta">' + item.meta + '</div>' : '') +
+            '</a>';
         });
-
-        searchDropdown.innerHTML = html;
-        searchDropdown.classList.add('show');
-      } catch(e) {
-        searchDropdown.innerHTML = '<div class="p-2 text-danger small">' + T('Search error') + '</div>';
-        searchDropdown.classList.add('show');
+        drop.innerHTML = html;
+        drop.classList.add('show');
+      } catch(err) {
+        drop.innerHTML = '<div class="p-2 text-danger small">' + T('Search error') + '</div>';
+        drop.classList.add('show');
       }
     }, 300);
   });
-
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.search-input-wrapper')) {
-      searchDropdown.classList.remove('show');
-    }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#' + inputId) && !e.target.closest('#' + dropId)) drop.classList.remove('show');
   });
 }
+setupSearch('universalSearch', 'searchDropdown', false);  // topnav (desktop)
+setupSearch('sidebarSearch',   'sidebarDropdown', true);  // sidebar (mobile)
 </script>

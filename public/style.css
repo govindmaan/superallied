@@ -343,6 +343,73 @@ body { background: var(--sa-page-bg); color: var(--sa-text); min-height: 100vh; 
 
 .sidebar-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.15) transparent; }
 
+/* ── Top Navigation Bar (desktop ≥ 992px) ───────────────────── */
+#topnav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  background: var(--sa-chrome);
+  z-index: 1045;
+  padding: 0 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.topnav-brand { flex-shrink: 0; }
+.topnav-sep {
+  width: 1px; height: 22px;
+  background: rgba(255,255,255,0.15);
+  flex-shrink: 0;
+}
+.topnav-link {
+  display: inline-flex; align-items: center;
+  padding: 5px 10px; border-radius: 6px;
+  font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.75);
+  text-decoration: none; background: none; border: 0;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+  cursor: pointer; line-height: 1.4;
+}
+.topnav-link:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.topnav-link.active { background: rgba(255,255,255,0.14); color: #fff; font-weight: 600; }
+.topnav-link.dropdown-toggle::after { margin-left: 4px; }
+.topnav-dropdown-menu {
+  min-width: 220px; max-height: 480px; overflow-y: auto;
+  border: 1px solid var(--sa-border);
+  border-radius: var(--sa-radius-lg);
+  font-size: 13px;
+}
+.topnav-dropdown-menu .dropdown-item {
+  padding: 7px 14px; display: flex; align-items: center;
+}
+.topnav-dropdown-menu .dropdown-item.active {
+  background: rgba(204,0,0,0.08); color: var(--sa-brand); font-weight: 600;
+}
+.topnav-srch-icon { background: rgba(255,255,255,0.1) !important; border-radius: 6px 0 0 6px !important; }
+.topnav-srch-input {
+  background: rgba(255,255,255,0.1) !important; color: #fff !important;
+  width: 170px; border-radius: 0 6px 6px 0 !important;
+}
+.topnav-srch-input::placeholder { color: rgba(255,255,255,0.4); }
+.topnav-srch-input:focus { background: rgba(255,255,255,0.18) !important; box-shadow: none !important; outline: none; }
+.topnav-search .search-dropdown { min-width: 320px; left: 0; z-index: 1060; }
+.topnav-user-btn {
+  display: inline-flex; align-items: center;
+  background: none; border: 0;
+  color: rgba(255,255,255,0.8); font-size: 13px; font-weight: 500;
+  padding: 5px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.topnav-user-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.topnav-user-btn::after { margin-left: 4px; }
+.topnav-uname { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Desktop layout: topnav replaces sidebar */
+@media (min-width: 992px) {
+  #sidebar       { display: none !important; }
+  .mobile-topbar { display: none !important; }
+  .main-content  { margin-left: 0; padding-top: 84px; }
+}
+
 /* ── Utilities ───────────────────────────────────────────────── */
 .text-xs   { font-size: var(--sa-text-xs) !important; }
 .clickable { cursor: pointer; }
