@@ -136,7 +136,7 @@
             <td><div class="k">Tax Mode</div><div class="v"><%= isIGST ? 'IGST (Inter-state)' : 'CGST + SGST' %></div></td></tr>
         <tr><td><div class="k">Machine No.</div><div class="v mono"><%= q.machine_no || '—' %></div></td>
             <td><div class="k">Machine Model</div><div class="v"><%= machineModel || '—' %></div></td></tr>
-        <tr><td><div class="k">Prepared By</div><div class="v"><%= salesperson.name || '—' %></div></td>
+        <tr><td><div class="k">Service Advisor</div><div class="v"><%= salesperson.name || '—' %></div></td>
             <td><div class="k">Contact</div><div class="v"><%= salesperson.phone || s.contact_phone || '—' %></div></td></tr>
       </table>
     </td>

@@ -72,8 +72,8 @@
                   value="<%= quotation?.contact_person || machine?.contact_person || '' %>">
               </div>
               <div class="col-md-2">
-                <label class="form-label small fw-semibold"><%= t("Salesperson") %></label>
-                <select name="salesperson_id" class="form-select form-select-sm">
+                <label class="form-label small fw-semibold"><%= t("Service Advisor") %> <span class="text-danger">*</span></label>
+                <select name="salesperson_id" class="form-select form-select-sm" required>
                   <option value=""><%= t("— Select —") %></option>
                   <% (salespersons||[]).forEach(sp => { %>
                   <option value="<%= sp.id %>"

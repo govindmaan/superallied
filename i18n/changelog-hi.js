@@ -1,6 +1,10 @@
 // Hindi text for the Help page, keyed by the English title in changelog.js.
 // d lists the details in the same order. An entry missing here shows in English.
 module.exports = {
+  'Spare part quotation: Service Advisor is now mandatory and correctly labelled': { t: 'स्पेयर पार्ट कोटेशन: Service Advisor अब अनिवार्य और सही नाम से दिखता है', d: [
+    'स्पेयर पार्ट कोटेशन में जिम्मेदार व्यक्ति का लेबल अब हर जगह "Service Advisor" है — कोटेशन फ़ॉर्म, डिटेल व्यू, और प्रिंटेड PDF में (पहले "Salesperson" या "Prepared By" दिखता था)।',
+    'Service Advisor फ़ील्ड अब अनिवार्य है: इसे चुने बिना कोटेशन सेव नहीं होगी।',
+  ] },
   'Share on WhatsApp — catalogues, videos and greeting messages from enquiry and lead pages': { t: 'WhatsApp पर शेयर करें — कैटलॉग, वीडियो और ग्रीटिंग मैसेज, Enquiry और My Leads पेज से', d: [
     'हर Enquiry डिटेल पेज और My Leads डिटेल पेज पर अब एक हरा "Share on WhatsApp" बटन दिखता है (केवल तब जब फ़ोन नंबर सेव हो)।',
     'बटन दबाने पर एक पॉपअप खुलता है जिसमें तीन टैब हैं — Greeting Message, PDF Catalogue, और YouTube Video।',

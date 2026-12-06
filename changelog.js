@@ -6,6 +6,11 @@ module.exports = [
   {
     date: '2026-12-06',
     items: [
+      { commit: '', type: 'improved', title: 'Spare part quotation: Service Advisor is now mandatory and correctly labelled',
+        details: [
+          'The person responsible for a spare part quotation is now labelled "Service Advisor" everywhere — on the quotation form, the detail view, and the printed PDF (previously showed as "Salesperson" or "Prepared By").',
+          'The Service Advisor field is now required: a quotation cannot be saved without selecting one.',
+        ] },
       { commit: '', type: 'new', title: 'Share on WhatsApp — catalogues, videos and greeting messages from enquiry and lead pages',
         details: [
           'Every enquiry detail page and My Leads detail page now shows a green "Share on WhatsApp" button (only appears if a phone number is saved).',

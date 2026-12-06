@@ -148,7 +148,7 @@
             <dt class="col-5 text-muted"><%= t("Date") %></dt><dd class="col-7"><%= new Date(q.created_at).toLocaleDateString(locale) %></dd>
             <dt class="col-5 text-muted"><%= t("Validity") %></dt><dd class="col-7"><%= q.validity_days %> <%= t("days") %></dd>
             <dt class="col-5 text-muted"><%= t("Tax Mode") %></dt><dd class="col-7"><span class="badge bg-secondary"><%= q.tax_mode %></span></dd>
-            <dt class="col-5 text-muted"><%= t("Salesperson") %></dt><dd class="col-7"><%= q.salesperson || '—' %></dd>
+            <dt class="col-5 text-muted"><%= t("Service Advisor") %></dt><dd class="col-7"><%= q.salesperson || '—' %></dd>
             <dt class="col-5 text-muted"><%= t("Created By") %></dt><dd class="col-7"><%= q.creator_name || '—' %></dd>
             <% if (q.remarks) { %><dt class="col-5 text-muted"><%= t("Remarks") %></dt><dd class="col-7"><%= q.remarks %></dd><% } %>
           </dl>

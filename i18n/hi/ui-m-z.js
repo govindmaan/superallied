@@ -564,6 +564,7 @@ module.exports = {
   'Sent': 'भेजा गया',
   'Serial Number': 'सीरियल नंबर',
   'Series': 'सीरीज़',
+  'Service Advisor': 'सर्विस एडवाइज़र',
   'Service Phone': 'सर्विस फ़ोन',
   'Service Support': 'सर्विस सहायता',
   'Service — Field Visits, Expenses': 'सर्विस — फ़ील्ड विज़िट, खर्च',
