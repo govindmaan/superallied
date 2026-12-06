@@ -1,6 +1,11 @@
 // Hindi text for the Help page, keyed by the English title in changelog.js.
 // d lists the details in the same order. An entry missing here shows in English.
 module.exports = {
+  'Dedicated dashboards for Sales Coordinator and Service Coordinator': { t: 'Sales Coordinator और Service Coordinator के लिए अलग डैशबोर्ड', d: [
+    'Sales Coordinator का होम स्क्रीन अब डेस्क-फ़र्स्ट है: 5 KPI कार्ड (सक्रिय पूछताछ, आज की नई, इस महीने की नई, देर से बाकी फ़ॉलो-अप, बिक्री बंद), पाइपलाइन स्टेज ब्रेकडाउन, देर से बाकी फ़ॉलो-अप टेबल (फ़ोन और WhatsApp बटन के साथ), और आज के फ़ॉलो-अप की सूची।',
+    'Service Coordinator का होम स्क्रीन अब डेस्क-फ़र्स्ट है: 6 KPI कार्ड (Open, Assigned, Visited, इस महीने बंद, स्पेयर कोटेशन स्वीकृति बाकी, इस महीने स्पेयर जारी), बिना असाइनमेंट की शिकायतें (जिन पर तुरंत ध्यान चाहिए), सक्रिय शिकायतों की टेबल, स्पेयर कोटेशन स्वीकृति सूची, और हाल में बंद शिकायतें।',
+    'दोनों डैशबोर्ड पूरी टीम का डेटा दिखाते हैं, केवल लॉग-इन यूज़र का नहीं, ताकि Coordinator एक ही स्क्रीन से पूरी टीम के काम की निगरानी कर सकें।',
+  ] },
   'New top menu bar on desktop': { t: 'डेस्कटॉप पर नया टॉप मेनू बार', d: [
     'लैपटॉप या डेस्कटॉप स्क्रीन पर नेविगेशन अब पेज के ऊपर एक हॉरिज़ॉन्टल बार में आ गया है — Sales, Service, Operations, Support और Admin हर एक ड्रॉपडाउन टैब के रूप में दिखता है, जिसमें केवल आपकी भूमिका के लिए उपयुक्त लिंक दिखते हैं।',
     'मोबाइल और टैबलेट पर कुछ नहीं बदला है: मेनू खोलने के लिए ऊपर बाईं ओर हैमबर्गर (☰) आइकन टैप करें, जैसे पहले करते थे।',

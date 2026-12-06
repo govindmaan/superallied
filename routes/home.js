@@ -154,6 +154,93 @@ router.get('/', requireLogin, (req, res) => {
     const monthClaim = db.prepare("SELECT COALESCE(SUM(total_claim),0) as t FROM travel_expenses WHERE user_id=? AND date LIKE ?")
       .get(uid, new Date().toLocaleDateString('en-CA').slice(0, 7) + '%').t;
 
+    // ── Sales Coordinator: desk-first team enquiry tracker ──
+    if (emp.position_code === 'sales_coordinator') {
+      const month = today.slice(0, 7);
+      const STAGES = [
+        { key: 'phone_followup',    label: 'Phone Follow-up',    icon: 'bi-telephone', color: '#6f42c1' },
+        { key: 'sales_visit',       label: 'Sales Visit',         icon: 'bi-geo-alt',   color: '#0d6efd' },
+        { key: 'enquiry_generated', label: 'Enquiry Generated',   icon: 'bi-funnel',    color: '#fd7e14' },
+        { key: 'sales_closed',      label: 'Sales Closed',        icon: 'bi-trophy',    color: '#198754' },
+      ];
+      const pipeline = STAGES.map(s => ({
+        ...s,
+        count: db.prepare("SELECT COUNT(*) c FROM enquiries WHERE status='active' AND current_stage=?").get(s.key).c,
+      }));
+      const kpi = {
+        active:       db.prepare("SELECT COUNT(*) c FROM enquiries WHERE status='active'").get().c,
+        newToday:     db.prepare("SELECT COUNT(*) c FROM enquiries WHERE date(created_at,'+330 minutes')=?").get(today).c,
+        newMonth:     db.prepare("SELECT COUNT(*) c FROM enquiries WHERE strftime('%Y-%m',created_at,'+330 minutes')=?").get(month).c,
+        closedMonth:  db.prepare("SELECT COUNT(*) c FROM enquiry_sales WHERE strftime('%Y-%m',created_at,'+330 minutes')=?").get(month).c,
+        overdueCount: db.prepare(`
+          SELECT COUNT(*) c FROM enquiries e
+          JOIN (SELECT enquiry_id, MAX(next_followup_date) d FROM enquiry_followups WHERE next_followup_date IS NOT NULL GROUP BY enquiry_id) f
+            ON f.enquiry_id = e.id
+          WHERE e.status='active' AND f.d < ?`).get(today).c,
+      };
+      const overdueFU = db.prepare(`
+        SELECT e.id, e.customer_name, e.phone, e.machine_interested, e.district, f.d AS due,
+               u.full_name AS assignee_name
+        FROM enquiries e
+        JOIN (SELECT enquiry_id, MAX(next_followup_date) d FROM enquiry_followups WHERE next_followup_date IS NOT NULL GROUP BY enquiry_id) f
+          ON f.enquiry_id = e.id
+        LEFT JOIN users u ON u.id = e.assigned_to
+        WHERE e.status='active' AND f.d < ?
+        ORDER BY f.d LIMIT 20`).all(today);
+      const dueTodayFU = db.prepare(`
+        SELECT e.id, e.customer_name, e.phone, e.machine_interested, e.district, f.d AS due,
+               u.full_name AS assignee_name
+        FROM enquiries e
+        JOIN (SELECT enquiry_id, MAX(next_followup_date) d FROM enquiry_followups WHERE next_followup_date IS NOT NULL GROUP BY enquiry_id) f
+          ON f.enquiry_id = e.id
+        LEFT JOIN users u ON u.id = e.assigned_to
+        WHERE e.status='active' AND f.d = ?
+        ORDER BY e.customer_name LIMIT 20`).all(today);
+      const recentEnquiries = db.prepare(`
+        SELECT e.*, u.full_name AS assignee_name
+        FROM enquiries e
+        LEFT JOIN users u ON u.id = e.assigned_to
+        ORDER BY e.created_at DESC LIMIT 15`).all();
+      return res.render('dashboard-sales-coord', { title: 'Home', todayAtt, pendingLeaves, emp, today, monthClaim,
+        kpi, pipeline, overdueFU, dueTodayFU, recentEnquiries });
+    }
+
+    // ── Service Coordinator: desk-first complaint + spare-quote tracker ──
+    if (emp.position_code === 'service_coordinator') {
+      const month = today.slice(0, 7);
+      const kpi = {
+        open:         db.prepare("SELECT COUNT(*) c FROM complaints WHERE status='open'").get().c,
+        assigned:     db.prepare("SELECT COUNT(*) c FROM complaints WHERE status='assigned'").get().c,
+        visited:      db.prepare("SELECT COUNT(*) c FROM complaints WHERE status='visited'").get().c,
+        closedMonth:  db.prepare("SELECT COUNT(*) c FROM complaints WHERE status='closed' AND strftime('%Y-%m',closed_at,'+330 minutes')=?").get(month).c,
+        pendingSpare: db.prepare("SELECT COUNT(*) c FROM spare_quotations WHERE approval_status='pending'").get().c,
+        spareMonth:   db.prepare("SELECT COUNT(*) c FROM spare_quotations WHERE strftime('%Y-%m',COALESCE(quotation_date,created_at),'+330 minutes')=?").get(month).c,
+      };
+      const unassigned = db.prepare(`
+        SELECT c.*, u.full_name AS reporter_name FROM complaints c
+        LEFT JOIN users u ON u.id=c.reported_by
+        WHERE c.status='open' AND c.assigned_to IS NULL
+        ORDER BY c.opened_at DESC LIMIT 15`).all();
+      const activeComplaints = db.prepare(`
+        SELECT c.*, eng.full_name AS engineer_name FROM complaints c
+        LEFT JOIN users eng ON eng.id=c.assigned_to
+        WHERE c.status IN ('open','assigned','visited')
+        ORDER BY CASE c.status WHEN 'open' THEN 1 WHEN 'assigned' THEN 2 WHEN 'visited' THEN 3 END, c.opened_at DESC
+        LIMIT 30`).all();
+      const pendingSpareList = db.prepare(`
+        SELECT sq.*, u.full_name AS creator_name FROM spare_quotations sq
+        LEFT JOIN users u ON u.id=sq.created_by
+        WHERE sq.approval_status='pending'
+        ORDER BY sq.created_at DESC LIMIT 15`).all();
+      const recentClosedComplaints = db.prepare(`
+        SELECT c.*, eng.full_name AS engineer_name FROM complaints c
+        LEFT JOIN users eng ON eng.id=c.assigned_to
+        WHERE c.status='closed' AND strftime('%Y-%m',c.closed_at,'+330 minutes')=?
+        ORDER BY c.closed_at DESC LIMIT 10`).all(month);
+      return res.render('dashboard-service-coord', { title: 'Home', todayAtt, pendingLeaves, emp, today, monthClaim,
+        kpi, unassigned, activeComplaints, pendingSpareList, recentClosedComplaints });
+    }
+
     // ── Sales department: leads-and-quotations dashboard ──
     if (emp.position_section === 'Sales') {
       const myQuotes = db.prepare("SELECT COUNT(*) as c FROM quotations WHERE user_id=? AND cancelled_at IS NULL AND strftime('%Y-%m', created_at,'+330 minutes')=strftime('%Y-%m','now','+330 minutes')").get(uid).c;

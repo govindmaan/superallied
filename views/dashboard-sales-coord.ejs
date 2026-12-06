@@ -1,0 +1,248 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/sidebar', { active: 'dashboard', user }) %>
+<div class="main-content sc-dash">
+
+  <!-- ── Header ──────────────────────────────────────────────────────── -->
+  <div class="sc-header">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+      <% if (emp.photo_path) { %>
+        <img src="<%= emp.photo_path %>" class="sc-avatar" alt="">
+      <% } else { %>
+        <div class="sc-avatar-fb"><%= (emp.full_name||'U').charAt(0).toUpperCase() %></div>
+      <% } %>
+      <div>
+        <div class="sc-hello">Good <%= new Date().getHours()<12?'Morning':new Date().getHours()<17?'Afternoon':'Evening' %> 👋</div>
+        <div class="sc-name"><%= emp.full_name || emp.username %></div>
+        <div class="sc-role">Sales Coordinator · <%= new Date(today).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) %></div>
+      </div>
+      <div class="ms-auto d-flex align-items-center gap-2 flex-wrap">
+        <% if (todayAtt?.check_out_time) { %>
+          <span class="att-pill att-done"><i class="bi bi-check-circle-fill me-1"></i>Day Complete</span>
+        <% } else if (todayAtt?.check_in_time) { %>
+          <span class="att-pill att-in"><i class="bi bi-dot me-1" style="font-size:1.4rem;line-height:0"></i>Checked In · <%= new Date(todayAtt.check_in_time).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) %></span>
+        <% } else { %>
+          <span class="att-pill att-out"><i class="bi bi-exclamation-circle me-1"></i>Not Checked In</span>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Quick actions ───────────────────────────────────────────────── -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="/enquiries/new"       class="btn btn-danger btn-sm fw-semibold"><i class="bi bi-person-plus-fill me-1"></i>New Enquiry</a>
+    <a href="/enquiries/pipeline"  class="btn btn-outline-primary btn-sm fw-semibold"><i class="bi bi-kanban me-1"></i>Pipeline</a>
+    <a href="/enquiries/dashboard" class="btn btn-outline-secondary btn-sm fw-semibold"><i class="bi bi-bar-chart me-1"></i>Enquiry Dashboard</a>
+    <a href="/enquiries"           class="btn btn-outline-secondary btn-sm fw-semibold"><i class="bi bi-funnel me-1"></i>All Enquiries</a>
+    <a href="/attendance"          class="btn btn-outline-secondary btn-sm fw-semibold ms-auto"><i class="bi bi-calendar-check me-1"></i>Attendance</a>
+  </div>
+
+  <!-- ── KPI strip ───────────────────────────────────────────────────── -->
+  <div class="kpi-strip mb-4">
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-val"><%= kpi.active %></div>
+      <div class="kpi-label">Active Enquiries</div>
+      <div class="kpi-sub">Team total open</div>
+    </div>
+    <div class="kpi-card kpi-teal">
+      <div class="kpi-val"><%= kpi.newToday %></div>
+      <div class="kpi-label">New Today</div>
+      <div class="kpi-sub">Enquiries opened today</div>
+    </div>
+    <div class="kpi-card kpi-indigo">
+      <div class="kpi-val"><%= kpi.newMonth %></div>
+      <div class="kpi-label">New This Month</div>
+      <div class="kpi-sub">Enquiries opened</div>
+    </div>
+    <div class="kpi-card kpi-danger">
+      <div class="kpi-val"><%= kpi.overdueCount %></div>
+      <div class="kpi-label">Overdue Follow-ups</div>
+      <div class="kpi-sub">Past due date</div>
+    </div>
+    <div class="kpi-card kpi-success">
+      <div class="kpi-val"><%= kpi.closedMonth %></div>
+      <div class="kpi-label">Sales Closed</div>
+      <div class="kpi-sub">This month</div>
+    </div>
+  </div>
+
+  <!-- ── Pipeline stage breakdown ────────────────────────────────────── -->
+  <div class="section-label"><i class="bi bi-funnel me-1"></i>Pipeline — Active Enquiries by Stage</div>
+  <div class="stage-grid mb-4">
+    <% pipeline.forEach(s => { %>
+    <a href="/enquiries?stage=<%= s.key %>" class="stage-card text-decoration-none" style="--sc:#<%= s.color.replace('#','') %>">
+      <div class="stage-icon"><i class="bi <%= s.icon %>"></i></div>
+      <div class="stage-count"><%= s.count %></div>
+      <div class="stage-label"><%= s.label %></div>
+    </a>
+    <% }) %>
+  </div>
+
+  <!-- ── Two-column layout on desktop ────────────────────────────────── -->
+  <div class="row g-3">
+
+    <!-- Left column: overdue + due today -->
+    <div class="col-lg-6">
+
+      <!-- Overdue follow-ups -->
+      <% if (overdueFU.length) { %>
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
+          <span class="fw-semibold small"><i class="bi bi-exclamation-circle-fill me-1 text-danger"></i>Overdue Follow-ups <span class="badge bg-danger ms-1"><%= overdueFU.length %></span></span>
+          <a href="/enquiries/dashboard" class="text-muted small">View all →</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0 fu-table">
+            <thead><tr>
+              <th>Customer</th><th>Assigned to</th><th>Machine</th><th>Due</th><th></th>
+            </tr></thead>
+            <tbody>
+            <% overdueFU.forEach(f => {
+                 const ph = String(f.phone||'').replace(/\D/g,'');
+                 const daysAgo = Math.round((new Date(today) - new Date(f.due+'T00:00:00')) / 86400000);
+            %>
+            <tr>
+              <td><a href="/enquiries/<%= f.id %>" class="fw-semibold text-decoration-none text-dark"><%= f.customer_name %></a><% if(f.district){%><br><span class="text-muted" style="font-size:11px"><%= f.district %></span><%}%></td>
+              <td class="text-muted small"><%= f.assignee_name || '—' %></td>
+              <td class="text-muted small"><%= f.machine_interested || '—' %></td>
+              <td><span class="badge bg-danger"><%= daysAgo === 0 ? 'Today' : daysAgo + 'd ago' %></span></td>
+              <td class="text-end">
+                <% if(ph){ %>
+                <a href="tel:<%= ph %>" class="btn btn-success btn-xs round-xs"><i class="bi bi-telephone-fill"></i></a>
+                <a href="https://wa.me/<%= ph.length===10?'91'+ph:ph %>" target="_blank" rel="noopener" class="btn btn-outline-success btn-xs round-xs"><i class="bi bi-whatsapp"></i></a>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- Due today -->
+      <% if (dueTodayFU.length) { %>
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
+          <span class="fw-semibold small"><i class="bi bi-clock me-1 text-warning"></i>Due Today <span class="badge bg-warning text-dark ms-1"><%= dueTodayFU.length %></span></span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0 fu-table">
+            <thead><tr><th>Customer</th><th>Assigned to</th><th>Machine</th><th></th></tr></thead>
+            <tbody>
+            <% dueTodayFU.forEach(f => { const ph = String(f.phone||'').replace(/\D/g,''); %>
+            <tr>
+              <td><a href="/enquiries/<%= f.id %>" class="fw-semibold text-decoration-none text-dark"><%= f.customer_name %></a></td>
+              <td class="text-muted small"><%= f.assignee_name || '—' %></td>
+              <td class="text-muted small"><%= f.machine_interested || '—' %></td>
+              <td class="text-end">
+                <% if(ph){ %>
+                <a href="tel:<%= ph %>" class="btn btn-success btn-xs round-xs"><i class="bi bi-telephone-fill"></i></a>
+                <a href="https://wa.me/<%= ph.length===10?'91'+ph:ph %>" target="_blank" rel="noopener" class="btn btn-outline-success btn-xs round-xs"><i class="bi bi-whatsapp"></i></a>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <% } %>
+
+      <% if (!overdueFU.length && !dueTodayFU.length) { %>
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body py-4 text-center text-muted small">
+          <i class="bi bi-check-circle-fill text-success me-1"></i>No follow-ups overdue or due today.
+        </div>
+      </div>
+      <% } %>
+
+    </div>
+
+    <!-- Right column: recent enquiries -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
+          <span class="fw-semibold small"><i class="bi bi-clock-history me-1 text-primary"></i>Recent Enquiries</span>
+          <a href="/enquiries" class="text-muted small">All →</a>
+        </div>
+        <% if (recentEnquiries.length) { %>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0">
+            <thead><tr><th>Customer</th><th>Stage</th><th>Assigned</th><th>Machine</th><th>Date</th></tr></thead>
+            <tbody>
+            <% recentEnquiries.forEach(e => {
+                 const stageLabel = {phone_followup:'Phone FU',sales_visit:'Visit',enquiry_generated:'Enquiry',sales_closed:'Closed'}[e.current_stage]||e.current_stage||'—';
+                 const stageCls   = {phone_followup:'badge bg-secondary',sales_visit:'badge bg-primary',enquiry_generated:'badge bg-warning text-dark',sales_closed:'badge bg-success'}[e.current_stage]||'badge bg-light text-dark';
+            %>
+            <tr>
+              <td><a href="/enquiries/<%= e.id %>" class="fw-semibold text-decoration-none text-dark text-truncate d-block" style="max-width:130px"><%= e.customer_name %></a><% if(e.district){%><span class="text-muted" style="font-size:10px"><%= e.district %></span><%}%></td>
+              <td><span class="<%= stageCls %>" style="font-size:10px"><%= stageLabel %></span></td>
+              <td class="text-muted small"><%= e.assignee_name||'—' %></td>
+              <td class="text-muted small" style="max-width:100px"><%= e.machine_interested||'—' %></td>
+              <td class="text-muted small text-nowrap"><%= new Date(e.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}) %></td>
+            </tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <% } else { %>
+        <div class="card-body text-center text-muted small py-4">No enquiries yet.</div>
+        <% } %>
+      </div>
+    </div>
+
+  </div><!-- /row -->
+
+  <% if (unreadCount > 0) { %>
+  <a href="/notifications" class="notif-bar">
+    <i class="bi bi-bell-fill me-2"></i>You have <strong><%= unreadCount %></strong> unread notification<%= unreadCount===1?'':'s' %><i class="bi bi-chevron-right ms-auto"></i>
+  </a>
+  <% } %>
+</div>
+
+<style>
+@media(min-width:992px){.sc-dash{padding-top:20px;}}
+.sc-header{background:linear-gradient(135deg,#1a0533 0%,#3d1066 100%);border-radius:16px;padding:20px;color:#fff;margin-bottom:20px;}
+.sc-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.4);flex-shrink:0;}
+.sc-avatar-fb{width:56px;height:56px;border-radius:50%;background:#cc0000;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;flex-shrink:0;}
+.sc-hello{font-size:12px;opacity:.7;}
+.sc-name{font-size:20px;font-weight:800;line-height:1.2;}
+.sc-role{font-size:12px;opacity:.65;margin-top:2px;}
+.att-pill{display:inline-flex;align-items:center;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;}
+.att-done{background:rgba(40,167,69,.2);color:#7dffa9;}
+.att-in{background:rgba(255,193,7,.2);color:#ffe066;}
+.att-out{background:rgba(220,53,69,.2);color:#ff8a94;}
+
+.kpi-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+@media(min-width:576px){.kpi-strip{grid-template-columns:repeat(3,1fr);}}
+@media(min-width:992px){.kpi-strip{grid-template-columns:repeat(5,1fr);}}
+.kpi-card{border-radius:14px;padding:16px 14px;color:#fff;}
+.kpi-val{font-size:2.2rem;font-weight:900;line-height:1;}
+.kpi-label{font-size:12px;font-weight:700;margin-top:4px;}
+.kpi-sub{font-size:10px;opacity:.75;margin-top:2px;}
+.kpi-blue{background:linear-gradient(135deg,#0d6efd,#0a47b0);}
+.kpi-teal{background:linear-gradient(135deg,#0dcaf0,#0891a8);color:#003040;}
+.kpi-teal .kpi-val,.kpi-teal .kpi-label,.kpi-teal .kpi-sub{color:#003040;}
+.kpi-indigo{background:linear-gradient(135deg,#6610f2,#4a0dc2);}
+.kpi-danger{background:linear-gradient(135deg,#dc3545,#b02a37);}
+.kpi-success{background:linear-gradient(135deg,#198754,#145c3c);}
+
+.section-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#666;margin-bottom:10px;}
+
+.stage-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+@media(min-width:576px){.stage-grid{grid-template-columns:repeat(4,1fr);}}
+.stage-card{background:#fff;border-radius:14px;padding:18px 14px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.07);border-top:4px solid var(--sc);transition:transform .15s;}
+.stage-card:hover{transform:translateY(-2px);}
+.stage-icon{font-size:1.5rem;color:var(--sc);margin-bottom:6px;}
+.stage-count{font-size:2rem;font-weight:900;color:#1a1d2e;line-height:1;}
+.stage-label{font-size:12px;color:#666;margin-top:4px;font-weight:600;}
+
+.fu-table th{font-size:11px;font-weight:700;color:#888;border-bottom:1px solid #e9ecef;padding:6px 10px;}
+.fu-table td{font-size:13px;padding:7px 10px;vertical-align:middle;}
+.btn-xs{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;border-radius:50%;}
+.round-xs{border-radius:50%;}
+.notif-bar{background:#fff3cd;border:1px solid #ffc107;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:4px;text-decoration:none;color:#856404;font-size:14px;font-weight:600;margin-top:12px;}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

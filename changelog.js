@@ -6,6 +6,12 @@ module.exports = [
   {
     date: '2026-12-06',
     items: [
+      { commit: '', type: 'new', title: 'Dedicated dashboards for Sales Coordinator and Service Coordinator',
+        details: [
+          'Sales Coordinator now lands on a desk-first home screen showing 5 KPI cards (Active Enquiries, New Today, New This Month, Overdue Follow-ups, Sales Closed), a pipeline stage breakdown, an overdue follow-up table with phone and WhatsApp call buttons, and a due-today table.',
+          'Service Coordinator now lands on a desk-first home screen showing 6 KPI cards (Open, Assigned, Visited, Closed This Month, Spare Quotes Pending Approval, Spares Issued), a highlighted unassigned-complaints panel requiring immediate action, an active-complaints table, a pending spare-quotation approval list, and recently closed complaints.',
+          'Both dashboards show team-wide data, not just the logged-in user\'s own records, so coordinators can track and act on the whole team\'s workload from one screen.',
+        ] },
       { commit: '', type: 'improved', title: 'New top menu bar on desktop',
         details: [
           'On a laptop or desktop screen the navigation has moved to a horizontal bar across the top of the page — Sales, Service, Operations, Support and Admin each appear as a dropdown tab showing only the links your role can see.',
