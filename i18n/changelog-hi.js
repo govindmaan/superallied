@@ -1,6 +1,10 @@
 // Hindi text for the Help page, keyed by the English title in changelog.js.
 // d lists the details in the same order. An entry missing here shows in English.
 module.exports = {
+  'Site punch-in photo: switch between front and back camera': { t: 'साइट पंच-इन फ़ोटो: आगे और पीछे के कैमरे के बीच बदलें', d: [
+    'साइट पंच-इन में साइट की फ़ोटो लेते समय, कैमरे के ऊपर दाईं ओर "कैमरा बदलें" दबाएँ और पीछे के कैमरे व आगे के (सेल्फ़ी) कैमरे के बीच बदलें।',
+    'पहले की तरह पीछे का कैमरा पहले खुलता है। "कैमरा बदलें" बटन सिर्फ़ उन फ़ोन पर दिखता है जिनमें दोनों कैमरे हैं।',
+    'फ़ोटो अब दबी या खिंची हुई नहीं आती: फ़ोन सीधा पकड़ें या आड़ा, फ़ोटो वैसी ही आती है जैसी कैमरे में दिखती है।'] },
   'Spare quotation and dispatch PDF now show the machine owner\'s contact number': { t: 'स्पेयर कोटेशन और डिस्पैच PDF में अब मशीन मालिक का कॉन्टैक्ट नंबर दिखता है', d: [
     'स्पेयर पार्ट कोटेशन PDF और डिस्पैच चालान PDF में Contact फ़ील्ड अब मशीन मालिक का मोबाइल नंबर दिखाती है (कोटेशन फ़ॉर्म के Contact / Mobile फ़ील्ड से)।',
     'पहले यह Settings में सेट कंपनी के जनरल कॉन्टैक्ट नंबर को दिखाता था।',

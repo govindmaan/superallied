@@ -549,6 +549,8 @@ module.exports = {
   'File': 'फ़ाइल',
   'File revisions': 'फ़ाइल संशोधन',
   'Fill in the form.': 'फ़ॉर्म भरें।',
+  'Flip': 'कैमरा बदलें',
+  'Flip camera': 'आगे / पीछे का कैमरा बदलें',
   'Fill oldest first': 'पुराने पहले भरें',
   'Filled in from GSTIN if left blank.': 'खाली छोड़ने पर GSTIN से भरा जाएगा।',
   'Filter': 'फ़िल्टर',

@@ -306,7 +306,10 @@
         <!-- Step 3: Camera (optional) -->
         <div id="visitStepCam" class="d-none text-center">
           <p class="text-muted small mb-2">Take a photo of the site / customer (optional)</p>
-          <video id="visitVideo" autoplay playsinline style="width:100%;border-radius:10px;max-height:260px;background:#000"></video>
+          <div class="position-relative">
+            <video id="visitVideo" autoplay playsinline style="width:100%;border-radius:10px;max-height:260px;background:#000"></video>
+            <button type="button" id="v_flip_btn" class="btn btn-light btn-sm rounded-pill position-absolute top-0 end-0 m-2 shadow-sm fw-semibold d-none" onclick="flipVisitCamera()" title="Flip camera"><i class="bi bi-arrow-repeat me-1"></i>Flip</button>
+          </div>
           <div class="mt-3 d-flex gap-2 justify-content-center">
             <button class="btn btn-danger px-4 fw-bold" onclick="snapVisitPhoto()"><i class="bi bi-camera-fill me-1"></i>Snap Photo</button>
             <button class="btn btn-outline-secondary" onclick="skipVisitPhoto()">Skip</button>
@@ -492,15 +495,26 @@ function backToVoiceStep(){if(_visitStream){_visitStream.getTracks().forEach(t=>
 async function goToVisitCamera(){
   if(!_visitAudioBlob){alert('Please record a voice note first.');return;}
   showVisitStep('visitStepCam');
-  try{_visitStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:640},height:{ideal:480}},audio:false});}
+  await startVisitCamera();
+}
+let _visitFacing='environment';
+async function startVisitCamera(){
+  if(_visitStream){_visitStream.getTracks().forEach(t=>t.stop());_visitStream=null;}
+  try{_visitStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:_visitFacing,width:{ideal:640},height:{ideal:480}},audio:false});}
   catch(e){try{_visitStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
   catch(e2){document.getElementById('v_err_msg').textContent='Camera not available: '+e2.message;showVisitStep('visitStepErr');return;}}
-  document.getElementById('visitVideo').srcObject=_visitStream;
+  const video=document.getElementById('visitVideo');
+  video.srcObject=_visitStream;
+  video.style.transform=_visitFacing==='user'?'scaleX(-1)':'';
+  const cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  document.getElementById('v_flip_btn').classList.toggle('d-none',cams.length<2);
 }
+function flipVisitCamera(){_visitFacing=_visitFacing==='user'?'environment':'user';startVisitCamera();}
 async function snapVisitPhoto(){
   const video=document.getElementById('visitVideo');
-  const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;
-  canvas.getContext('2d').drawImage(video,0,0,640,480);
+  const vw=video.videoWidth||640,vh=video.videoHeight||480,sc=Math.min(1,640/Math.max(vw,vh));
+  const canvas=document.createElement('canvas');canvas.width=Math.round(vw*sc);canvas.height=Math.round(vh*sc);
+  canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
   const photoData=canvas.toDataURL('image/jpeg',.8);
   if(_visitStream){_visitStream.getTracks().forEach(t=>t.stop());_visitStream=null;}
   await submitVisit(photoData,true);

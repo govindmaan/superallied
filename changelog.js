@@ -4,6 +4,15 @@
 
 module.exports = [
   {
+    date: '2026-12-09',
+    items: [
+      { commit: '', type: 'improved', title: 'Site punch-in photo: switch between front and back camera',
+        details: ['When you take the site photo during Site Punch-In, tap Flip at the top right of the camera to switch between the back camera and the front (selfie) camera.',
+                  'The back camera opens first, as before. The Flip button shows only on phones that have both cameras.',
+                  'Photos are no longer squeezed or stretched: they keep the shape the camera shows, whether you hold the phone upright or sideways.'] },
+    ],
+  },
+  {
     date: '2026-12-06',
     items: [
       { commit: '', type: 'improved', title: 'Spare quotation and dispatch PDF now show the machine owner\'s contact number',
