@@ -72,7 +72,17 @@ router.post('/:id/update', (req, res) => {
 });
 
 // ── Delete ────────────────────────────────────────────────────────────────────
+// A part is "in use" while a dispatch slip took stock from it (needed to put the
+// stock back if the challan is cancelled) or while it is tracked in Stock.
+const IN_USE_SQL = `(id IN (SELECT part_id FROM spare_challan_stock)
+                  OR id IN (SELECT part_id FROM stock_availability))`;
+
 router.post('/:id/delete', (req, res) => {
+  const inUse = db.prepare(`SELECT 1 FROM spare_parts WHERE id=? AND ${IN_USE_SQL}`).get(req.params.id);
+  if (inUse) {
+    req.session.flash = { error: 'This part is used on a dispatch slip or tracked in Stock, so it cannot be deleted. Update its prices instead.' };
+    return res.redirect('/spare-parts');
+  }
   db.prepare('DELETE FROM spare_parts WHERE id=?').run(req.params.id);
   req.session.flash = { success: 'Part deleted.' };
   res.redirect('/spare-parts');
@@ -81,10 +91,13 @@ router.post('/:id/delete', (req, res) => {
 // ── Admin: delete all ─────────────────────────────────────────────────────────
 router.post('/delete-all', (req, res) => {
   if (!res.locals.hasPerm('*')) return res.status(403).json({ ok: false, error: 'Admin only.' });
-  const count = db.prepare('SELECT COUNT(*) as c FROM spare_parts').get().c;
-  db.prepare('DELETE FROM spare_parts').run();
-  auditLog(req.session?.userId, 'PARTS_DELETE_ALL', 'spare_parts', '', `deleted=${count}`);
-  req.session.flash = { success: `All ${count} parts deleted.` };
+  // Parts in use (dispatch slips, Stock) are kept so challans and stock counts stay correct
+  const kept = db.prepare(`SELECT COUNT(*) AS c FROM spare_parts WHERE ${IN_USE_SQL}`).get().c;
+  const count = db.prepare(`DELETE FROM spare_parts WHERE NOT ${IN_USE_SQL}`).run().changes;
+  auditLog(req.session?.userId, 'PARTS_DELETE_ALL', 'spare_parts', '', `deleted=${count} kept=${kept}`);
+  req.session.flash = { success: kept
+    ? `${count} parts deleted. ${kept} parts kept because they are used on dispatch slips or tracked in Stock.`
+    : `All ${count} parts deleted.` };
   res.redirect('/spare-parts');
 });
 

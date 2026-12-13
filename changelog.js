@@ -6,6 +6,10 @@ module.exports = [
   {
     date: '2026-12-13',
     items: [
+      { commit: '', type: 'fixed', title: 'Spare parts: Delete All works again',
+        details: ['Delete All in Spare Parts Master was stopping with an error. It now deletes the parts and shows how many were removed.',
+                  'Parts used on a dispatch slip or tracked in Stock are kept, so challans and stock counts stay correct. The message tells you how many were kept, and you can update their prices with a price list import.',
+                  'Deleting a single part that is in use now shows a clear message instead of an error page.'] },
       { commit: '', type: 'fixed', title: 'Spare parts: 0% GST parts keep their 0% rate',
         details: ['A few spare parts carry 0% GST in the company price list. Importing the price list from Excel used to change these to 18% and add GST to their price. They now stay at 0%.',
                   'When you edit a part in Spare Parts Master, the Tax Rate list now has a 0% option, and a 0% part no longer switches to 18% when you save it.'] },
