@@ -272,7 +272,7 @@ async function doImport() {
   if (j.ok) {
     div.classList.add('alert-success');
     div.innerHTML = `✓ Imported: <strong>${j.inserted}</strong> new, <strong>${j.skipped}</strong> skipped.` +
-      (j.errors?.length ? `<br><small>Errors: ${j.errors.slice(0,3).join('; ')}</small>` : '');
+      (j.errors?.length ? `<br><small>Errors: ${j.errors.slice(0,3).map(e => String(e).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))).join('; ')}</small>` : '');
     setTimeout(() => location.reload(), 2500);
   } else {
     div.classList.add('alert-danger');

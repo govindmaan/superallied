@@ -17,7 +17,6 @@ function adminDashboardData(locale = 'en-IN') {
   const s       = getSettings();
   const today   = todayIST();
   const month   = today.slice(0, 7);
-  const prevMonth = (() => { const [y, m] = month.split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`; })();
   const qDate   = "COALESCE(q.quotation_date, date(q.created_at,'+330 minutes'))";
 
   // Machine quotations: last 6 months, valued with the same calculation as the PDF

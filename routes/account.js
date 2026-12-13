@@ -2,7 +2,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { db, getSettings, auditLog } = require('../db');
-const { requireLogin } = require('../lib/auth');
+const { requireLogin, requireAdmin } = require('../lib/auth');
 
 const router = express.Router();
 
@@ -11,7 +11,8 @@ router.get('/settings', requireLogin, (req, res) => {
   res.render('settings', { title: 'Settings', s: getSettings() });
 });
 
-router.post('/settings', requireLogin, (req, res) => {
+// Company and bank details print on quotations and the payment QR: admin only
+router.post('/settings', requireLogin, requireAdmin, (req, res) => {
   const fields = [
     'company_name','company_gstin','company_address','dealer_of',
     'contact_name','contact_phone','company_phone_sales','company_phone_service',

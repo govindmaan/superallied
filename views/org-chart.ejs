@@ -3,11 +3,12 @@
 <%
   const LEVEL_NAMES = { 1: t('Owner'), 2: t('Heads'), 3: t('Managers'), 4: t('Leads and seniors'), 5: t('Executives and staff') };
   const levelOneNames = levelOne.map(u => u.full_name).join(', ') || t('Admin');
+  const h = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const posOptions = (selected) => sections.map(s => {
     const ps = chart.filter(p => p.section === s);
     if (!ps.length) return '';
-    return `<optgroup label="${s}">` + ps.map(p =>
-      `<option value="${p.code}" ${p.code === selected ? 'selected' : ''}>L${p.level} · ${p.title} (${p.filled}/${p.planned})</option>`).join('') + '</optgroup>';
+    return `<optgroup label="${h(s)}">` + ps.map(p =>
+      `<option value="${h(p.code)}" ${p.code === selected ? 'selected' : ''}>L${p.level} · ${h(p.title)} (${p.filled}/${p.planned})</option>`).join('') + '</optgroup>';
   }).join('');
 %>
 <div class="main-content">

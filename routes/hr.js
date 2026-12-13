@@ -105,8 +105,6 @@ router.get('/employees/:id', (req, res) => {
   if (!emp) return res.redirect('/hr/employees');
 
   const manager  = emp.manager_id ? db.prepare('SELECT full_name FROM users WHERE id=?').get(emp.manager_id) : null;
-  const today    = new Date().toLocaleDateString('en-CA');
-  const thisMonth = new Date().toLocaleDateString('en-CA').slice(0, 7);
 
   const attStats = db.prepare(`
     SELECT COUNT(*) as days, SUM(CASE WHEN status='present' THEN 1 ELSE 0 END) as present

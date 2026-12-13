@@ -604,7 +604,7 @@ async function submitVisit(photoData,hasPhoto){
         lat:_visitLat,lng:_visitLng,accuracy:_visitAcc,location_status:_visitLocStatus,photo:photoPath})}).then(r=>r.json());
     if(!resp.ok){document.getElementById('v_err_msg').textContent=resp.error||'Could not save visit.';showVisitStep('visitStepErr');return;}
     const now=new Date();
-    document.getElementById('v_summary').innerHTML=`<div><strong>Visit ID:</strong> ${resp.visitId}</div><div><strong>Customer/Site:</strong> ${customer}</div><div><strong>Time:</strong> ${now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>`;
+    document.getElementById('v_summary').innerHTML=`<div><strong>Visit ID:</strong> ${resp.visitId}</div><div><strong>Customer/Site:</strong> ${customer.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</div><div><strong>Time:</strong> ${now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>`;
     showVisitStep('visitStep3');
     setTimeout(()=>{bootstrap.Modal.getInstance(document.getElementById('visitModal')).hide();location.reload();},2500);
   }catch(e){document.getElementById('v_err_msg').textContent='Network error. Please try again.';showVisitStep('visitStepErr');}

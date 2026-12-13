@@ -349,7 +349,7 @@ async function doImportParts() {
   if (j.ok) {
     div.classList.add('alert-success');
     div.innerHTML = `✓ Inserted: <strong>${j.inserted}</strong>, Updated: <strong>${j.updated||0}</strong>, Skipped: <strong>${j.skipped}</strong>` +
-      (j.errors?.length ? `<br><small>Errors: ${j.errors.slice(0,3).join('; ')}</small>` : '');
+      (j.errors?.length ? `<br><small>Errors: ${j.errors.slice(0,3).map(e => String(e).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))).join('; ')}</small>` : '');
     setTimeout(() => location.reload(), 2500);
   } else {
     div.classList.add('alert-danger');

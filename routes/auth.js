@@ -19,6 +19,8 @@ function ipLimiter(max) {
   const seen = new Map();  // ip -> { count, since }
   return (ip) => {
     const now = Date.now(), win = 15 * 60000;
+    // Forget expired addresses now and then so the map does not grow forever
+    if (seen.size > 5000) for (const [k, r] of seen) if (now - r.since > win) seen.delete(k);
     const rec = seen.get(ip);
     if (!rec || now - rec.since > win) { seen.set(ip, { count: 1, since: now }); return false; }
     rec.count++;

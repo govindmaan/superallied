@@ -1,6 +1,6 @@
 const express = require('express');
 const router  = express.Router();
-const { db, getSettings } = require('../db');
+const { db } = require('../db');
 
 // ── GET /salespersons – List all salespersons ────────────────────────────────
 router.get('/', (req, res) => {
@@ -171,7 +171,6 @@ router.post('/:id/delete', (req, res) => {
 
     // Toggle: deactivate if active, reactivate if inactive
     const newStatus = sp.active ? 0 : 1;
-    const action = sp.active ? 'deactivated' : 'reactivated';
     db.prepare('UPDATE salespersons SET active=?, updated_at=CURRENT_TIMESTAMP WHERE id = ?').run(newStatus, req.params.id);
 
     if (newStatus === 0) {

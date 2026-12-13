@@ -4,7 +4,7 @@ require('dotenv').config();
 const express  = require('express');
 const session  = require('express-session');
 const path     = require('path');
-const { db, getSettings, getUserPermissions, getPositionPermissions, checkFollowupNotifications } = require('./db');
+const { db, getSettings, getPositionPermissions, checkFollowupNotifications } = require('./db');
 const { UPLOADS_DIR, BULL_LOGO_B64 } = require('./lib/assets');
 const { requireLogin, requireAdmin, requirePerm, requireManagerOrAdmin } = require('./lib/auth');
 const i18n = require('./lib/i18n');
@@ -56,6 +56,12 @@ Object.assign(app.locals, i18n.defaultLocals);
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 app.set('trust proxy', 1); // behind Railway's proxy: req.ip is the real client address
+app.disable('x-powered-by');
+// Basic browser hardening: no MIME sniffing of uploads, no framing by other sites
+app.use((req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'same-origin' });
+  next();
+});
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -82,7 +88,12 @@ app.use(session({
   secret: SESSION_SECRET || 'superallied-dev-only-secret',
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 8 * 60 * 60 * 1000 }, // 8 hours
+  cookie: {
+    maxAge: 8 * 60 * 60 * 1000, // 8 hours
+    httpOnly: true,
+    sameSite: 'lax',  // the browser won't send the login cookie with form posts from other sites (CSRF)
+    secure: 'auto',   // HTTPS-only cookie when the request came over HTTPS (Railway), plain on localhost
+  },
 }));
 
 // Flash messages
@@ -92,6 +103,17 @@ app.use((req, res, next) => {
   next();
 });
 
+
+// Due/missed follow-up reminders: checked at most every few minutes per person,
+// not on every request (each check scans all follow-ups; one reminder per day anyway)
+const FOLLOWUP_CHECK_MS = 5 * 60 * 1000;
+const lastFollowupCheck = new Map();
+function followupCheckDue(userId) {
+  const now = Date.now();
+  if (now - (lastFollowupCheck.get(userId) || 0) < FOLLOWUP_CHECK_MS) return false;
+  lastFollowupCheck.set(userId, now);
+  return true;
+}
 
 // Inject user, settings, permissions, notification count into all views
 app.use((req, res, next) => {
@@ -143,8 +165,8 @@ app.use((req, res, next) => {
     if (u.databank_access) perms.push('databank');
     res.locals.hasPerm = (p) => perms.includes('*') || perms.includes(p);
     res.locals._perms  = perms;
-    if (perms.includes('*') || perms.includes('enquiries')) {
-      try { checkFollowupNotifications(u.id); } catch (e) {}
+    if ((perms.includes('*') || perms.includes('enquiries')) && followupCheckDue(u.id)) {
+      try { checkFollowupNotifications(u.id); } catch (e) { console.error('Follow-up reminder check failed:', e.message); }
     }
   } else {
     res.locals.hasPerm = () => false;
@@ -225,8 +247,6 @@ app.listen(PORT, () => {
   console.log('║   SUPER ALLIED — Quotation & CRM App             ║');
   console.log('╠══════════════════════════════════════════════════╣');
   console.log(`║   Open: http://localhost:${PORT}                     ║`);
-  console.log('║   Login: admin / admin123                        ║');
-  console.log('║   (Change password in Settings after login)      ║');
   console.log('╚══════════════════════════════════════════════════╝\n');
 });
 

@@ -6,8 +6,9 @@
   const STATE = { pending: ['bg-warning text-dark', t('Pending')], approved: ['bg-success', t('Approved')], denied: ['bg-danger', t('Denied')], cancelled: ['bg-secondary', t('Cancelled')] };
   const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
   const nowIs = (r) => r.marked ? LABEL[r.marked] : r.check_in_time ? t('Present') + ' (' + t('checked in') + ')' : t('No check-in');
+  const h = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const leaveSelect = (id, selected) => `<select name="leave_type_id" id="${id}" class="form-select"><option value="">${t('Choose leave type…')}</option>` +
-    leaveTypes.map(l => `<option value="${l.id}" ${String(l.id) === String(selected) ? 'selected' : ''}>${l.name}</option>`).join('') + '</select>';
+    leaveTypes.map(l => `<option value="${l.id}" ${String(l.id) === String(selected) ? 'selected' : ''}>${h(l.name)}</option>`).join('') + '</select>';
 %>
 <div class="main-content">
   <div class="page-header d-flex justify-content-between align-items-center mb-3">

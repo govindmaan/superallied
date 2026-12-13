@@ -6,6 +6,11 @@ module.exports = [
   {
     date: '2026-12-13',
     items: [
+      { commit: '', type: 'improved', title: 'Security check-up: company bank details and safer pages',
+        details: ['Company and bank details on the Settings page (bank account, IFSC, UPI ID) can now only be changed by the admin. Others could already only view them; the app now also refuses any change sent by someone else.',
+                  'Names typed into the app, such as leave types, positions, WhatsApp content titles and customer names, can no longer break or change how a page looks.',
+                  'Follow-up reminders are checked every few minutes instead of on every tap, so pages open a little faster. You still get the reminder on the day it is due.',
+                  'Nothing changes in how you use the app.'] },
       { commit: '', type: 'fixed', title: 'Spare parts: Delete All works again',
         details: ['Delete All in Spare Parts Master was stopping with an error. It now deletes the parts and shows how many were removed.',
                   'Parts used on a dispatch slip or tracked in Stock are kept, so challans and stock counts stay correct. The message tells you how many were kept, and you can update their prices with a price list import.',

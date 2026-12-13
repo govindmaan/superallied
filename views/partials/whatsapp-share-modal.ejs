@@ -123,6 +123,7 @@
     renderList('videoList',     'videoEmpty',     vids, selectVideo);
   }
 
+  const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function renderList(listId, emptyId, items, onSelect) {
     const ul = document.getElementById(listId);
     const em = document.getElementById(emptyId);
@@ -133,7 +134,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2';
-      btn.innerHTML = `<span><i class="bi ${item.type==='catalogue' ? 'bi-file-earmark-pdf text-danger' : 'bi-youtube text-danger'} me-2"></i><strong>${item.title}</strong>${item.machine_model ? '<br><small class="text-muted ms-4">' + item.machine_model + '</small>' : ''}</span><i class="bi bi-chevron-right text-muted"></i>`;
+      btn.innerHTML = `<span><i class="bi ${item.type==='catalogue' ? 'bi-file-earmark-pdf text-danger' : 'bi-youtube text-danger'} me-2"></i><strong>${escHtml(item.title)}</strong>${item.machine_model ? '<br><small class="text-muted ms-4">' + escHtml(item.machine_model) + '</small>' : ''}</span><i class="bi bi-chevron-right text-muted"></i>`;
       btn.onclick = () => { ul.querySelectorAll('.active').forEach(el => el.classList.remove('active')); btn.classList.add('active'); onSelect(item); };
       ul.appendChild(btn);
     });
