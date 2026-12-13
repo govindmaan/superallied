@@ -4,6 +4,14 @@
 
 module.exports = [
   {
+    date: '2026-12-13',
+    items: [
+      { commit: '', type: 'fixed', title: 'Spare parts: 0% GST parts keep their 0% rate',
+        details: ['A few spare parts carry 0% GST in the company price list. Importing the price list from Excel used to change these to 18% and add GST to their price. They now stay at 0%.',
+                  'When you edit a part in Spare Parts Master, the Tax Rate list now has a 0% option, and a 0% part no longer switches to 18% when you save it.'] },
+    ],
+  },
+  {
     date: '2026-12-09',
     items: [
       { commit: '', type: 'improved', title: 'Site punch-in photo: switch between front and back camera',

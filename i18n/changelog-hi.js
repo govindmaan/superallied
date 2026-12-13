@@ -1,6 +1,9 @@
 // Hindi text for the Help page, keyed by the English title in changelog.js.
 // d lists the details in the same order. An entry missing here shows in English.
 module.exports = {
+  'Spare parts: 0% GST parts keep their 0% rate': { t: 'स्पेयर पार्ट्स: 0% GST वाले पार्ट्स का रेट अब 0% ही रहता है', d: [
+    'कंपनी की प्राइस लिस्ट में कुछ स्पेयर पार्ट्स पर 0% GST है। Excel से प्राइस लिस्ट इम्पोर्ट करने पर ये पहले 18% हो जाते थे और इनकी कीमत में GST जुड़ जाता था। अब ये 0% ही रहते हैं।',
+    'Spare Parts Master में किसी पार्ट को एडिट करते समय Tax Rate लिस्ट में अब 0% का विकल्प है, और सेव करने पर 0% वाला पार्ट 18% नहीं होता।'] },
   'Site punch-in photo: switch between front and back camera': { t: 'साइट पंच-इन फ़ोटो: आगे और पीछे के कैमरे के बीच बदलें', d: [
     'साइट पंच-इन में साइट की फ़ोटो लेते समय, कैमरे के ऊपर दाईं ओर "कैमरा बदलें" दबाएँ और पीछे के कैमरे व आगे के (सेल्फ़ी) कैमरे के बीच बदलें।',
     'पहले की तरह पीछे का कैमरा पहले खुलता है। "कैमरा बदलें" बटन सिर्फ़ उन फ़ोन पर दिखता है जिनमें दोनों कैमरे हैं।',

@@ -116,6 +116,7 @@
           <div class="col-md-4">
             <label class="form-label small fw-semibold"><%= t("Tax Rate %") %></label>
             <select name="tax_rate" id="f_tax" class="form-select form-select-sm">
+              <option value="0">0%</option>
               <option value="5">5%</option>
               <option value="12">12%</option>
               <option value="18" selected>18%</option>
@@ -217,7 +218,7 @@ function openEdit(p) {
   document.getElementById('f_rnd').value = p.rnd_part_no || '';
   document.getElementById('f_desc').value = p.material_description || '';
   document.getElementById('f_hsn').value = p.hsn_code || '';
-  document.getElementById('f_tax').value = p.tax_rate || 18;
+  document.getElementById('f_tax').value = p.tax_rate ?? 18;
   document.getElementById('f_ndp_basic').value = p.ndp_basic || 0;
   document.getElementById('f_ndp_gst').value = p.ndp_gst || 0;
   document.getElementById('f_ndp').value = p.ndp_price || 0;

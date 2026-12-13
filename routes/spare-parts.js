@@ -49,7 +49,7 @@ router.post('/', (req, res) => {
      ndp_basic,ndp_gst,ndp_price,mrp_basic,mrp_gst,mrp_price)
     VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
     .run(f.sap_part_no||'', f.rnd_part_no||'', f.material_description.trim(),
-         f.hsn_code||'', +f.tax_rate||18,
+         f.hsn_code||'', (f.tax_rate === '' || f.tax_rate == null ? 18 : +f.tax_rate),
          +f.ndp_basic||0, +f.ndp_gst||0, +f.ndp_price||0,
          +f.mrp_basic||0, +f.mrp_gst||0, +f.mrp_price||0);
   req.session.flash = { success: 'Part added.' };
@@ -64,7 +64,7 @@ router.post('/:id/update', (req, res) => {
     ndp_basic=?,ndp_gst=?,ndp_price=?,mrp_basic=?,mrp_gst=?,mrp_price=?,
     updated_at=CURRENT_TIMESTAMP WHERE id=?`)
     .run(f.sap_part_no||'', f.rnd_part_no||'', f.material_description||'',
-         f.hsn_code||'', +f.tax_rate||18,
+         f.hsn_code||'', (f.tax_rate === '' || f.tax_rate == null ? 18 : +f.tax_rate),
          +f.ndp_basic||0, +f.ndp_gst||0, +f.ndp_price||0,
          +f.mrp_basic||0, +f.mrp_gst||0, +f.mrp_price||0, req.params.id);
   req.session.flash = { success: 'Part updated.' };
@@ -187,7 +187,9 @@ router.post('/import/excel', (req, res) => {
 
       const ndpBasic = gNum(row,'ndp_basic','NDP Basic','    NDP Basic','ndp_basic');
       const mrpBasic = gNum(row,'mrp_basic','MRP Basic','    MRP Basic','mrp_basic');
-      const taxRate  = gNum(row,'tax_rate','TAX_RATE','Tax Rate') || 18;
+      // 0% is a real GST rate (e.g. some bearings/fittings); only default to 18 when the cell is blank
+      const taxCell  = String(gRaw(row,'tax_rate','TAX_RATE','Tax Rate')).trim();
+      const taxRate  = taxCell !== '' && !isNaN(parseFloat(taxCell)) ? parseFloat(taxCell) : 18;
       const ndpGst   = gNum(row,'ndp_gst','GST','        GST','ndp_gst') || Math.round(ndpBasic * taxRate / 100 * 100) / 100;
       const mrpGst   = gNum(row,'mrp_gst','GST_1','        GST_1','mrp_gst') || Math.round(mrpBasic * taxRate / 100 * 100) / 100;
       const ndpPrice = gNum(row,'ndp_price','NDP','          NDP','ndp_price') || ndpBasic + ndpGst;
