@@ -6,8 +6,16 @@ module.exports = [
   {
     date: '2026-12-13',
     items: [
+      { commit: '', type: 'new', title: 'Warranty claims: warranty challan, item receipt and closure',
+        details: ['Warranty is 1 year from the sale date or 2000 hours, whichever comes first. On a machine complaint, tap Open warranty claim (or Service → Warranty Claims → New Claim). Enter the failure date, the hour meter reading with a photo of the meter, what failed and the failed parts. Tick "Bull wants it back" for parts Bull asks for, for failure analysis.',
+                  'The app checks the warranty from the sale date and hours and shows In warranty or Out of warranty. The claim goes to the Head of Service, who approves it and chooses how the part is supplied: from our stock, or by Bull. An out-of-warranty claim can only be approved with a goodwill reason.',
+                  'From our stock: a Warranty Delivery Challan (no charge to the customer, part value shown for records) goes to the store at once. The store dispatches it, which takes the parts out of stock. Then send the claim to Bull and enter their claim number; when Bull approves and sends the replacement, the store records a Warranty Item Receipt and the parts go back into stock.',
+                  'Bull supplies: send the claim to Bull and enter their claim number. When the part arrives, the store records the Warranty Item Receipt; the Warranty Delivery Challan is then made for the store to send the part to the customer.',
+                  'The engineer confirms when the part is fitted at the customer site. Failed parts Bull wants back are marked sent with the courier or LR number. If Bull rejects a claim, record who bears the cost: the customer, Bull or Super Allied.',
+                  'The claim page lists what is still to do. The Head of Service closes the claim when every step is done. Challans and receipts can be printed as PDF; claims and documents are never deleted (an admin can cancel a warranty challan with a reason, which puts dispatched parts back in stock).',
+                  'Store and parts staff: Operations → Warranty Parts shows the challans to dispatch and the parts expected from Bull.'] },
       { commit: '', type: 'fixed', title: 'Route map and heatmap load correctly again',
-        details: ['The Route Map and Visit Heatmap pages were showing a blank map with an access error. This is fixed — maps now load using CARTO tile servers which have no usage restrictions for browser-based apps.'] },
+        details: ['The Route Map and Visit Heatmap pages were showing a blank map with an access error. This is fixed — maps now load using Esri tile servers which are free for browser-based apps with no API key required.'] },
       { commit: '', type: 'improved', title: 'Security check-up: company bank details and safer pages',
         details: ['Company and bank details on the Settings page (bank account, IFSC, UPI ID) can now only be changed by the admin. Others could already only view them; the app now also refuses any change sent by someone else.',
                   'Names typed into the app, such as leave types, positions, WhatsApp content titles and customer names, can no longer break or change how a page looks.',
