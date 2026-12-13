@@ -6,7 +6,7 @@ module.exports = [
   {
     date: '2026-12-13',
     items: [
-      { commit: '', type: 'new', title: 'Warranty claims: warranty challan, item receipt and closure',
+      { commit: '03810f2', type: 'new', title: 'Warranty claims: warranty challan, item receipt and closure',
         details: ['Warranty is 1 year from the sale date or 2000 hours, whichever comes first. On a machine complaint, tap Open warranty claim (or Service → Warranty Claims → New Claim). Enter the failure date, the hour meter reading with a photo of the meter, what failed and the failed parts. Tick "Bull wants it back" for parts Bull asks for, for failure analysis.',
                   'The app checks the warranty from the sale date and hours and shows In warranty or Out of warranty. The claim goes to the Head of Service, who approves it and chooses how the part is supplied: from our stock, or by Bull. An out-of-warranty claim can only be approved with a goodwill reason.',
                   'From our stock: a Warranty Delivery Challan (no charge to the customer, part value shown for records) goes to the store at once. The store dispatches it, which takes the parts out of stock. Then send the claim to Bull and enter their claim number; when Bull approves and sends the replacement, the store records a Warranty Item Receipt and the parts go back into stock.',
