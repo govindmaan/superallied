@@ -85,7 +85,9 @@ router.get('/:id', (req, res) => {
   const visits = db.prepare('SELECT cv.*, u.full_name FROM complaint_visits cv LEFT JOIN users u ON u.id=cv.engineer_id WHERE cv.complaint_id=? ORDER BY cv.created_at DESC').all(c.id);
   const engineers = isManager(res) || res.locals.hasPerm('service_complaints')
     ? db.prepare("SELECT id, full_name, username FROM users WHERE role='service' AND COALESCE(is_hr_active,1)=1 ORDER BY full_name").all() : [];
-  res.render('complaints/detail', { title: c.complaint_number, c, visits, engineers, isManager: isManager(res), me: res.locals.user.id });
+  const warranty = db.prepare('SELECT id, claim_no, status, approval_status, eligibility FROM warranty_claims WHERE complaint_id=? ORDER BY id DESC').all(c.id);
+  res.render('complaints/detail', { title: c.complaint_number, c, visits, engineers, isManager: isManager(res), me: res.locals.user.id,
+    warranty, canWarranty: res.locals.hasPerm('*') || res.locals.hasPerm('warranty') });
 });
 
 // ── Assign / reassign an engineer ─────────────────────────────────────────────

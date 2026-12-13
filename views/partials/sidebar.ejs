@@ -65,6 +65,7 @@
     { id: 'service', label: t('Service'), icon: 'bi-tools', groups: [
       { items: [
         { href: '/complaints',    icon: 'bi-wrench-adjustable',    label: t('Machine Complaints'), show: can('service_complaints'), keys: ['complaints'] },
+        { href: '/warranty',      icon: 'bi-shield-check',         label: t('Warranty Claims'),    show: can('warranty'),           keys: ['warranty'] },
         { href: '/sold-machines', icon: 'bi-hdd-rack-fill',        label: t('Sold Machines'),      show: can('sold_machines'),      keys: ['sold-machines'] },
         { href: '/visits',        icon: 'bi-geo-alt-fill',         label: t('Site Visits'),        show: can('field_visit'),        keys: ['visits'] },
         { href: '/route-map',     icon: 'bi-map-fill',             label: isAdmin ? t('Route Maps') : t('My Route Map'), show: routeMap, keys: ['route'] },
@@ -82,6 +83,7 @@
       { label: t('Spares'), items: [
         { href: '/spare-quotations',                 icon: 'bi-receipt-cutoff',      label: t('Spare Quotations'),   show: can('spare_quotations'), keys: ['spare-quotations'] },
         { href: '/challans',                         icon: 'bi-truck',               label: can('spare_quotations') || can('challans') ? t('Delivery Challans') : t('Dispatch Slips'), show: can('spare_quotations') || can('dispatch'), keys: ['challans'] },
+        { href: '/warranty?tab=store',               icon: 'bi-shield-check',        label: t('Warranty Parts'),     show: can('dispatch') && !can('warranty'), keys: ['warranty'] },
         { href: '/part-orders',                      icon: 'bi-cart-fill',           label: t('Part Orders'),        show: can('spare_parts'),      keys: ['part-orders'] },
         { href: '/spare-parts',                      icon: 'bi-boxes',               label: t('Parts Master'),       show: can('spare_parts'),      keys: ['spare-parts'] },
         { href: '/stock',                            icon: 'bi-clipboard-data',      label: t('Stock Availability'), show: can('stock'),            keys: ['stock'] },

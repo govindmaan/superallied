@@ -818,6 +818,108 @@ function createTables() {
     );
   `);
 
+  // Warranty: 1 year from sale or 2000 hours, whichever comes first.
+  // A claim is opened from a machine complaint; the Head of Service approves it
+  // and chooses the route: 'stock' (we supply from our stock, Bull replenishes)
+  // or 'bull' (Bull supplies the part). Claims and documents are never deleted.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS warranty_claims (
+      id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+      claim_no           TEXT UNIQUE NOT NULL,
+      serial_number      INTEGER NOT NULL,
+      financial_year     TEXT NOT NULL,
+      complaint_id       INTEGER REFERENCES complaints(id),
+      sold_machine_id    INTEGER REFERENCES sold_machines(id),
+      machine_no         TEXT NOT NULL,
+      model              TEXT DEFAULT '',
+      customer_name      TEXT DEFAULT '',
+      customer_mobile    TEXT DEFAULT '',
+      customer_address   TEXT DEFAULT '',
+      sale_date          DATE,
+      failure_date       DATE NOT NULL,
+      hour_reading       REAL NOT NULL,
+      hour_photo         TEXT NOT NULL,
+      failure_description TEXT DEFAULT '',
+      eligibility        TEXT NOT NULL,          -- in | out | unknown
+      eligibility_reason TEXT DEFAULT '',
+      route              TEXT DEFAULT '',        -- stock | bull (set at approval)
+      approval_status    TEXT DEFAULT 'pending', -- pending | approved | rejected
+      approved_by        INTEGER REFERENCES users(id),
+      approved_at        DATETIME,
+      approval_note      TEXT DEFAULT '',        -- goodwill reason when out of warranty
+      bull_claim_no      TEXT DEFAULT '',
+      bull_submitted_at  DATETIME,
+      bull_status        TEXT DEFAULT '',        -- '' | pending | approved | rejected
+      bull_decided_at    DATETIME,
+      bull_note          TEXT DEFAULT '',
+      cost_borne_by      TEXT DEFAULT '',        -- Customer | Bull | Super Allied (when Bull rejects)
+      fitted_by          INTEGER REFERENCES users(id),
+      fitted_at          DATETIME,
+      fitted_note        TEXT DEFAULT '',
+      status             TEXT DEFAULT 'open',    -- open | closed | rejected
+      closed_by          INTEGER REFERENCES users(id),
+      closed_at          DATETIME,
+      close_notes        TEXT DEFAULT '',
+      created_by         INTEGER REFERENCES users(id),
+      created_at         DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at         DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS warranty_claim_items (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      claim_id        INTEGER NOT NULL REFERENCES warranty_claims(id),
+      part_no         TEXT DEFAULT '',
+      description     TEXT NOT NULL,
+      qty             INTEGER NOT NULL DEFAULT 1,
+      unit_value      REAL DEFAULT 0,            -- from the parts master (NDP basic)
+      return_required INTEGER DEFAULT 0,         -- Bull wants the failed part back
+      returned_at     DATETIME,
+      return_ref      TEXT DEFAULT '',           -- courier / LR / docket number
+      returned_by     INTEGER REFERENCES users(id)
+    );
+    -- Warranty delivery challan: parts to the customer, no charge
+    CREATE TABLE IF NOT EXISTS warranty_challans (
+      id             INTEGER PRIMARY KEY AUTOINCREMENT,
+      wdc_no         TEXT UNIQUE NOT NULL,
+      serial_number  INTEGER NOT NULL,
+      financial_year TEXT NOT NULL,
+      claim_id       INTEGER NOT NULL REFERENCES warranty_claims(id),
+      challan_date   DATE NOT NULL,
+      status         TEXT DEFAULT 'open',          -- open | cancelled
+      created_by     INTEGER REFERENCES users(id),
+      created_at     DATETIME DEFAULT CURRENT_TIMESTAMP,
+      dispatched_by  INTEGER REFERENCES users(id),
+      dispatched_at  DATETIME,
+      dispatch_notes TEXT DEFAULT '',
+      cancelled_by   INTEGER REFERENCES users(id),
+      cancelled_at   DATETIME,
+      cancel_reason  TEXT DEFAULT ''
+    );
+    -- Warranty item receipt: parts received from Bull against a claim
+    CREATE TABLE IF NOT EXISTS warranty_receipts (
+      id             INTEGER PRIMARY KEY AUTOINCREMENT,
+      wir_no         TEXT UNIQUE NOT NULL,
+      serial_number  INTEGER NOT NULL,
+      financial_year TEXT NOT NULL,
+      claim_id       INTEGER NOT NULL REFERENCES warranty_claims(id),
+      received_date  DATE NOT NULL,
+      bull_ref       TEXT DEFAULT '',              -- Bull invoice / dispatch number
+      remarks        TEXT DEFAULT '',
+      received_by    INTEGER REFERENCES users(id),
+      created_at     DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    -- Stock in / out made by warranty documents (qty: + in, - out)
+    CREATE TABLE IF NOT EXISTS warranty_stock_moves (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      claim_id   INTEGER NOT NULL REFERENCES warranty_claims(id),
+      doc_type   TEXT NOT NULL,                      -- WDC | WIR
+      doc_id     INTEGER NOT NULL,
+      part_id    INTEGER NOT NULL REFERENCES spare_parts(id),
+      qty        INTEGER NOT NULL,
+      reversed   INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
   // Seed the five standard Bull machine catalogues (idempotent — skips if title already exists).
   const seedCatalogues = [
     { title: 'Bull SD76 AC Catalogue',          machine_model: 'Bull SD76 AC' },

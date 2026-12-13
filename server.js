@@ -220,6 +220,7 @@ app.use('/backup',            requireLogin, requireAdmin,                     ba
 app.use('/databank',          requireLogin, requirePerm('databank'),          databankRoutes);
 app.use('/telecaller',        requireLogin, requirePerm('telecaller'),        telecallerRoutes);
 app.use('/complaints',        requireLogin, requirePerm('service_complaints'), complaintsRoutes);
+app.use('/warranty',          requireLogin, require('./routes/warranty'));   // own permission checks (warranty / dispatch / Head of Service)
 app.use('/my-leads',          requireLogin, requirePerm('enquiries'),         myleadsRoutes);
 app.use('/whatsapp-content',  requireLogin, whatsappContentRoutes);
 

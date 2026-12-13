@@ -231,6 +231,15 @@ function nextChallanNumber() {
   return { challanNo: `DC-${fy}/${String(serial).padStart(4, '0')}`, financialYear: fy, serialNumber: serial };
 }
 
+// Warranty claim WC-, warranty delivery challan WDC-, warranty item receipt WIR- (per financial year)
+function nextWarrantyNumber(kind) {
+  const t = { WC: 'warranty_claims', WDC: 'warranty_challans', WIR: 'warranty_receipts' }[kind];
+  const fy = getFY();
+  const row = db.prepare(`SELECT MAX(serial_number) AS max FROM ${t} WHERE financial_year = ?`).get(fy);
+  const serial = (row.max || 0) + 1;
+  return { no: `${kind}-${fy}/${String(serial).padStart(4, '0')}`, financialYear: fy, serialNumber: serial };
+}
+
 function nextExpenseNumber() {
   const prefix = `EXP-${new Date(Date.now() + 330 * 60000).getUTCFullYear()}-`;
   const row = db.prepare(`SELECT MAX(CAST(SUBSTR(expense_number, ?) AS INTEGER)) AS max FROM travel_expenses WHERE expense_number LIKE ?`)
@@ -268,4 +277,4 @@ function nextEmployeeCode() {
   return String(Math.max(EMP_CODE_START, (r?.m || 0) + 1));
 }
 
-module.exports = { nextEmployeeCode, getSettings, getFY, today, nextQuotationNumber, nextSpareQuotationNumber, nextChallanNumber, numberToWords, calcQuotation, formatINR, createNotification, notifyAdmins, getUserPermissions, getPositionPermissions, auditLog, nextEnquiryNumber, nextEnquiryQuotationNumber, getEnquiryTimeline, checkFollowupNotifications, nextExpenseNumber, nextComplaintNumber, routeLeadByDistrict, EMP_CODE_START };
+module.exports = { nextEmployeeCode, getSettings, getFY, today, nextQuotationNumber, nextSpareQuotationNumber, nextChallanNumber, nextWarrantyNumber, numberToWords, calcQuotation, formatINR, createNotification, notifyAdmins, getUserPermissions, getPositionPermissions, auditLog, nextEnquiryNumber, nextEnquiryQuotationNumber, getEnquiryTimeline, checkFollowupNotifications, nextExpenseNumber, nextComplaintNumber, routeLeadByDistrict, EMP_CODE_START };

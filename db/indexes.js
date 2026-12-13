@@ -58,6 +58,13 @@ const INDEXES = [
   "CREATE INDEX IF NOT EXISTS idx_complaint_visits_eng ON complaint_visits(engineer_id, visit_date);",
   "CREATE INDEX IF NOT EXISTS idx_attreq_status ON attendance_requests(status);",
   "CREATE INDEX IF NOT EXISTS idx_attreq_user ON attendance_requests(user_id, date);",
+  "CREATE INDEX IF NOT EXISTS idx_wc_status ON warranty_claims(status, approval_status);",
+  "CREATE INDEX IF NOT EXISTS idx_wc_machine ON warranty_claims(machine_no);",
+  "CREATE INDEX IF NOT EXISTS idx_wc_complaint ON warranty_claims(complaint_id);",
+  "CREATE INDEX IF NOT EXISTS idx_wci_claim ON warranty_claim_items(claim_id);",
+  "CREATE UNIQUE INDEX IF NOT EXISTS idx_wdc_live ON warranty_challans(claim_id) WHERE status <> 'cancelled';",
+  "CREATE UNIQUE INDEX IF NOT EXISTS idx_wir_claim ON warranty_receipts(claim_id);",
+  "CREATE INDEX IF NOT EXISTS idx_wsm_doc ON warranty_stock_moves(doc_type, doc_id);",
   "CREATE INDEX IF NOT EXISTS idx_extra_exp_user ON extra_expenses(user_id, date);",
   "CREATE INDEX IF NOT EXISTS idx_extra_exp_status ON extra_expenses(status, created_at);",
   // One live (not cancelled) challan per spare quotation

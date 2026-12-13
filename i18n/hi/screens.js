@@ -444,4 +444,7 @@ module.exports = {
 
   // Extra expenses
   "Extra expenses to approve": "स्वीकृति के लिए अतिरिक्त खर्च",
+
+  // Warranty
+  "Warranty claims to approve": "स्वीकृति के लिए वारंटी क्लेम",
 };

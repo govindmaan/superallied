@@ -59,6 +59,11 @@ function seed() {
     ['accountant','challans'],['accounts_manager','challans'],['manager','challans'],
     ['office','dispatch'],['manager','dispatch'],
 
+    // Warranty claims: the service desk opens them and records Bull's decision;
+    // engineers confirm the part was fitted. Store (dispatch) handles the warranty
+    // challan and receipt; the Head of Service / admin approve and close.
+    ['service_coordinator','warranty'],['service','warranty'],['manager','warranty'],
+
     // hr
     ['hr','attendance'],['hr','hr_admin'],['hr','leave_approval'],['hr','attendance_admin'],['hr','reports'],
 

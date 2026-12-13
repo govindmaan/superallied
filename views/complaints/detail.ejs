@@ -72,6 +72,20 @@
   </div>
   <% } %>
 
+  <!-- Warranty claims for this complaint -->
+  <% if (canWarranty) { %>
+  <div class="card border-0 shadow-sm mb-3"><div class="card-body small">
+    <div class="d-flex justify-content-between align-items-center">
+      <span class="fw-semibold"><i class="bi bi-shield-check me-1"></i><%= t("Warranty") %></span>
+      <% if (c.status !== 'closed' && c.machine_no) { %><a href="/warranty/new?complaint=<%= c.id %>" class="btn btn-sm btn-outline-primary"><i class="bi bi-shield-plus me-1"></i><%= t("Open warranty claim") %></a><% } %>
+    </div>
+    <% warranty.forEach(w => { %>
+    <div class="mt-2"><a href="/warranty/<%= w.id %>" class="font-monospace"><%= w.claim_no %></a> ·
+      <%= w.status === 'closed' ? t('Closed') : w.status === 'rejected' ? t('Rejected') : w.approval_status === 'pending' ? t('To approve') : t('Open') %></div>
+    <% }) %>
+  </div></div>
+  <% } %>
+
   <!-- Close -->
   <% if ((isEngineer || isManager) && c.status !== 'closed') { %>
   <form method="post" action="/complaints/<%= c.id %>/close" class="card border-0 shadow-sm"><div class="card-body">

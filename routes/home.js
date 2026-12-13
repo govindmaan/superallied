@@ -68,6 +68,7 @@ function adminDashboardData(locale = 'en-IN') {
   // Things waiting on someone
   const attention = [
     { label: 'Follow-ups due or overdue',      count: overdueCount, href: '/enquiries/dashboard',      icon: 'bi-telephone-forward' },
+    { label: 'Warranty claims to approve',     count: db.prepare("SELECT COUNT(*) AS c FROM warranty_claims WHERE status='open' AND approval_status='pending'").get().c, href: '/warranty?tab=approval', icon: 'bi-shield-check' },
     { label: 'Spare quotations to approve',    count: db.prepare("SELECT COUNT(*) AS c FROM spare_quotations WHERE approval_status='pending'").get().c, href: '/spare-quotations', icon: 'bi-receipt-cutoff' },
     { label: 'Travel expenses to approve',     count: db.prepare("SELECT COUNT(*) AS c FROM travel_expenses WHERE status='submitted'").get().c, href: '/travel-expenses/queue', icon: 'bi-truck' },
     { label: 'Extra expenses to approve',      count: db.prepare("SELECT COUNT(*) AS c FROM extra_expenses WHERE status='submitted'").get().c, href: '/extra-expenses/queue', icon: 'bi-receipt' },

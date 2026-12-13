@@ -1,0 +1,219 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/sidebar', { active: 'warranty', user }) %>
+<%
+  const when = (v) => { const d = dbTime(v); return d ? d.toLocaleString(locale, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''; };
+  const elig = { in: 'alert-success', out: 'alert-danger', unknown: 'alert-warning' }[c.eligibility];
+  const open = c.status === 'open', approved = c.approval_status === 'approved';
+  const status = c.status === 'closed' ? ['bg-secondary', t('Closed')] : c.status === 'rejected' ? ['bg-danger', t('Rejected')]
+    : !approved ? ['bg-warning text-dark', t('To approve')] : ['bg-primary', t('Open')];
+  const value = items.reduce((a, i) => a + i.qty * (i.unit_value || 0), 0);
+  const canReceive = canStore && open && approved && c.bull_claim_no && c.bull_status !== 'rejected' && !wir;
+  const done = (ok) => ok ? '<i class="bi bi-check-circle-fill text-success me-1"></i>' : '<i class="bi bi-circle text-muted me-1"></i>';
+%>
+<div class="main-content" style="max-width:860px">
+  <% if (flash.success) { %><div class="alert alert-success alert-dismissible"><%= flash.success %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><% } %>
+  <% if (flash.error) { %><div class="alert alert-danger alert-dismissible"><%= flash.error %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><% } %>
+  <a href="/warranty" class="text-decoration-none small"><i class="bi bi-arrow-left me-1"></i><%= t("Warranty Claims") %></a>
+
+  <!-- Claim -->
+  <div class="card border-0 shadow-sm mt-2 mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <div>
+        <h4 class="fw-bold mb-0"><%= c.customer_name || t('Unknown') %></h4>
+        <div class="text-muted small"><i class="bi bi-hdd-rack me-1"></i><span class="font-monospace"><%= c.machine_no %></span><% if (c.model) { %> · <%= c.model %><% } %><% if (c.customer_mobile) { %> · <a href="tel:<%= c.customer_mobile %>"><%= c.customer_mobile %></a><% } %></div>
+      </div>
+      <div class="text-end"><span class="badge <%= status[0] %>"><%= status[1] %></span><div class="small font-monospace mt-1"><%= c.claim_no %></div></div>
+    </div>
+    <div class="alert <%= elig %> small py-2 mt-2 mb-2"><i class="bi bi-shield-check me-1"></i><%= c.eligibility_reason %></div>
+    <div class="row g-2 small">
+      <div class="col-6 col-md-3"><span class="text-muted"><%= t("Sale date") %></span><br><%= c.sale_date || '—' %></div>
+      <div class="col-6 col-md-3"><span class="text-muted"><%= t("Failure date") %></span><br><%= c.failure_date %></div>
+      <div class="col-6 col-md-3"><span class="text-muted"><%= t("Hour meter") %></span><br><b><%= c.hour_reading %></b> <a href="<%= c.hour_photo %>" target="_blank" rel="noopener" class="ms-1"><i class="bi bi-image"></i> <%= t("Photo") %></a></div>
+      <div class="col-6 col-md-3"><span class="text-muted"><%= t("Complaint") %></span><br><% if (c.complaint_id) { %><a href="/complaints/<%= c.complaint_id %>"><%= c.complaint_number %></a><% } else { %>—<% } %></div>
+      <div class="col-12"><span class="text-muted"><%= t("What failed") %>:</span> <%= c.failure_description %></div>
+      <div class="col-12 text-muted"><%= t("Opened by") %> <%= c.created_by_name || '—' %> · <%= when(c.created_at) %></div>
+      <% if (approved) { %><div class="col-12"><span class="text-muted"><%= t("Approved by") %></span> <%= c.approved_by_name %> · <%= when(c.approved_at) %> · <b><%= c.route === 'stock' ? t('Supply from our stock') : t('Bull supplies the part') %></b><% if (c.approval_note) { %><div class="text-muted"><%= t("Goodwill reason") %>: <%= c.approval_note %></div><% } %></div><% } %>
+      <% if (c.status === 'rejected') { %><div class="col-12 text-danger"><%= t("Rejected") %>: <%= c.approval_note %></div><% } %>
+      <% if (c.status === 'closed') { %><div class="col-12"><span class="text-muted"><%= t("Closed by") %></span> <%= c.closed_by_name %> · <%= when(c.closed_at) %><% if (c.close_notes) { %> — <%= c.close_notes %><% } %></div><% } %>
+    </div>
+  </div></div>
+
+  <!-- What is left -->
+  <% if (open && approved) { %>
+  <div class="card border-0 shadow-sm mb-3"><div class="card-body small">
+    <div class="fw-semibold mb-1"><%= left.length ? t("Still to do before closing") : t("All steps done. The Head of Service can close the claim.") %></div>
+    <% left.forEach(l => { %><div><i class="bi bi-circle text-muted me-1"></i><%= t(l) %></div><% }) %>
+  </div></div>
+  <% } %>
+
+  <!-- Approval -->
+  <% if (open && !approved && canApprove) { %>
+  <form method="post" action="/warranty/<%= c.id %>/approve" class="card border-warning shadow-sm mb-3"><div class="card-body">
+    <div class="fw-semibold mb-2"><i class="bi bi-shield-exclamation me-1"></i><%= t("Approve this warranty claim") %></div>
+    <div class="small mb-1"><%= t("How will the part be supplied?") %></div>
+    <div class="form-check"><input class="form-check-input" type="radio" name="route" value="stock" id="rStock"><label class="form-check-label" for="rStock"><b><%= t("From our stock") %></b> — <%= t("the store sends it now; Bull replaces it after approving the claim") %></label></div>
+    <div class="form-check mb-2"><input class="form-check-input" type="radio" name="route" value="bull" id="rBull"><label class="form-check-label" for="rBull"><b><%= t("Bull supplies") %></b> — <%= t("wait for the part from Bull, then send it to the customer") %></label></div>
+    <label class="form-label small mb-1" for="apNote"><%= c.eligibility === 'in' ? t("Note (needed when rejecting)") : t("Goodwill reason (needed: out of warranty)") %></label>
+    <input id="apNote" name="note" class="form-control form-control-sm mb-2" maxlength="500">
+    <div class="d-flex gap-2">
+      <button name="action" value="approve" class="btn btn-success btn-sm"><i class="bi bi-check-lg me-1"></i><%= t("Approve") %></button>
+      <button name="action" value="reject" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-lg me-1"></i><%= t("Reject") %></button>
+    </div>
+  </div></form>
+  <% } else if (open && !approved) { %>
+  <div class="alert alert-warning small"><i class="bi bi-hourglass-split me-1"></i><%= t("Waiting for approval by the Head of Service.") %></div>
+  <% } %>
+
+  <!-- Parts -->
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold small d-flex justify-content-between"><span><%= t("Failed parts") %></span><span class="text-muted"><%= t("Value") %> ₹<%= formatINR(value) %></span></div>
+    <ul class="list-group list-group-flush small">
+      <% items.forEach((i, k) => { %>
+      <li class="list-group-item">
+        <div class="d-flex justify-content-between gap-2">
+          <div><span class="font-monospace"><%= i.part_no || '—' %></span> · <b><%= i.description %></b></div>
+          <div class="text-nowrap"><%= t("Qty") %> <b><%= i.qty %></b><% if (stock[k] !== null && open) { %> · <span class="text-muted"><%= t("In Stock") %> <%= stock[k] %></span><% } %></div>
+        </div>
+        <% if (i.return_required) { %>
+          <% if (i.returned_at) { %>
+          <div class="text-success mt-1"><i class="bi bi-box-arrow-up-right me-1"></i><%= t("Sent back to Bull") %> · <%= i.return_ref %> · <%= when(i.returned_at) %> · <%= i.returned_by_name || '' %></div>
+          <% } else if (open && approved && (canDesk || canStore)) { %>
+          <form method="post" action="/warranty/<%= c.id %>/items/<%= i.id %>/return" class="d-flex gap-1 mt-1">
+            <input name="return_ref" class="form-control form-control-sm" style="max-width:240px" placeholder="<%= t("Courier / LR / docket no.") %>" required>
+            <button class="btn btn-sm btn-outline-primary text-nowrap"><%= t("Sent to Bull") %></button>
+          </form>
+          <% } else { %><div class="text-warning mt-1"><i class="bi bi-exclamation-circle me-1"></i><%= t("Bull wants this failed part back") %></div><% } %>
+        <% } %>
+      </li>
+      <% }) %>
+    </ul>
+  </div>
+
+  <% if (approved) { %>
+  <div class="row g-3 mb-3">
+    <!-- Bull -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm h-100"><div class="card-body small">
+        <div class="fw-semibold mb-2"><i class="bi bi-building me-1"></i><%= t("Claim with Bull") %></div>
+        <div><%- done(!!c.bull_claim_no) %><%= t("Bull claim no.") %>: <b class="font-monospace"><%= c.bull_claim_no || '—' %></b></div>
+        <div><%- done(!!c.bull_status && c.bull_status !== 'pending') %><%= t("Bull's decision") %>:
+          <b><%= c.bull_status === 'approved' ? t('Approved') : c.bull_status === 'rejected' ? t('Rejected') : c.bull_status === 'pending' ? t('Waiting') : '—' %></b>
+          <% if (c.bull_note) { %> — <%= c.bull_note %><% } %></div>
+        <% if (c.cost_borne_by) { %><div class="text-danger"><%= t("Cost borne by") %>: <b><%= c.cost_borne_by %></b></div><% } %>
+        <% if (open && canDesk) { %>
+          <form method="post" action="/warranty/<%= c.id %>/bull" class="d-flex gap-1 mt-2">
+            <input name="bull_claim_no" class="form-control form-control-sm font-monospace" value="<%= c.bull_claim_no %>" placeholder="<%= t("Bull claim no.") %>" required>
+            <button class="btn btn-sm btn-outline-primary"><%= t("Save") %></button>
+          </form>
+          <% if (c.bull_claim_no && c.bull_status === 'pending' && !wir) { %>
+          <form method="post" action="/warranty/<%= c.id %>/bull-decision" class="mt-2 border-top pt-2" id="bullDecision">
+            <div class="d-flex gap-3 mb-1">
+              <div class="form-check"><input class="form-check-input" type="radio" name="decision" value="approved" id="bdA"><label class="form-check-label" for="bdA"><%= t("Bull approved") %></label></div>
+              <div class="form-check"><input class="form-check-input" type="radio" name="decision" value="rejected" id="bdR"><label class="form-check-label" for="bdR"><%= t("Bull rejected") %></label></div>
+            </div>
+            <select name="cost_borne_by" class="form-select form-select-sm mb-1 d-none" id="bearer">
+              <option value=""><%= t("Who bears the cost?") %></option>
+              <% costBearers.forEach(b => { %><option value="<%= b %>"><%= t(b) %></option><% }) %>
+            </select>
+            <input name="bull_note" class="form-control form-control-sm mb-1" placeholder="<%= t("Bull's remarks (optional)") %>" maxlength="500">
+            <button class="btn btn-sm btn-primary"><%= t("Save Bull's decision") %></button>
+          </form>
+          <% } %>
+        <% } %>
+      </div></div>
+    </div>
+
+    <!-- Receipt from Bull -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm h-100"><div class="card-body small">
+        <div class="fw-semibold mb-2"><i class="bi bi-box-arrow-in-down me-1"></i><%= t("Warranty Item Receipt") %></div>
+        <% if (wir) { %>
+          <div><%- done(true) %><b class="font-monospace"><%= wir.wir_no %></b> · <%= wir.received_date %></div>
+          <div class="text-muted"><%= t("Received by") %> <%= wir.received_by_name %><% if (wir.bull_ref) { %> · <%= t("Bull ref.") %> <%= wir.bull_ref %><% } %></div>
+          <a href="/warranty/<%= c.id %>/wir/pdf" target="_blank" class="btn btn-sm btn-outline-danger mt-2"><i class="bi bi-file-pdf me-1"></i><%= t("Receipt PDF") %></a>
+        <% } else if (c.bull_status === 'rejected') { %>
+          <div class="text-muted"><%= t("Not needed: Bull rejected the claim.") %></div>
+        <% } else if (canReceive) { %>
+          <p class="text-muted mb-2"><%= c.route === 'stock' ? t("Record Bull's replacement when it arrives; it goes back into our stock.") : t("Record the part from Bull when it arrives; then the warranty challan is made.") %></p>
+          <form method="post" action="/warranty/<%= c.id %>/receipt" onsubmit="return confirm('<%= tjs("Record these parts as received from Bull? They will be added to stock.") %>')">
+            <div class="row g-1">
+              <div class="col-6"><input type="date" name="received_date" class="form-control form-control-sm" value="<%= new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10) %>" aria-label="<%= t("Received date") %>"></div>
+              <div class="col-6"><input name="bull_ref" class="form-control form-control-sm" placeholder="<%= t("Bull invoice / dispatch no.") %>"></div>
+              <div class="col-12"><input name="remarks" class="form-control form-control-sm" placeholder="<%= t("Remarks (optional)") %>"></div>
+            </div>
+            <button class="btn btn-sm btn-success mt-2"><i class="bi bi-box-arrow-in-down me-1"></i><%= t("Record Receipt") %></button>
+          </form>
+        <% } else { %>
+          <div class="text-muted"><%= c.bull_claim_no ? t("Waiting for the part from Bull.") : t("After the claim is sent to Bull.") %></div>
+        <% } %>
+      </div></div>
+    </div>
+
+    <!-- Warranty delivery challan -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm h-100"><div class="card-body small">
+        <div class="fw-semibold mb-2"><i class="bi bi-truck me-1"></i><%= t("Warranty Delivery Challan") %></div>
+        <% if (wdc) { %>
+          <div><b class="font-monospace"><%= wdc.wdc_no %></b> · <%= wdc.challan_date %> · <span class="text-muted"><%= t("No charge – warranty") %></span></div>
+          <% if (wdc.dispatched_at) { %>
+            <div class="text-success"><%- done(true) %><%= t("Dispatched") %> · <%= wdc.dispatched_by_name %> · <%= when(wdc.dispatched_at) %><% if (wdc.dispatch_notes) { %> · <%= wdc.dispatch_notes %><% } %></div>
+          <% } else if (canStore && open) { %>
+            <form method="post" action="/warranty/<%= c.id %>/wdc/dispatch" class="mt-2" onsubmit="return confirm('<%= tjs("Mark these parts as dispatched? Stock will be reduced.") %>')">
+              <input name="dispatch_notes" class="form-control form-control-sm mb-1" placeholder="<%= t("Vehicle / courier / handed to (optional)") %>">
+              <button class="btn btn-sm btn-success"><i class="bi bi-check2-circle me-1"></i><%= t("Mark Dispatched") %></button>
+            </form>
+          <% } else { %><div class="text-warning"><%= t("Waiting for dispatch") %></div><% } %>
+          <a href="/warranty/<%= c.id %>/wdc/pdf" target="_blank" class="btn btn-sm btn-outline-danger mt-2"><i class="bi bi-file-pdf me-1"></i><%= t("Challan PDF") %></a>
+          <% if (canAdmin && open && !c.fitted_at) { %>
+          <form method="post" action="/warranty/<%= c.id %>/wdc/cancel" class="d-flex gap-1 mt-2" onsubmit="return confirm('<%= tjs("Cancel this warranty challan? This cannot be undone.") %>')">
+            <input name="reason" class="form-control form-control-sm" placeholder="<%= t("Reason for cancelling") %>" required>
+            <button class="btn btn-sm btn-outline-danger text-nowrap"><%= t("Cancel Challan") %></button>
+          </form>
+          <% } %>
+        <% } else if (wdcReady && (canDesk || canApprove)) { %>
+          <form method="post" action="/warranty/<%= c.id %>/wdc"><button class="btn btn-sm btn-primary"><%= t("Make warranty challan") %></button></form>
+        <% } else { %>
+          <div class="text-muted"><%= c.route === 'bull' ? t("Made when the part from Bull is received.") : '—' %></div>
+        <% } %>
+        <% wdcs.filter(d => d.status === 'cancelled').forEach(d => { %><div class="text-muted mt-1"><s><%= d.wdc_no %></s> <%= t("Cancelled") %> — <%= d.cancel_reason %></div><% }) %>
+      </div></div>
+    </div>
+
+    <!-- Fitted at site -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm h-100"><div class="card-body small">
+        <div class="fw-semibold mb-2"><i class="bi bi-wrench-adjustable me-1"></i><%= t("Fitted at customer site") %></div>
+        <% if (c.fitted_at) { %>
+          <div class="text-success"><%- done(true) %><%= c.fitted_by_name %> · <%= when(c.fitted_at) %></div><% if (c.fitted_note) { %><div><%= c.fitted_note %></div><% } %>
+        <% } else if (canDesk && open && wdc && wdc.dispatched_at) { %>
+          <form method="post" action="/warranty/<%= c.id %>/fitted">
+            <input name="fitted_note" class="form-control form-control-sm mb-1" placeholder="<%= t("Work done (optional)") %>">
+            <button class="btn btn-sm btn-success"><i class="bi bi-check-lg me-1"></i><%= t("Confirm fitted") %></button>
+          </form>
+        <% } else { %><div class="text-muted"><%= t("After the parts are dispatched.") %></div><% } %>
+      </div></div>
+    </div>
+  </div>
+  <% } %>
+
+  <!-- Close -->
+  <% if (open && approved && canApprove) { %>
+  <form method="post" action="/warranty/<%= c.id %>/close" class="card border-0 shadow-sm mb-3"><div class="card-body">
+    <label class="form-label small fw-semibold" for="closeNotes"><%= t("Close warranty claim") %></label>
+    <div class="input-group input-group-sm">
+      <input id="closeNotes" name="close_notes" class="form-control" placeholder="<%= t("Closing note (optional)") %>">
+      <button class="btn btn-dark" <%= left.length ? 'disabled' : '' %>><%= t("Close Claim") %></button>
+    </div>
+    <% if (left.length) { %><div class="small text-muted mt-1"><%= t("Available when every step above is done.") %></div><% } %>
+  </div></form>
+  <% } %>
+</div>
+<script>
+// Who bears the cost: only when Bull rejected
+document.querySelectorAll('#bullDecision [name=decision]').forEach(r => r.addEventListener('change', () => {
+  const b = document.getElementById('bearer'), rej = document.getElementById('bdR').checked;
+  b.classList.toggle('d-none', !rej); b.required = rej;
+}));
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>
