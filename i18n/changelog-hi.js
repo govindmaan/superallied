@@ -1,6 +1,8 @@
 // Hindi text for the Help page, keyed by the English title in changelog.js.
 // d lists the details in the same order. An entry missing here shows in English.
 module.exports = {
+  'Route map and heatmap load correctly again': { t: 'रूट मैप और हीटमैप फिर से सही तरह लोड होते हैं', d: [
+    'रूट मैप और विज़िट हीटमैप पेज खाली मैप और एक्सेस एरर दिखा रहे थे। यह ठीक हो गया है — अब मैप CARTO टाइल सर्वर से लोड होते हैं जिनकी ब्राउज़र-based ऐप्स के लिए कोई उपयोग सीमा नहीं है।'] },
   'Security check-up: company bank details and safer pages': { t: 'सुरक्षा जाँच: कंपनी के बैंक विवरण और सुरक्षित पेज', d: [
     'Settings पेज पर कंपनी और बैंक के विवरण (बैंक खाता, IFSC, UPI ID) अब सिर्फ़ एडमिन ही बदल सकते हैं। बाकी लोग इन्हें पहले भी सिर्फ़ देख सकते थे; अब ऐप किसी और का भेजा गया कोई भी बदलाव नहीं मानता।',
     'ऐप में लिखे गए नाम, जैसे छुट्टी के प्रकार, पद, WhatsApp कंटेंट के शीर्षक और ग्राहकों के नाम, अब किसी पेज को खराब नहीं कर सकते या उसका रूप नहीं बदल सकते।',

@@ -6,6 +6,8 @@ module.exports = [
   {
     date: '2026-12-13',
     items: [
+      { commit: '', type: 'fixed', title: 'Route map and heatmap load correctly again',
+        details: ['The Route Map and Visit Heatmap pages were showing a blank map with an access error. This is fixed — maps now load using CARTO tile servers which have no usage restrictions for browser-based apps.'] },
       { commit: '', type: 'improved', title: 'Security check-up: company bank details and safer pages',
         details: ['Company and bank details on the Settings page (bank account, IFSC, UPI ID) can now only be changed by the admin. Others could already only view them; the app now also refuses any change sent by someone else.',
                   'Names typed into the app, such as leave types, positions, WhatsApp content titles and customer names, can no longer break or change how a page looks.',
