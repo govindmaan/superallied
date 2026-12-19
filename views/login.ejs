@@ -123,10 +123,6 @@
     .login-sub   { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
 
     /* mode tabs */
-    .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); border-radius: 10px; padding: 3px; margin-bottom: 20px; }
-    .mode-tab  { border: 0; background: none; border-radius: 8px; padding: 8px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
-    .mode-tab.active { background: var(--surface); color: var(--red); box-shadow: 0 1px 4px rgba(0,0,0,.10); }
-
     /* inputs */
     .field { margin-bottom: 16px; }
     .field label { display: block; font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 6px; letter-spacing: .2px; }
@@ -138,7 +134,6 @@
       background: #fafafa;
     }
     .field input:focus { border-color: var(--red); background: #fff; }
-    .field input.pin-input { font-size: 26px; letter-spacing: .55em; text-align: center; padding-left: .55em; font-family: ui-monospace, monospace; }
     .pw-wrap { position: relative; }
     .pw-wrap input { padding-right: 42px; }
     .pw-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--muted); padding: 6px; cursor: pointer; font-size: 15px; line-height: 1; }
@@ -248,14 +243,7 @@
       <div class="alert-err"><i class="bi bi-exclamation-triangle-fill"></i><span><%= flash.error %></span></div>
       <% } %>
 
-      <div class="mode-tabs">
-        <button type="button" class="mode-tab" data-mode="pin"><i class="bi bi-grid-3x3-gap me-1"></i><%= t("PIN") %></button>
-        <button type="button" class="mode-tab" data-mode="password"><i class="bi bi-key me-1"></i><%= t("Password") %></button>
-      </div>
-
       <form method="POST" action="/login" id="loginForm" novalidate>
-        <input type="hidden" name="mode" id="mode" value="password">
-
         <!-- Remembered user -->
         <div class="who-box d-none" id="whoBox">
           <div class="who-av" id="whoInitial"></div>
@@ -272,14 +260,7 @@
                  autocapitalize="none" spellcheck="false" required value="<%= flash.username || '' %>">
         </div>
 
-        <div class="field d-none" id="pinField">
-          <label for="pin"><%= t("6-digit PIN") %></label>
-          <input type="password" name="pin" id="pin" class="pin-input"
-                 inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
-                 autocomplete="one-time-code" placeholder="••••••">
-        </div>
-
-        <div class="field" id="pwField">
+        <div class="field">
           <label for="password"><%= t("Password") %></label>
           <div class="pw-wrap">
             <input type="password" name="password" id="password" autocomplete="current-password">
@@ -298,7 +279,7 @@
         <button type="submit" class="btn-login" id="submitBtn">
           <i class="bi bi-box-arrow-in-right"></i><%= t("Log in") %>
         </button>
-        <div class="login-foot"><%= t("Forgot your password or PIN? Contact your admin.") %></div>
+        <div class="login-foot"><%= t("Forgot your password? Contact your admin.") %></div>
       </form>
     </div>
   </div>
@@ -363,24 +344,12 @@ const QUOTES = [
   let captchaReady = !captchaOn;
 
   const saved     = store.get();
-  const flashMode = <%- JSON.stringify(flash.loginMode || null) %>;
   const flashUser = <%- JSON.stringify(flash.username || '').replace(/</g, '\\u003c') %>;
-  let mode = flashMode || saved?.mode || 'password';
 
-  function setMode(m) {
-    mode = m;
-    $('mode').value = m;
-    document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
-    $('pinField').classList.toggle('d-none', m !== 'pin');
-    $('pwField').classList.toggle('d-none',  m !== 'password');
-    $('pin').required      = m === 'pin';
-    $('password').required = m === 'password';
-    focus();
-  }
   function focus() {
     const u = $('username');
     if (!u.value) return u.focus();
-    (mode === 'pin' ? $('pin') : $('password')).focus();
+    $('password').focus();
   }
   function showWho(name) {
     $('whoBox').classList.remove('d-none');
@@ -404,19 +373,11 @@ const QUOTES = [
     $('username').focus();
   });
 
-  document.querySelectorAll('.mode-tab').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
-
   $('pwToggle').addEventListener('click', () => {
     const p = $('password'), show = p.type === 'password';
     p.type = show ? 'text' : 'password';
     $('pwToggle').innerHTML = `<i class="bi bi-eye${show ? '-slash' : ''}"></i>`;
     $('pwToggle').setAttribute('aria-label', T(show ? 'Hide password' : 'Show password'));
-  });
-
-  $('pin').addEventListener('input', e => {
-    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
-    if (e.target.value.length === 6 && captchaReady && $('username').value.trim())
-      $('loginForm').requestSubmit();
   });
 
   $('loginForm').addEventListener('submit', e => {
@@ -431,7 +392,7 @@ const QUOTES = [
   window.onCaptcha = () => { captchaReady = true; };
   window.onCaptchaExpired = () => { captchaReady = false; };
 
-  setMode(mode);
+  focus();
 })();
 </script>
 <style>@keyframes spin { to { transform: rotate(360deg); } }</style>

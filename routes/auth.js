@@ -1,4 +1,4 @@
-// Login (password or PIN), logout, and the public shared spare-quotation link.
+// Login (password), logout, and the public shared spare-quotation link.
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { db } = require('../db');
@@ -7,7 +7,7 @@ const spareQuotationsRoutes = require('./spare-quotations');
 const router = express.Router();
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
-// ── Login (password or 6-digit PIN) ──────────────────────────────────────────
+// ── Login ─────────────────────────────────────────────────────────────────────
 // Cloudflare Turnstile (free CAPTCHA) is on when both keys are set; otherwise skipped.
 const TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY || '';
 const TURNSTILE_SECRET   = process.env.TURNSTILE_SECRET_KEY || '';
@@ -62,20 +62,12 @@ router.get('/share/spare-quotation/:token', async (req, res) => {
 
 router.get('/login', (req, res) => {
   if (req.session.userId) return res.redirect('/');
-  // Check if the remembered username has a PIN set, so we can show the PIN tab only when relevant
-  const rememberedUser = req.query.u || null;
-  let hasPinEnabled = false;
-  if (rememberedUser) {
-    const u = db.prepare('SELECT pin_hash FROM users WHERE username=?').get(rememberedUser);
-    hasPinEnabled = !!(u?.pin_hash);
-  }
-  res.render('login', { title: 'Login', turnstileSiteKey: TURNSTILE_SECRET ? TURNSTILE_SITE_KEY : '', hasPinEnabled });
+  res.render('login', { title: 'Login', turnstileSiteKey: TURNSTILE_SECRET ? TURNSTILE_SITE_KEY : '' });
 });
 
 router.post('/login', async (req, res) => {
-  const mode     = req.body.mode === 'pin' ? 'pin' : 'password';
   const username = String(req.body.username || '').trim();
-  const fail = (error) => { req.session.flash = { error, loginMode: mode, username }; res.redirect('/login'); };
+  const fail = (error) => { req.session.flash = { error, username }; res.redirect('/login'); };
 
   if (ipRateLimited(req.ip)) return fail('Too many login attempts. Please wait 15 minutes and try again.');
   if (!(await verifyCaptcha(req.body['cf-turnstile-response'], req.ip))) return fail('Please complete the security check.');
@@ -86,13 +78,7 @@ router.post('/login', async (req, res) => {
     return fail(`Too many wrong attempts. Try again in ${mins} minute${mins === 1 ? '' : 's'}.`);
   }
 
-  let ok = false;
-  if (user && mode === 'pin') {
-    if (!user.pin_hash) return fail('No PIN set for this account. Log in with your password, then set a PIN in My Profile.');
-    ok = /^\d{6}$/.test(req.body.pin || '') && bcrypt.compareSync(req.body.pin, user.pin_hash);
-  } else if (user) {
-    ok = bcrypt.compareSync(String(req.body.password || ''), user.password_hash);
-  }
+  const ok = user ? bcrypt.compareSync(String(req.body.password || ''), user.password_hash) : false;
 
   if (!ok) {
     if (user) {
@@ -104,7 +90,7 @@ router.post('/login', async (req, res) => {
       }
       db.prepare('UPDATE users SET failed_logins=? WHERE id=?').run(fails, user.id);
     }
-    return fail(mode === 'pin' ? 'Invalid username or PIN.' : 'Invalid username or password.');
+    return fail('Invalid username or password.');
   }
   if (user.is_hr_active === 0) return fail('Your account has been deactivated. Contact HR/Admin.');
 

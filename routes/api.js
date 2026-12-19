@@ -310,12 +310,4 @@ router.get('/api/enquiries/phone', requireLogin, (req, res) => {
   return res.json({ found: true, ...lead });
 });
 
-// ── PIN availability check (public — used on login page before auth) ──────────
-router.get('/api/check-pin', (req, res) => {
-  const username = String(req.query.u || '').trim();
-  if (!username) return res.json({ hasPinEnabled: false });
-  const user = db.prepare('SELECT pin_hash FROM users WHERE username=?').get(username);
-  res.json({ hasPinEnabled: !!(user?.pin_hash) });
-});
-
 module.exports = router;
