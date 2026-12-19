@@ -1,5 +1,6 @@
 const express = require('express');
 const router  = express.Router();
+const XLSX    = require('xlsx');
 const {
   db, createNotification, auditLog, getSettings,
   nextEnquiryNumber, routeLeadByDistrict,
@@ -400,6 +401,103 @@ router.post('/call/:id/reassign', adminOnly, (req, res) => {
   auditLog(res.locals.user.id, 'LEAD_REASSIGNED', 'enquiries', lead.id, `${lead.enquiry_number} → user ${spId}`);
   req.session.flash = { success: 'Lead reassigned.' };
   res.redirect(`/telecaller/call/${lead.id}`);
+});
+
+// ── Bull CRM CSV Import ───────────────────────────────────────────────────────
+
+function parseBullDate(str) {
+  // "21/12/2026 00:00 am" → "2026-12-21"
+  const m = String(str || '').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
+}
+
+function parseCrmRemark(raw) {
+  const r = String(raw || '').trim();
+  if (!r) return { interestClass: 'HOT', followupDate: null, note: '' };
+  if (/customer\s+not\s+interested/i.test(r))
+    return { interestClass: 'NOT_INTERESTED', followupDate: null, note: r };
+  const lines = r.split('\n').map(l => l.trim()).filter(Boolean);
+  if (lines.length >= 2) {
+    const date = parseBullDate(lines[0]);
+    return { interestClass: 'HOT', followupDate: date, note: lines.slice(1).join(' ') };
+  }
+  return { interestClass: 'HOT', followupDate: null, note: r };
+}
+
+router.get('/import-crm', adminOnly, (req, res) => {
+  const flash = req.session.flash || {};
+  req.session.flash = null;
+  const last = db.prepare(`SELECT value FROM settings WHERE key='last_bull_crm_import'`).get();
+  res.render('telecaller/import-crm', { title: 'Import Bull CRM', flash, lastImport: last?.value || null });
+});
+
+router.post('/import-crm', adminOnly, (req, res) => {
+  const { fileData } = req.body;
+  if (!fileData) {
+    req.session.flash = { error: 'No file received.' };
+    return res.redirect('/telecaller/import-crm');
+  }
+  let rows;
+  try {
+    const buf = Buffer.from(fileData.replace(/^data:[^;]+;base64,/, ''), 'base64');
+    const wb  = XLSX.read(buf, { type: 'buffer', raw: false });
+    const ws  = wb.Sheets[wb.SheetNames[0]];
+    rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  } catch (e) {
+    req.session.flash = { error: 'Could not read file: ' + e.message };
+    return res.redirect('/telecaller/import-crm');
+  }
+
+  let added = 0, updated = 0, skipped = 0;
+  const uid = res.locals.user.id;
+
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length < 6) { skipped++; continue; }
+    const crmId   = String(row[3] || '').trim();
+    const name    = String(row[4] || '').trim();
+    const phone   = cleanPhone(String(row[5] || ''));
+    const machine = String(row[6] || '').trim();
+    const remark  = String(row[9] || '').trim();
+    const district= String(row[10] || '').trim();
+
+    if (!crmId || !name) { skipped++; continue; }
+
+    const { interestClass, followupDate, note } = parseCrmRemark(remark);
+
+    const existing = db.prepare(`SELECT id FROM enquiries WHERE crm_id=?`).get(crmId);
+    if (existing) {
+      db.prepare(`UPDATE enquiries SET interest_class=?, crm_remark=?, updated_at=CURRENT_TIMESTAMP WHERE id=?`)
+        .run(interestClass, note, existing.id);
+      if (followupDate) {
+        const dup = db.prepare(`SELECT id FROM enquiry_followups WHERE enquiry_id=? AND next_followup_date=?`).get(existing.id, followupDate);
+        if (!dup) db.prepare(`INSERT INTO enquiry_followups (enquiry_id,next_followup_date,call_status,notes,created_by) VALUES (?,?,?,?,?)`)
+          .run(existing.id, followupDate, 'Interested', note || 'Bull CRM', uid);
+      }
+      updated++;
+    } else {
+      try {
+        const num  = nextEnquiryNumber();
+        const info = db.prepare(`INSERT INTO enquiries
+          (enquiry_number,customer_name,phone,district,machine_interested,lead_source,
+           crm_id,crm_remark,interest_class,telecaller_id,created_by,current_stage,status)
+          VALUES (?,?,?,?,?,'BULL CRM',?,?,?,?,?,'phone_followup','active')`)
+          .run(num, name, phone, district, machine, crmId, note, interestClass, uid, uid);
+        const id = Number(info.lastInsertRowid);
+        db.prepare(`INSERT INTO lead_activity (enquiry_id,user_id,activity_type,new_status,remarks) VALUES (?,?,'ENTERED','active',?)`)
+          .run(id, uid, `Imported from Bull CRM: ${crmId}`);
+        if (followupDate)
+          db.prepare(`INSERT INTO enquiry_followups (enquiry_id,next_followup_date,call_status,notes,created_by) VALUES (?,?,?,?,?)`)
+            .run(id, followupDate, 'Interested', note || 'Bull CRM', uid);
+        added++;
+      } catch (_) { skipped++; }
+    }
+  }
+
+  const summary = `${nowIST()} — ${added} new, ${updated} updated, ${skipped} skipped`;
+  db.prepare(`INSERT OR REPLACE INTO settings (key,value) VALUES ('last_bull_crm_import',?)`).run(summary);
+  auditLog(uid, 'BULL_CRM_IMPORT', 'enquiries', null, `${added} new, ${updated} updated`);
+  req.session.flash = { success: `Import done: ${added} new leads added, ${updated} updated, ${skipped} skipped.` };
+  res.redirect('/telecaller/import-crm');
 });
 
 module.exports = router;

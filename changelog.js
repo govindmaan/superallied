@@ -6,6 +6,20 @@ module.exports = [
   {
     date: '2026-12-19',
     items: [
+      { commit: '', type: 'new', title: 'Bull CRM lead import for telecaller',
+        details: [
+          'Admin and managers can now import the weekly HOT leads CSV from Bull CRM directly into the telecaller queue — go to Telecaller → Import Bull CRM Leads.',
+          'The system matches leads by CRM ID, so uploading the same file again is safe: existing leads are updated, not duplicated.',
+          '"Customer Not Interested" leads are imported and tracked but excluded from the active calling queue.',
+          'Each imported lead records the follow-up date and action from the Bull CRM remark column.',
+        ],
+      },
+      { commit: '', type: 'new', title: 'Phone number lookup for quick lead search',
+        details: [
+          'Any staff member can now look up a customer by their 10-digit mobile number via the API.',
+          'Useful for ASOs entering a site-visit lead — type the phone number and the customer name, district, and machine interest auto-fill from existing records.',
+        ],
+      },
       { commit: '', type: 'improved', title: 'HR section added to menu',
         details: [
           'A new HR section now appears in the menu for all staff. It contains ID Card, Attendance, Attendance Requests, and Expenses in one place.',

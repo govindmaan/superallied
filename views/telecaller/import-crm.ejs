@@ -1,0 +1,87 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/sidebar', { active: 'telecaller', user }) %>
+<div class="main-content" style="max-width:600px">
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <a href="/telecaller" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+    <h5 class="fw-bold mb-0"><i class="bi bi-cloud-upload text-primary me-2"></i><%= t("Import Bull CRM Leads") %></h5>
+  </div>
+
+  <% if (flash.success) { %>
+  <div class="alert alert-success alert-dismissible"><%= flash.success %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+  <% } %>
+  <% if (flash.error) { %>
+  <div class="alert alert-danger alert-dismissible"><%= flash.error %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+  <% } %>
+
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+      <div class="alert alert-info small mb-3">
+        <strong><%= t("Instructions:") %></strong><br>
+        • <%= t("Export the HOT leads CSV from Bull CRM every Saturday") %><br>
+        • <%= t("Upload the file here — leads are matched by CRM ID, so re-uploading the same file is safe") %><br>
+        • <%= t("'Customer Not Interested' leads are imported but excluded from the calling queue") %>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold"><%= t("Select Bull CRM CSV / Excel file") %></label>
+        <input type="file" id="crmFile" class="form-control" accept=".csv,.xlsx,.xls">
+        <div class="form-text"><%= t("Columns expected: Sr, Status, Date, CRM ID, CustomerName, Mobile, MachineModel, Source, Dealer, Remark, District") %></div>
+      </div>
+
+      <button id="uploadBtn" class="btn btn-primary w-100" disabled>
+        <i class="bi bi-upload me-2"></i><%= t("Upload & Import") %>
+      </button>
+      <div id="uploadProgress" class="mt-2 text-center text-muted small d-none"><%= t("Reading file…") %></div>
+    </div>
+  </div>
+
+  <% if (lastImport) { %>
+  <div class="card border-0 shadow-sm">
+    <div class="card-body py-2 small text-muted">
+      <i class="bi bi-clock-history me-1"></i><strong><%= t("Last import:") %></strong> <%= lastImport %>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const fileInput = document.getElementById('crmFile');
+const uploadBtn = document.getElementById('uploadBtn');
+const progress  = document.getElementById('uploadProgress');
+
+fileInput.addEventListener('change', () => {
+  uploadBtn.disabled = !fileInput.files.length;
+});
+
+uploadBtn.addEventListener('click', async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+
+  uploadBtn.disabled = true;
+  progress.classList.remove('d-none');
+  progress.textContent = 'Reading file…';
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    progress.textContent = 'Uploading…';
+    try {
+      const res = await fetch('/telecaller/import-crm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileData: e.target.result }),
+      });
+      if (res.redirected) {
+        window.location.href = res.url;
+      } else {
+        window.location.reload();
+      }
+    } catch (err) {
+      progress.textContent = 'Error: ' + err.message;
+      uploadBtn.disabled = false;
+    }
+  };
+  reader.readAsDataURL(file);
+});
+</script>
+</body></html>

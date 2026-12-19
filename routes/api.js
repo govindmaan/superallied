@@ -293,4 +293,21 @@ router.get('/api/hr/employees', requireLogin, (req, res) => {
   res.json(employees);
 });
 
+// Phone lookup for ASO site-visit lead entry
+router.get('/api/enquiries/phone', requireLogin, (req, res) => {
+  const raw   = String(req.query.phone || '').replace(/\D/g, '');
+  const phone = raw.length >= 10 ? raw.slice(-10) : raw;
+  if (!phone) return res.json({ found: false });
+
+  const lead = db.prepare(`
+    SELECT customer_name, district, village_city, machine_interested,
+           lead_source, interest_class, current_stage,
+           COUNT(*) OVER (PARTITION BY phone) AS enquiry_count
+    FROM enquiries WHERE phone=? ORDER BY created_at DESC LIMIT 1
+  `).get(phone);
+
+  if (!lead) return res.json({ found: false });
+  return res.json({ found: true, ...lead });
+});
+
 module.exports = router;

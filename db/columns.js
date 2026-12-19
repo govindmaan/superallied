@@ -136,6 +136,8 @@ const COLUMNS = {
     ["telecaller_id", "INTEGER REFERENCES users(id)"],
     ["first_call_at", "DATETIME"],
     ["qualified_at", "DATETIME"],
+    ["crm_id", "TEXT DEFAULT ''"],
+    ["crm_remark", "TEXT DEFAULT ''"],
   ],
   enquiry_visits: [
     ["gps_accuracy", "REAL"],
