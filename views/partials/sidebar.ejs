@@ -10,10 +10,10 @@
   // Vertical section filtering: employees see only their division + support
   // Leadership / managers / admins see everything
   const VERT_SECTIONS = {
-    Sales:      ['sales', 'support'],
-    Service:    ['service', 'support'],
-    Operations: ['operations', 'support'],
-    Support:    ['support'],
+    Sales:      ['sales', 'support', 'hr'],
+    Service:    ['service', 'support', 'hr'],
+    Operations: ['operations', 'support', 'hr'],
+    Support:    ['support', 'hr'],
   };
   const userSection = user && user.position_section;
   let allowedSecs = isMgr ? null : (VERT_SECTIONS[userSection] || null);
@@ -94,23 +94,24 @@
       ]},
     ]},
 
-    // ── 4. SUPPORT (HR / Finance / Personal) ──────────────────────────────────
-    { id: 'support', label: t('Support'), icon: 'bi-people-fill', groups: [
-      { label: t('Personal'), items: [
-        { href: '/notifications', icon: 'bi-bell-fill',                label: t('Notifications'), show: true, keys: ['notifications'], badge: unreadCount },
-        { href: '/leaves',        icon: 'bi-calendar-x-fill',          label: t('My Leaves'),     show: true, keys: ['leaves'] },
-        { href: '/salary',        icon: 'bi-cash-coin',                label: t('My Salary'),     show: true, keys: ['salary'] },
-        { href: '/id-card',       icon: 'bi-credit-card-2-front-fill', label: t('ID Card'),       show: true, keys: ['id-card'] },
-        { href: '/profile',       icon: 'bi-person-circle',            label: t('My Profile'),    show: true, keys: ['profile'] },
+    // ── 4. SUPPORT (personal quick-links) ─────────────────────────────────────
+    { id: 'support', label: t('Support'), icon: 'bi-bell-fill', groups: [
+      { items: [
+        { href: '/notifications', icon: 'bi-bell-fill',       label: t('Notifications'), show: true, keys: ['notifications'], badge: unreadCount },
+        { href: '/leaves',        icon: 'bi-calendar-x-fill', label: t('My Leaves'),     show: true, keys: ['leaves'] },
+        { href: '/salary',        icon: 'bi-cash-coin',       label: t('My Salary'),     show: true, keys: ['salary'] },
+        { href: '/profile',       icon: 'bi-person-circle',   label: t('My Profile'),    show: true, keys: ['profile'] },
       ]},
-      { label: t('Attendance'), items: [
-        { href: '/attendance',          icon: 'bi-calendar-check-fill', label: t('Attendance'),          show: hasPerm('attendance'),               keys: ['attendance'] },
-        { href: '/attendance/requests', icon: 'bi-calendar2-check',     label: t('Attendance Requests'), show: true,                                keys: ['attendance-requests'] },
-        { href: '/attendance/staff',    icon: 'bi-person-badge',        label: t('Employee Attendance'), show: isMgr || can('attendance_edit'),     keys: ['attendance-staff'] },
-        { href: '/attendance/km',       icon: 'bi-speedometer2',        label: t('Bike KM Summary'),     show: isMgr || can('attendance_edit'),     keys: ['attendance-km'] },
-      ]},
-      { label: t('Accounts'), items: [
-        { href: '/challans', icon: 'bi-truck', label: t('Delivery Challans'), show: can('challans') && !can('spare_quotations') && !can('dispatch'), keys: ['challans'] },
+    ]},
+
+    // ── 5. HR (attendance, expenses, employees) ────────────────────────────────
+    { id: 'hr', label: t('HR'), icon: 'bi-person-lines-fill', groups: [
+      { items: [
+        { href: '/id-card',             icon: 'bi-credit-card-2-front-fill', label: t('ID Card'),             show: true,                            keys: ['id-card'] },
+        { href: '/attendance',          icon: 'bi-calendar-check-fill',      label: t('Attendance'),          show: hasPerm('attendance'),           keys: ['attendance'] },
+        { href: '/attendance/requests', icon: 'bi-calendar2-check',          label: t('Attendance Requests'), show: true,                            keys: ['attendance-requests'] },
+        { href: '/attendance/staff',    icon: 'bi-person-badge',             label: t('Employee Attendance'), show: isMgr || can('attendance_edit'), keys: ['attendance-staff'] },
+        { href: '/attendance/km',       icon: 'bi-speedometer2',             label: t('Bike KM Summary'),     show: isMgr || can('attendance_edit'), keys: ['attendance-km'] },
       ]},
       { label: t('Expenses'), items: [
         { href: '/extra-expenses/new',          icon: 'bi-receipt',           label: t('New Extra Expense'),       show: can('expense_claim') },
@@ -121,6 +122,9 @@
         { href: '/extra-expenses/queue',        icon: 'bi-receipt-cutoff',    label: t('Extra Expense Approvals'), show: can('expense_approval'),                 keys: ['extra-expenses-queue'] },
         { href: '/travel-expenses/km-grid',     icon: 'bi-speedometer',       label: t('Correct KM'),              show: can('expense_approval'),                 keys: ['km-grid'] },
         { href: '/travel-expenses/admin/rates', icon: 'bi-sliders',           label: t('Expense Rate Config'),     show: isMgr || can('expense_approval') },
+      ]},
+      { label: t('Accounts'), items: [
+        { href: '/challans', icon: 'bi-truck', label: t('Delivery Challans'), show: can('challans') && !can('spare_quotations') && !can('dispatch'), keys: ['challans'] },
       ]},
       { label: t('HR Admin'), items: [
         { href: '/hr/dashboard',  icon: 'bi-grid-fill',          label: t('HR Dashboard'),       show: can('hr_admin'),                          keys: ['hr'] },

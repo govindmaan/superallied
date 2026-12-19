@@ -6,6 +6,14 @@ module.exports = [
   {
     date: '2026-12-19',
     items: [
+      { commit: '', type: 'improved', title: 'HR section added to menu',
+        details: [
+          'A new HR section now appears in the menu for all staff. It contains ID Card, Attendance, Attendance Requests, and Expenses in one place.',
+          'Managers also see Employee Attendance, Bike KM Summary, and the full HR Admin sub-group (Employees, Org Chart, Leave Approvals, Salary Manager) inside the same HR section.',
+          'Accounts (Delivery Challans) has also moved into HR for finance staff.',
+          'The Support section is now just the four personal links: Notifications, My Leaves, My Salary, My Profile.',
+        ],
+      },
       { commit: '', type: 'improved', title: 'Menu reorganised for clearer navigation',
         details: [
           'The Spares section (Spare Quotations, Challans, Parts, Stock) has moved from Operations into Service, where service staff can find it alongside Complaints and Sold Machines.',
