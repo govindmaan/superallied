@@ -6,6 +6,22 @@ module.exports = [
   {
     date: '2026-12-19',
     items: [
+      { commit: '', type: 'new', title: 'Assign lead to ASO — quick-assign from Sales Manager Dashboard',
+        details: [
+          'Managers and admins can now assign unassigned leads directly from the Sales Manager Dashboard without opening each lead.',
+          'Each lead in the Unassigned Leads panel shows an ASO dropdown and an Assign button inline.',
+          'After assigning, the page stays on the Sales Manager Dashboard so you can assign the next lead immediately.',
+          'The assigned ASO receives a notification with the lead name and enquiry number.',
+        ],
+      },
+      { commit: '', type: 'improved', title: 'Login screen — material design redesign',
+        details: [
+          'The login screen has been redesigned with a clean material design layout.',
+          'Left panel (desktop) / top section (mobile): dark brand panel with an upward-trend chart graphic and a daily Hindi motivational quote.',
+          'Right panel: minimal white card with crisp typography — no heavy backgrounds or animations.',
+          'Faster to load, better aligned on both mobile and desktop.',
+        ],
+      },
       { commit: '', type: 'improved', title: 'Login screen — Hindi motivational poster changes daily',
         details: [
           'The login page now shows a large Hindi motivational quote that changes every day.',

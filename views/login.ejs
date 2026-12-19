@@ -5,309 +5,364 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#cc0000">
   <title><%= t("Login") %> — Super Allied</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;900&display=swap" rel="stylesheet">
-  <% if (lang === 'hi') { %><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet"><% } %>
-  <link href="/style.css" rel="stylesheet">
   <% if (turnstileSiteKey) { %><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><% } %>
+  <script src="/i18n/<%= lang %>.js?v=<%= i18nVersion %>"></script>
+  <script src="/lang.js?v=<%= i18nVersion %>" defer></script>
   <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; height: 100%; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
+    :root {
+      --red: #cc0000;
+      --red-dk: #a30000;
+      --ink: #1a1a2e;
+      --muted: #6b7280;
+      --surface: #ffffff;
+      --bg: #f4f5f7;
+      --border: #e5e7eb;
+      --radius: 14px;
+      --shadow: 0 4px 24px rgba(0,0,0,.10);
+    }
+
+    html, body { height: 100%; background: var(--bg); font-family: 'Inter', system-ui, sans-serif; }
+
+    /* ── Layout ── */
+    .page {
+      min-height: 100dvh;
+      display: flex;
+      align-items: stretch;
+    }
+
+    /* ── Brand panel (left on desktop, top on mobile) ── */
+    .brand-panel {
+      flex: 0 0 420px;
+      background: var(--ink);
       display: flex;
       flex-direction: column;
-      min-height: 100dvh;
-      background: #0f0f0f;
-      font-family: 'Noto Sans Devanagari', system-ui, sans-serif;
-    }
-
-    /* ── Poster panel ──────────────────────────────────── */
-    .poster {
+      justify-content: space-between;
+      padding: 40px 44px;
       position: relative;
-      flex: 0 0 auto;
-      min-height: 42dvh;
-      display: flex;
-      align-items: flex-end;
-      padding: 28px 24px 24px;
       overflow: hidden;
     }
-    .poster-bg {
-      position: absolute; inset: 0;
-      background-size: cover;
-      background-position: center;
-      transition: opacity .4s;
+
+    /* Abstract geometric accent */
+    .brand-panel::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(204,0,0,.35) 0%, transparent 70%);
+      pointer-events: none;
     }
-    .poster-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(160deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.72) 100%);
+    .brand-panel::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; left: -60px;
+      width: 240px; height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(204,0,0,.18) 0%, transparent 70%);
+      pointer-events: none;
     }
-    .poster-content { position: relative; z-index: 1; color: #fff; max-width: 540px; }
-    .poster-quote {
-      font-size: clamp(18px, 5vw, 26px);
-      font-weight: 700;
-      line-height: 1.4;
-      text-shadow: 0 2px 12px rgba(0,0,0,.5);
+
+    .brand-top { position: relative; z-index: 1; }
+    .brand-mark {
+      display: inline-flex; align-items: center; gap: 12px; margin-bottom: 48px;
+    }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 11px;
+      background: var(--red); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; letter-spacing: -.5px;
+      flex-shrink: 0;
+    }
+    .brand-name { color: #fff; font-weight: 700; font-size: 17px; line-height: 1.2; }
+    .brand-name small { display: block; font-size: 11px; font-weight: 400; color: rgba(255,255,255,.55); letter-spacing: .3px; }
+
+    /* SVG graphic — abstract lines */
+    .brand-graphic { width: 100%; max-width: 280px; opacity: .9; margin-bottom: 36px; }
+
+    .brand-quote {
+      position: relative; z-index: 1;
+    }
+    .quote-text {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      color: #fff;
+      font-size: clamp(16px, 2vw, 22px);
+      font-weight: 600;
+      line-height: 1.55;
       margin-bottom: 10px;
     }
-    .poster-attr {
-      font-size: 13px;
-      opacity: .75;
-      font-weight: 400;
-      letter-spacing: .3px;
+    .quote-day {
+      font-size: 11px;
+      color: rgba(255,255,255,.4);
+      letter-spacing: .4px;
+      text-transform: uppercase;
     }
-    .poster-logo {
-      position: absolute; top: 20px; left: 24px; z-index: 2;
-      display: flex; align-items: center; gap: 10px;
-    }
-    .poster-mark {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: #cc0000; color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 14px; letter-spacing: -.5px;
-      box-shadow: 0 2px 8px rgba(0,0,0,.3);
-    }
-    .poster-brand { color: #fff; font-weight: 800; font-size: 15px; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
-    .poster-brand small { display: block; font-size: 11px; font-weight: 400; opacity: .8; }
 
-    .poster-dots {
-      position: absolute; bottom: 14px; right: 20px; z-index: 2;
-      display: flex; gap: 5px;
-    }
-    .poster-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: rgba(255,255,255,.4); cursor: pointer; transition: background .2s;
-    }
-    .poster-dot.active { background: #fff; }
-
-    /* ── Login panel ───────────────────────────────────── */
+    /* ── Login panel (right / bottom) ── */
     .login-panel {
       flex: 1;
-      background: #fff;
-      border-radius: 24px 24px 0 0;
-      margin-top: -20px;
-      padding: 28px 24px 24px;
-      position: relative;
-      z-index: 3;
-      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px 20px;
     }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 28px 28px;
+    }
+    .login-title { font-size: 20px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .login-sub   { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
 
-    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; background: #f1f3f5; border-radius: 12px; padding: 4px; margin-bottom: 18px; }
-    .mode-switch button { border: 0; background: none; border-radius: 9px; padding: 9px; font-weight: 600; font-size: 14px; color: #6c757d; }
-    .mode-switch button.active { background: #fff; color: #cc0000; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    /* mode tabs */
+    .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); border-radius: 10px; padding: 3px; margin-bottom: 20px; }
+    .mode-tab  { border: 0; background: none; border-radius: 8px; padding: 8px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .mode-tab.active { background: var(--surface); color: var(--red); box-shadow: 0 1px 4px rgba(0,0,0,.10); }
 
-    .form-control { border-radius: 10px; padding: 11px 14px; }
-    .form-control:focus { border-color: #cc0000; box-shadow: 0 0 0 .2rem rgba(204,0,0,.15); }
-    .pin-input { font-size: 28px !important; letter-spacing: .6em; text-align: center; font-family: ui-monospace, monospace; padding-left: .6em !important; }
+    /* inputs */
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 6px; letter-spacing: .2px; }
+    .field input {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 15px; font-family: inherit; color: var(--ink);
+      outline: none; transition: border-color .15s;
+      background: #fafafa;
+    }
+    .field input:focus { border-color: var(--red); background: #fff; }
+    .field input.pin-input { font-size: 26px; letter-spacing: .55em; text-align: center; padding-left: .55em; font-family: ui-monospace, monospace; }
     .pw-wrap { position: relative; }
-    .pw-wrap .form-control { padding-right: 44px; }
-    .pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: #6c757d; padding: 6px 8px; }
+    .pw-wrap input { padding-right: 42px; }
+    .pw-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--muted); padding: 6px; cursor: pointer; font-size: 15px; line-height: 1; }
 
-    .who { display: flex; align-items: center; gap: 10px; background: #f8f9fa; border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; }
-    .who-avatar { width: 36px; height: 36px; border-radius: 50%; background: #1a1d2e; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
-    .btn-login { border-radius: 12px; padding: 12px; font-size: 16px; }
-    .lang-row { display: flex; justify-content: flex-end; margin-bottom: 16px; }
-    .cf-turnstile { display: flex; justify-content: center; margin-bottom: 14px; min-height: 65px; }
+    .who-box { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 16px; }
+    .who-av  { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+    .who-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .who-sub  { font-size: 11px; color: var(--muted); }
+    .not-you  { border: 0; background: none; color: var(--muted); font-size: 12px; cursor: pointer; margin-left: auto; }
 
-    /* Desktop: side-by-side */
-    @media (min-width: 768px) {
-      body { flex-direction: row; }
-      .poster {
-        flex: 0 0 45%;
-        min-height: 100dvh;
-        align-items: flex-end;
-        padding: 40px 36px;
+    .remember { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 13px; color: var(--muted); cursor: pointer; }
+    .remember input { width: 15px; height: 15px; accent-color: var(--red); cursor: pointer; }
+
+    .btn-login {
+      width: 100%; padding: 13px;
+      background: var(--red); color: #fff;
+      border: 0; border-radius: 10px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background .15s;
+    }
+    .btn-login:hover { background: var(--red-dk); }
+    .btn-login:disabled { opacity: .65; cursor: not-allowed; }
+    .login-foot { font-size: 12px; color: var(--muted); text-align: center; margin-top: 14px; }
+
+    .alert-err { display: flex; align-items: center; gap: 8px; background: #fff0f0; border: 1px solid #fca5a5; color: #b91c1c; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 16px; }
+
+    .lang-row { display: flex; justify-content: flex-end; margin-bottom: 20px; gap: 4px; }
+    .lang-btn { border: 1.5px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 7px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .lang-btn.active { border-color: var(--red); color: var(--red); background: #fff0f0; }
+
+    .cf-turnstile { display: flex; justify-content: center; margin-bottom: 16px; min-height: 65px; }
+
+    /* Mobile: stack vertically */
+    @media (max-width: 767px) {
+      .page { flex-direction: column; }
+      .brand-panel {
+        flex: none;
+        padding: 28px 24px 24px;
+        min-height: auto;
       }
-      .poster-logo { top: 32px; left: 36px; }
-      .poster-quote { font-size: clamp(20px, 2.2vw, 30px); }
-      .login-panel {
-        flex: 1;
-        border-radius: 0;
-        margin-top: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding: 48px 40px;
-        max-width: 480px;
-        box-shadow: -4px 0 32px rgba(0,0,0,.08);
-      }
+      .brand-panel::before { width: 200px; height: 200px; top: -50px; right: -50px; }
+      .brand-panel::after  { display: none; }
+      .brand-mark { margin-bottom: 24px; }
+      .brand-graphic { max-width: 180px; margin-bottom: 20px; }
+      .quote-text { font-size: 15px; }
+      .login-panel { padding: 24px 16px 32px; background: var(--bg); }
+      .login-card { padding: 24px 20px 20px; }
     }
   </style>
 </head>
 <body>
+<div class="page">
 
-  <!-- ── Poster ───────────────────────────────────────── -->
-  <div class="poster" id="poster">
-    <div class="poster-bg" id="posterBg"></div>
-    <div class="poster-overlay"></div>
+  <!-- ── Brand panel ─────────────────────────────────── -->
+  <div class="brand-panel">
+    <div class="brand-top">
+      <div class="brand-mark">
+        <div class="brand-icon">SA</div>
+        <div class="brand-name">SUPER ALLIED<small>Bull Construction Equipment</small></div>
+      </div>
 
-    <div class="poster-logo">
-      <div class="poster-mark">SA</div>
-      <div class="poster-brand">SUPER ALLIED<small>Bull Construction Equipment</small></div>
+      <!-- Abstract SVG graphic -->
+      <svg class="brand-graphic" viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Upward trend bars -->
+        <rect x="10"  y="120" width="28" height="36"  rx="4" fill="rgba(255,255,255,.12)"/>
+        <rect x="50"  y="98"  width="28" height="58"  rx="4" fill="rgba(255,255,255,.18)"/>
+        <rect x="90"  y="72"  width="28" height="84"  rx="4" fill="rgba(255,255,255,.22)"/>
+        <rect x="130" y="48"  width="28" height="108" rx="4" fill="rgba(255,255,255,.26)"/>
+        <rect x="170" y="28"  width="28" height="128" rx="4" fill="rgba(204,0,0,.65)"/>
+        <rect x="210" y="10"  width="28" height="146" rx="4" fill="#cc0000"/>
+        <!-- Trend line -->
+        <polyline points="24,118 64,96 104,70 144,46 184,26 224,8" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <!-- Dots -->
+        <% [24,64,104,144,184,224].forEach((x,i) => { const ys=[118,96,70,46,26,8]; %><% }) %>
+        <circle cx="24"  cy="118" r="4" fill="#fff" opacity=".6"/>
+        <circle cx="64"  cy="96"  r="4" fill="#fff" opacity=".6"/>
+        <circle cx="104" cy="70"  r="4" fill="#fff" opacity=".6"/>
+        <circle cx="144" cy="46"  r="4" fill="#fff" opacity=".6"/>
+        <circle cx="184" cy="26"  r="4" fill="#fff" opacity=".9"/>
+        <circle cx="224" cy="8"   r="5" fill="#fff"/>
+        <!-- Axis -->
+        <line x1="10" y1="156" x2="260" y2="156" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/>
+      </svg>
     </div>
 
-    <div class="poster-content">
-      <div class="poster-quote" id="posterQuote"></div>
-      <div class="poster-attr" id="posterAttr"></div>
+    <div class="brand-quote">
+      <div class="quote-text" id="quoteText"></div>
+      <div class="quote-day" id="quoteDay"></div>
     </div>
-
-    <div class="poster-dots" id="posterDots"></div>
   </div>
 
-  <!-- ── Login ────────────────────────────────────────── -->
+  <!-- ── Login panel ─────────────────────────────────── -->
   <div class="login-panel">
-    <div class="lang-row">
-      <div class="btn-group btn-group-sm" role="group">
+    <div class="login-card">
+
+      <div class="lang-row">
         <% Object.entries(LANGS).forEach(([code, L]) => { %>
-        <button type="button" class="btn <%= lang === code ? 'btn-dark' : 'btn-outline-secondary' %>" onclick="setLang('<%= code %>')"><%= L.label %></button>
+        <button type="button" class="lang-btn <%= lang === code ? 'active' : '' %>" onclick="setLang('<%= code %>')"><%= L.label %></button>
         <% }) %>
       </div>
-    </div>
 
-    <% if (flash.error) { %>
-    <div class="alert alert-danger py-2 small d-flex gap-2 mb-3" role="alert">
-      <i class="bi bi-exclamation-triangle-fill"></i><span><%= flash.error %></span>
-    </div>
-    <% } %>
+      <div class="login-title"><%= t("Welcome back") %></div>
+      <div class="login-sub"><%= t("Sign in to your account") %></div>
 
-    <div class="mode-switch" role="tablist">
-      <button type="button" data-mode="pin" role="tab"><i class="bi bi-grid-3x3-gap me-1"></i><%= t("PIN") %></button>
-      <button type="button" data-mode="password" role="tab"><i class="bi bi-key me-1"></i><%= t("Password") %></button>
-    </div>
-
-    <form method="POST" action="/login" id="loginForm" novalidate>
-      <input type="hidden" name="mode" id="mode" value="password">
-
-      <div class="who d-none" id="whoBox">
-        <div class="who-avatar" id="whoInitial"></div>
-        <div class="flex-grow-1 lh-sm">
-          <div class="small text-muted"><%= t("Welcome back") %></div>
-          <div class="fw-semibold" id="whoName"></div>
-        </div>
-        <button type="button" class="btn btn-link btn-sm text-muted p-0" id="notYou"><%= t("Not you?") %></button>
-      </div>
-
-      <div class="mb-3" id="userField">
-        <label class="form-label fw-semibold small" for="username"><%= t("Username") %></label>
-        <input type="text" name="username" id="username" class="form-control" autocomplete="username"
-               autocapitalize="none" spellcheck="false" required value="<%= flash.username || '' %>">
-      </div>
-
-      <div class="mb-3 d-none" id="pinField">
-        <label class="form-label fw-semibold small" for="pin"><%= t("6-digit PIN") %></label>
-        <input type="password" name="pin" id="pin" class="form-control pin-input"
-               inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
-               autocomplete="one-time-code" placeholder="••••••">
-      </div>
-
-      <div class="mb-3" id="pwField">
-        <label class="form-label fw-semibold small" for="password"><%= t("Password") %></label>
-        <div class="pw-wrap">
-          <input type="password" name="password" id="password" class="form-control" autocomplete="current-password">
-          <button type="button" class="pw-toggle" id="pwToggle" aria-label="<%= t("Show password") %>"><i class="bi bi-eye"></i></button>
-        </div>
-      </div>
-
-      <div class="form-check mb-3" id="rememberRow">
-        <input class="form-check-input" type="checkbox" id="remember">
-        <label class="form-check-label small" for="remember"><%= t("Remember me on this device") %></label>
-      </div>
-
-      <% if (turnstileSiteKey) { %>
-      <div class="cf-turnstile" data-sitekey="<%= turnstileSiteKey %>" data-callback="onCaptcha" data-expired-callback="onCaptchaExpired"></div>
+      <% if (flash.error) { %>
+      <div class="alert-err"><i class="bi bi-exclamation-triangle-fill"></i><span><%= flash.error %></span></div>
       <% } %>
 
-      <button class="btn btn-danger w-100 fw-bold btn-login" id="submitBtn">
-        <i class="bi bi-box-arrow-in-right me-1"></i><%= t("Log in") %>
-      </button>
-      <div class="text-center small text-muted mt-3"><%= t("Forgot your password or PIN? Contact your admin.") %></div>
-    </form>
-  </div>
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab" data-mode="pin"><i class="bi bi-grid-3x3-gap me-1"></i><%= t("PIN") %></button>
+        <button type="button" class="mode-tab" data-mode="password"><i class="bi bi-key me-1"></i><%= t("Password") %></button>
+      </div>
 
-<script src="/i18n/<%= lang %>.js?v=<%= i18nVersion %>"></script>
-<script src="/lang.js?v=<%= i18nVersion %>" defer></script>
+      <form method="POST" action="/login" id="loginForm" novalidate>
+        <input type="hidden" name="mode" id="mode" value="password">
+
+        <!-- Remembered user -->
+        <div class="who-box d-none" id="whoBox">
+          <div class="who-av" id="whoInitial"></div>
+          <div>
+            <div class="who-sub"><%= t("Welcome back") %></div>
+            <div class="who-name" id="whoName"></div>
+          </div>
+          <button type="button" class="not-you" id="notYou"><%= t("Not you?") %></button>
+        </div>
+
+        <div class="field" id="userField">
+          <label for="username"><%= t("Username") %></label>
+          <input type="text" name="username" id="username" autocomplete="username"
+                 autocapitalize="none" spellcheck="false" required value="<%= flash.username || '' %>">
+        </div>
+
+        <div class="field d-none" id="pinField">
+          <label for="pin"><%= t("6-digit PIN") %></label>
+          <input type="password" name="pin" id="pin" class="pin-input"
+                 inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+                 autocomplete="one-time-code" placeholder="••••••">
+        </div>
+
+        <div class="field" id="pwField">
+          <label for="password"><%= t("Password") %></label>
+          <div class="pw-wrap">
+            <input type="password" name="password" id="password" autocomplete="current-password">
+            <button type="button" class="pw-eye" id="pwToggle" aria-label="<%= t("Show password") %>"><i class="bi bi-eye"></i></button>
+          </div>
+        </div>
+
+        <label class="remember" id="rememberRow">
+          <input type="checkbox" id="remember"> <%= t("Remember me on this device") %>
+        </label>
+
+        <% if (turnstileSiteKey) { %>
+        <div class="cf-turnstile" data-sitekey="<%= turnstileSiteKey %>" data-callback="onCaptcha" data-expired-callback="onCaptchaExpired"></div>
+        <% } %>
+
+        <button type="submit" class="btn-login" id="submitBtn">
+          <i class="bi bi-box-arrow-in-right"></i><%= t("Log in") %>
+        </button>
+        <div class="login-foot"><%= t("Forgot your password or PIN? Contact your admin.") %></div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <script>
-// ── Motivational posters (Hindi) ─────────────────────────────────────────────
-const POSTERS = [
-  { q: 'जो सपने देखते हैं, वही इतिहास बनाते हैं।', a: '', g: 'linear-gradient(135deg,#c0392b,#8e44ad)' },
-  { q: 'हर बड़ी कामयाबी छोटे-छोटे कदमों से शुरू होती है।', a: '', g: 'linear-gradient(135deg,#1a1a2e,#c0392b)' },
-  { q: 'मेहनत वो चाबी है जो किस्मत का ताला खोलती है।', a: '', g: 'linear-gradient(135deg,#2c3e50,#e74c3c)' },
-  { q: 'आज की कोशिश कल की जीत बनती है।', a: '', g: 'linear-gradient(135deg,#16213e,#e67e22)' },
-  { q: 'जिसने ना मानी हार, उसी ने देखी बहार।', a: '', g: 'linear-gradient(135deg,#0f3460,#e94560)' },
-  { q: 'ग्राहक की मुस्कान ही हमारी सफलता है।', a: '', g: 'linear-gradient(135deg,#1b262c,#0f8b8d)' },
-  { q: 'जो रुकता नहीं, वही जीतता है।', a: '', g: 'linear-gradient(135deg,#2d132c,#ee4540)' },
-  { q: 'एक कॉल, एक मुलाकात — यही बदलती है तकदीर।', a: '', g: 'linear-gradient(135deg,#0a3d62,#f39c12)' },
-  { q: 'आत्मविश्वास वो ताकत है जो पहाड़ भी हिला दे।', a: '', g: 'linear-gradient(135deg,#1a1a2e,#f7971e)' },
-  { q: 'हर "नहीं" के बाद एक "हाँ" छिपी होती है।', a: '', g: 'linear-gradient(135deg,#2c2c54,#ff4757)' },
-  { q: 'टारगेट नहीं, नतीजे देखो।', a: '', g: 'linear-gradient(135deg,#192a56,#e55039)' },
-  { q: 'जिस दिन मेहनत रुकी, उस दिन तरक्की रुकी।', a: '', g: 'linear-gradient(135deg,#0d0d0d,#b71540)' },
-  { q: 'बड़ी डील भी उसी ने बंद की, जो घर से निकला।', a: '', g: 'linear-gradient(135deg,#1e272e,#d35400)' },
-  { q: 'खुद पर भरोसा रखो — बाकी सब अपने आप होगा।', a: '', g: 'linear-gradient(135deg,#1b1b2f,#e94560)' },
-  { q: 'आज की लीड कल का मुनाफा है।', a: '', g: 'linear-gradient(135deg,#2f3640,#e1b12c)' },
-  { q: 'सफलता उन्हें मिलती है जो कोशिश बंद नहीं करते।', a: '', g: 'linear-gradient(135deg,#2d3436,#cc0000)' },
-  { q: 'हर मुश्किल के पीछे एक मौका छिपा है।', a: '', g: 'linear-gradient(135deg,#2c3e50,#c0392b)' },
-  { q: 'टीम जब एक होती है, तब चमत्कार होता है।', a: '', g: 'linear-gradient(135deg,#0f0c29,#302b63)' },
-  { q: 'पसीना बहाओ आज, इनाम मिलेगा कल।', a: '', g: 'linear-gradient(135deg,#1a1a2e,#f4b400)' },
-  { q: 'ग्राहक तक पहुँचना है तो पहले खुद से जीतो।', a: '', g: 'linear-gradient(135deg,#141e30,#243b55)' },
-  { q: 'हर नई सुबह एक नया मौका लेकर आती है।', a: '', g: 'linear-gradient(135deg,#c0392b,#f39c12)' },
-  { q: 'जिसने खुद को माँजा, उसने दुनिया को जीता।', a: '', g: 'linear-gradient(135deg,#0d324d,#7f5a83)' },
-  { q: 'एक और फोन, एक और मुलाकात — बस यही राज है।', a: '', g: 'linear-gradient(135deg,#1a1a2e,#cc0000)' },
-  { q: 'सोचते मत रहो — उठो और करो।', a: '', g: 'linear-gradient(135deg,#2d132c,#c0392b)' },
-  { q: 'जो ग्राहक की ज़रूरत समझता है, वही बेचता है।', a: '', g: 'linear-gradient(135deg,#0f2027,#203a43)' },
-  { q: 'मेहनती इंसान की मंज़िल हमेशा उसका इंतज़ार करती है।', a: '', g: 'linear-gradient(135deg,#1f1c2c,#928dab)' },
-  { q: 'रोज़ एक कदम आगे — यही सफलता का रास्ता है।', a: '', g: 'linear-gradient(135deg,#141e30,#cc0000)' },
-  { q: 'Bull के साथ, हर काम बड़ा।', a: 'Super Allied', g: 'linear-gradient(135deg,#cc0000,#1a1a2e)' },
-  { q: 'आपकी लगन ही आपकी पहचान है।', a: '', g: 'linear-gradient(135deg,#2c3e50,#e74c3c)' },
-  { q: 'हार नहीं मानूँगा, राह नहीं छोड़ूँगा।', a: '', g: 'linear-gradient(135deg,#1a1a2e,#8e44ad)' },
-  { q: 'जो आज कठिन लग रहा है, वही कल आसान होगा।', a: '', g: 'linear-gradient(135deg,#0f3460,#533483)' },
+// ── Motivational quotes (Hindi) ──────────────────────────────────────────────
+const QUOTES = [
+  'जो सपने देखते हैं, वही इतिहास बनाते हैं।',
+  'हर बड़ी कामयाबी छोटे-छोटे कदमों से शुरू होती है।',
+  'मेहनत वो चाबी है जो किस्मत का ताला खोलती है।',
+  'आज की कोशिश कल की जीत बनती है।',
+  'जिसने ना मानी हार, उसी ने देखी बहार।',
+  'ग्राहक की मुस्कान ही हमारी सफलता है।',
+  'जो रुकता नहीं, वही जीतता है।',
+  'एक कॉल, एक मुलाकात — यही बदलती है तकदीर।',
+  'आत्मविश्वास वो ताकत है जो पहाड़ भी हिला दे।',
+  'हर "नहीं" के बाद एक "हाँ" छिपी होती है।',
+  'टारगेट नहीं, नतीजे देखो।',
+  'जिस दिन मेहनत रुकी, उस दिन तरक्की रुकी।',
+  'बड़ी डील भी उसी ने बंद की, जो घर से निकला।',
+  'खुद पर भरोसा रखो — बाकी सब अपने आप होगा।',
+  'आज की लीड कल का मुनाफा है।',
+  'सफलता उन्हें मिलती है जो कोशिश बंद नहीं करते।',
+  'हर मुश्किल के पीछे एक मौका छिपा है।',
+  'टीम जब एक होती है, तब चमत्कार होता है।',
+  'पसीना बहाओ आज, इनाम मिलेगा कल।',
+  'ग्राहक तक पहुँचना है तो पहले खुद से जीतो।',
+  'हर नई सुबह एक नया मौका लेकर आती है।',
+  'जिसने खुद को माँजा, उसने दुनिया को जीता।',
+  'एक और फोन, एक और मुलाकात — बस यही राज है।',
+  'सोचते मत रहो — उठो और करो।',
+  'जो ग्राहक की ज़रूरत समझता है, वही बेचता है।',
+  'मेहनती इंसान की मंज़िल हमेशा उसका इंतज़ार करती है।',
+  'रोज़ एक कदम आगे — यही सफलता का रास्ता है।',
+  'Bull के साथ, हर काम बड़ा।',
+  'आपकी लगन ही आपकी पहचान है।',
+  'हार नहीं मानूँगा, राह नहीं छोड़ूँगा।',
+  'जो आज कठिन लग रहा है, वही कल आसान होगा।',
 ];
 
-(function() {
-  const doy = Math.floor((Date.now() - new Date(new Date().getFullYear(),0,0)) / 86400000);
-  let current = doy % POSTERS.length;
-  const bg   = document.getElementById('posterBg');
-  const qEl  = document.getElementById('posterQuote');
-  const aEl  = document.getElementById('posterAttr');
-  const dots = document.getElementById('posterDots');
-
-  // Create dots
-  POSTERS.forEach((_, i) => {
-    const d = document.createElement('div');
-    d.className = 'poster-dot' + (i === current ? ' active' : '');
-    d.addEventListener('click', () => show(i));
-    dots.appendChild(d);
-  });
-
-  function show(idx) {
-    current = (idx + POSTERS.length) % POSTERS.length;
-    const p = POSTERS[current];
-    bg.style.background = p.g;
-    qEl.textContent = p.q;
-    aEl.textContent = p.a ? '— ' + p.a : '';
-    dots.querySelectorAll('.poster-dot').forEach((d, i) => d.classList.toggle('active', i === current));
-  }
-
-  show(current);
-
-  // Auto-advance every 8 seconds
-  setInterval(() => show(current + 1), 8000);
+(function () {
+  const doy = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+  const q   = QUOTES[doy % QUOTES.length];
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  document.getElementById('quoteText').textContent = q;
+  document.getElementById('quoteDay').textContent  = days[new Date().getDay()];
 })();
 </script>
 
 <script>
+// ── Login logic ──────────────────────────────────────────────────────────────
 (() => {
   const KEY = 'sa-login';
   const store = {
-    get() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } },
-    set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} },
-    clear() { try { localStorage.removeItem(KEY); } catch (e) {} },
+    get()  { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } },
+    set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} },
+    del()  { try { localStorage.removeItem(KEY); } catch {} },
   };
   const $ = id => document.getElementById(id);
   const captchaOn = <%= turnstileSiteKey ? 'true' : 'false' %>;
   let captchaReady = !captchaOn;
 
-  const saved = store.get();
+  const saved     = store.get();
   const flashMode = <%- JSON.stringify(flash.loginMode || null) %>;
   const flashUser = <%- JSON.stringify(flash.username || '').replace(/</g, '\\u003c') %>;
   let mode = flashMode || saved?.mode || 'password';
@@ -315,14 +370,14 @@ const POSTERS = [
   function setMode(m) {
     mode = m;
     $('mode').value = m;
-    document.querySelectorAll('.mode-switch button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
     $('pinField').classList.toggle('d-none', m !== 'pin');
-    $('pwField').classList.toggle('d-none', m !== 'password');
-    $('pin').required = m === 'pin';
+    $('pwField').classList.toggle('d-none',  m !== 'password');
+    $('pin').required      = m === 'pin';
     $('password').required = m === 'password';
-    focusFirst();
+    focus();
   }
-  function focusFirst() {
+  function focus() {
     const u = $('username');
     if (!u.value) return u.focus();
     (mode === 'pin' ? $('pin') : $('password')).focus();
@@ -330,47 +385,55 @@ const POSTERS = [
   function showWho(name) {
     $('whoBox').classList.remove('d-none');
     $('userField').classList.add('d-none');
-    $('rememberRow').classList.add('d-none');
-    $('whoName').textContent = name;
+    $('rememberRow').style.display = 'none';
+    $('whoName').textContent    = name;
     $('whoInitial').textContent = name.charAt(0).toUpperCase();
-    $('username').value = name;
-    $('remember').checked = true;
+    $('username').value         = name;
+    $('remember').checked       = true;
   }
 
   if (saved?.username && (!flashUser || flashUser === saved.username)) showWho(saved.username);
+
   $('notYou').addEventListener('click', () => {
-    store.clear();
+    store.del();
     $('whoBox').classList.add('d-none');
     $('userField').classList.remove('d-none');
-    $('rememberRow').classList.remove('d-none');
+    $('rememberRow').style.display = '';
     $('username').value = '';
     $('remember').checked = false;
     $('username').focus();
   });
-  document.querySelectorAll('.mode-switch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  document.querySelectorAll('.mode-tab').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
   $('pwToggle').addEventListener('click', () => {
     const p = $('password'), show = p.type === 'password';
     p.type = show ? 'text' : 'password';
-    $('pwToggle').innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    $('pwToggle').innerHTML = `<i class="bi bi-eye${show ? '-slash' : ''}"></i>`;
     $('pwToggle').setAttribute('aria-label', T(show ? 'Hide password' : 'Show password'));
   });
+
   $('pin').addEventListener('input', e => {
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
-    if (e.target.value.length === 6 && captchaReady && $('username').value.trim()) $('loginForm').requestSubmit();
+    if (e.target.value.length === 6 && captchaReady && $('username').value.trim())
+      $('loginForm').requestSubmit();
   });
+
   $('loginForm').addEventListener('submit', e => {
-    const f = e.target;
-    if (!f.checkValidity()) { e.preventDefault(); f.reportValidity(); return; }
+    if (!e.target.checkValidity()) { e.preventDefault(); e.target.reportValidity(); return; }
     if (!captchaReady) { e.preventDefault(); alert(T('Please complete the security check first.')); return; }
     if ($('remember').checked) store.set({ username: $('username').value.trim(), mode });
-    else store.clear();
+    else store.del();
     $('submitBtn').disabled = true;
-    $('submitBtn').innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>' + T('Logging in…');
+    $('submitBtn').innerHTML = '<span style="display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite"></span>';
   });
+
   window.onCaptcha = () => { captchaReady = true; };
   window.onCaptchaExpired = () => { captchaReady = false; };
+
   setMode(mode);
 })();
 </script>
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
 </body>
 </html>

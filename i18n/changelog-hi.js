@@ -1,6 +1,18 @@
 // Hindi text for the Help page, keyed by the English title in changelog.js.
 // d lists the details in the same order. An entry missing here shows in English.
 module.exports = {
+  'Assign lead to ASO — quick-assign from Sales Manager Dashboard': { t: 'ASO को लीड असाइन करें — Sales Manager Dashboard से सीधे', d: [
+    'मैनेजर और एडमिन अब हर लीड को खोले बिना Sales Manager Dashboard से सीधे ASO को असाइन कर सकते हैं।',
+    'Unassigned Leads पैनल में हर लीड के नीचे ASO ड्रॉपडाउन और Assign बटन दिखता है।',
+    'असाइन करने के बाद पेज Sales Manager Dashboard पर ही रहता है ताकि अगली लीड तुरंत असाइन कर सकें।',
+    'असाइन किए गए ASO को लीड का नाम और enquiry नंबर के साथ नोटिफिकेशन मिलता है।',
+  ] },
+  'Login screen — material design redesign': { t: 'लॉगिन स्क्रीन — मटेरियल डिज़ाइन रीडिज़ाइन', d: [
+    'लॉगिन स्क्रीन को साफ़ मटेरियल डिज़ाइन लेआउट में फिर से बनाया गया है।',
+    'बाईं तरफ (डेस्कटॉप) / ऊपर (मोबाइल): गहरे रंग का ब्रांड पैनल जिसमें ऊपर जाता ग्राफ़ और हिंदी प्रेरणा संदेश है।',
+    'दाईं तरफ: सफ़ेद कार्ड पर सादा और साफ़ टाइपोग्राफी — कोई भारी बैकग्राउंड या एनिमेशन नहीं।',
+    'मोबाइल और डेस्कटॉप दोनों पर सही अलाइनमेंट, तेज़ लोडिंग।',
+  ] },
   'Login screen — Hindi motivational poster changes daily': { t: 'लॉगिन स्क्रीन — हिंदी प्रेरणा पोस्टर हर रोज़ बदलता है', d: [
     'लॉगिन पेज पर अब एक बड़ा हिंदी प्रेरणादायक संदेश दिखता है जो हर दिन बदलता है।',
     'पोस्टर में चमकदार ग्रेडिएंट बैकग्राउंड है और हर 8 सेकंड में 31 संदेशों में से अगला दिखाता है।',

@@ -248,10 +248,12 @@ router.get('/sales-manager', (req, res) => {
     ORDER BY e.updated_at DESC LIMIT 15
   `).all(thisMonth);
 
+  const asoList = db.prepare(`SELECT id, full_name FROM users WHERE role IN ('sales','staff','admin','manager') ORDER BY full_name`).all();
+
   res.render('enquiries/sales-manager', {
     title: 'Sales Manager Dashboard',
     kpi, funnel, byDistrict, byASO, unassigned, recentClosed,
-    thisMonth, lastMonth, formatINR,
+    asoList, thisMonth, lastMonth, formatINR,
   });
 });
 
@@ -516,8 +518,9 @@ router.post('/:id/assign', (req, res) => {
   auditLog(user.id, 'ENQUIRY_REASSIGNED', 'enquiries', enquiry.id, `Reassigned to ${newUser?.full_name || newAssignee}`);
   createNotification(newAssignee, 'Enquiry Assigned to You', `${enquiry.customer_name} (${enquiry.enquiry_number}) has been assigned to you.`, 'info', `/enquiries/${enquiry.id}`);
 
-  req.session.flash = { success: `Reassigned to ${newUser?.full_name || 'salesperson'}.` };
-  res.redirect(`/enquiries/${enquiry.id}`);
+  req.session.flash = { success: `Assigned to ${newUser?.full_name || 'salesperson'}.` };
+  const back = req.body.redirect || `/enquiries/${enquiry.id}`;
+  res.redirect(back);
 });
 
 // ── Change status (won/lost/reopen) — JSON endpoint ───────────────────────────
