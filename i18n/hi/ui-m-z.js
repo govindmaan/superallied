@@ -284,6 +284,7 @@ module.exports = {
   'Pending cheque clearance': 'चेक क्लियरेंस लंबित',
   'Period open — longest first': 'खुली अवधि — सबसे लंबी पहले',
   'Period:': 'अवधि:',
+  'Personal': 'व्यक्तिगत',
   'Personal Details': 'व्यक्तिगत विवरण',
   'Phone': 'फ़ोन',
   'Phone Number': 'फ़ोन नंबर',

@@ -35,6 +35,10 @@
         { href: '/customers',           icon: 'bi-people-fill',            label: t('Customers'),          show: can('customers'),  keys: ['customers'] },
         { href: '/quotations',          icon: 'bi-file-earmark-text-fill', label: t('Machine Quotations'), show: can('quotations'), keys: ['quotations'] },
       ]},
+      { label: t('Databank'), items: [
+        { href: '/databank',        icon: 'bi-search',      label: t('Search Customers'), show: can('databank'), keys: ['databank'] },
+        { href: '/databank/access', icon: 'bi-shield-lock', label: t('Databank Access'),  show: isAdmin,         keys: ['databank-access'] },
+      ]},
       { label: t('Telecaller'), items: [
         { href: '/telecaller',             icon: 'bi-grid-1x2-fill',      label: t('Telecaller Home'),  show: can('telecaller'),       keys: ['telecaller'] },
         { href: '/telecaller/new',         icon: 'bi-plus-circle-fill',   label: t('New Enquiry'),      show: can('telecaller') },
@@ -43,10 +47,6 @@
         { href: '/telecaller/reports',     icon: 'bi-clipboard-data',     label: t('Lead Reports'),     show: can('telecaller_admin'), keys: ['telecaller-reports'] },
         { href: '/telecaller/territories', icon: 'bi-geo-alt-fill',       label: t('Territories'),      show: can('telecaller_admin'), keys: ['telecaller-territories'] },
         { href: '/telecaller/config',      icon: 'bi-sliders',            label: t('Scripts & Pitches'),show: can('telecaller_admin'), keys: ['telecaller-config'] },
-      ]},
-      { label: t('Databank'), items: [
-        { href: '/databank',        icon: 'bi-search',      label: t('Search Customers'), show: can('databank'), keys: ['databank'] },
-        { href: '/databank/access', icon: 'bi-shield-lock', label: t('Databank Access'),  show: isAdmin,         keys: ['databank-access'] },
       ]},
       { label: t('Field'), items: [
         { href: '/visits',            icon: 'bi-geo-alt-fill',    label: t('Site Visits'),     show: can('field_visit'),                    keys: ['visits'] },
@@ -64,21 +64,15 @@
     // ── 2. SERVICE ─────────────────────────────────────────────────────────────
     { id: 'service', label: t('Service'), icon: 'bi-tools', groups: [
       { items: [
-        { href: '/complaints',    icon: 'bi-wrench-adjustable',    label: t('Machine Complaints'), show: can('service_complaints'), keys: ['complaints'] },
-        { href: '/warranty',      icon: 'bi-shield-check',         label: t('Warranty Claims'),    show: can('warranty'),           keys: ['warranty'] },
-        { href: '/sold-machines', icon: 'bi-hdd-rack-fill',        label: t('Sold Machines'),      show: can('sold_machines'),      keys: ['sold-machines'] },
-        { href: '/visits',        icon: 'bi-geo-alt-fill',         label: t('Site Visits'),        show: can('field_visit'),        keys: ['visits'] },
-        { href: '/route-map',     icon: 'bi-map-fill',             label: isAdmin ? t('Route Maps') : t('My Route Map'), show: routeMap, keys: ['route'] },
-        { href: '/route-map/heatmap', icon: 'bi-fire',             label: t('Visit Heatmap'),      show: isAdmin || can('expense_approval') },
+        { href: '/complaints',    icon: 'bi-wrench-adjustable', label: t('Machine Complaints'), show: can('service_complaints'), keys: ['complaints'] },
+        { href: '/warranty',      icon: 'bi-shield-check',      label: t('Warranty Claims'),    show: can('warranty'),           keys: ['warranty'] },
+        { href: '/sold-machines', icon: 'bi-hdd-rack-fill',     label: t('Sold Machines'),      show: can('sold_machines'),      keys: ['sold-machines'] },
       ]},
-    ]},
-
-    // ── 3. OPERATIONS ──────────────────────────────────────────────────────────
-    { id: 'operations', label: t('Operations'), icon: 'bi-gear-wide-connected', groups: [
-      { items: [
-        { href: '/form-22',               icon: 'bi-patch-check-fill',     label: t('Form 22'),          show: can('quotations'),       keys: ['form22'] },
-        { href: '/machines',              icon: 'bi-sliders2',             label: t('Machine Master'),   show: isMgr,                   keys: ['machines'] },
-        { href: '/machines/price-update', icon: 'bi-currency-rupee',       label: t('Update Prices'),    show: isMgr },
+      { label: t('Field'), items: [
+        { href: '/visits',            icon: 'bi-geo-alt-fill',    label: t('Site Visits'),     show: can('field_visit'),                    keys: ['visits'] },
+        { href: '/visits/admin',      icon: 'bi-collection-fill', label: t('All Site Visits'), show: isMgr,                                 keys: ['visits-admin'] },
+        { href: '/route-map',         icon: 'bi-map-fill',        label: isAdmin ? t('Route Maps') : t('My Route Map'), show: routeMap, keys: ['route'] },
+        { href: '/route-map/heatmap', icon: 'bi-fire',            label: t('Visit Heatmap'),   show: isAdmin || can('expense_approval') },
       ]},
       { label: t('Spares'), items: [
         { href: '/spare-quotations',                 icon: 'bi-receipt-cutoff',      label: t('Spare Quotations'),   show: can('spare_quotations'), keys: ['spare-quotations'] },
@@ -91,50 +85,61 @@
       ]},
     ]},
 
-    // ── 4. SUPPORT (HR / Finance) ──────────────────────────────────────────────
-    { id: 'support', label: t('Support'), icon: 'bi-people-fill', groups: [
+    // ── 3. OPERATIONS ──────────────────────────────────────────────────────────
+    { id: 'operations', label: t('Operations'), icon: 'bi-gear-wide-connected', groups: [
       { items: [
-        { href: '/notifications', icon: 'bi-bell-fill',                   label: t('Notifications'), show: true,                    keys: ['notifications'], badge: unreadCount },
-        { href: '/attendance',    icon: 'bi-calendar-check-fill',         label: t('Attendance'),    show: hasPerm('attendance'),   keys: ['attendance'] },
-        { href: '/attendance/requests', icon: 'bi-calendar2-check',        label: t('Attendance Requests'), show: true,              keys: ['attendance-requests'] },
-        { href: '/attendance/staff', icon: 'bi-person-badge',              label: t('Employee Attendance'), show: isMgr || can('attendance_edit'), keys: ['attendance-staff'] },
-        { href: '/attendance/km',    icon: 'bi-speedometer2',              label: t('Bike KM Summary'),     show: isMgr || can('attendance_edit'), keys: ['attendance-km'] },
-        { href: '/leaves',        icon: 'bi-calendar-x-fill',             label: t('My Leaves'),     show: true,                    keys: ['leaves'] },
-        { href: '/salary',        icon: 'bi-cash-coin',                   label: t('My Salary'),     show: true,                    keys: ['salary'] },
-        { href: '/id-card',       icon: 'bi-credit-card-2-front-fill',    label: t('ID Card'),       show: true,                    keys: ['id-card'] },
-        { href: '/profile',       icon: 'bi-person-circle',               label: t('My Profile'),    show: true,                    keys: ['profile'] },
+        { href: '/form-22',               icon: 'bi-patch-check-fill', label: t('Form 22'),        show: can('quotations'), keys: ['form22'] },
+        { href: '/machines',              icon: 'bi-sliders2',         label: t('Machine Master'), show: isMgr,             keys: ['machines'] },
+        { href: '/machines/price-update', icon: 'bi-currency-rupee',   label: t('Update Prices'),  show: isMgr },
+      ]},
+    ]},
+
+    // ── 4. SUPPORT (HR / Finance / Personal) ──────────────────────────────────
+    { id: 'support', label: t('Support'), icon: 'bi-people-fill', groups: [
+      { label: t('Personal'), items: [
+        { href: '/notifications', icon: 'bi-bell-fill',                label: t('Notifications'), show: true, keys: ['notifications'], badge: unreadCount },
+        { href: '/leaves',        icon: 'bi-calendar-x-fill',          label: t('My Leaves'),     show: true, keys: ['leaves'] },
+        { href: '/salary',        icon: 'bi-cash-coin',                label: t('My Salary'),     show: true, keys: ['salary'] },
+        { href: '/id-card',       icon: 'bi-credit-card-2-front-fill', label: t('ID Card'),       show: true, keys: ['id-card'] },
+        { href: '/profile',       icon: 'bi-person-circle',            label: t('My Profile'),    show: true, keys: ['profile'] },
+      ]},
+      { label: t('Attendance'), items: [
+        { href: '/attendance',          icon: 'bi-calendar-check-fill', label: t('Attendance'),          show: hasPerm('attendance'),               keys: ['attendance'] },
+        { href: '/attendance/requests', icon: 'bi-calendar2-check',     label: t('Attendance Requests'), show: true,                                keys: ['attendance-requests'] },
+        { href: '/attendance/staff',    icon: 'bi-person-badge',        label: t('Employee Attendance'), show: isMgr || can('attendance_edit'),     keys: ['attendance-staff'] },
+        { href: '/attendance/km',       icon: 'bi-speedometer2',        label: t('Bike KM Summary'),     show: isMgr || can('attendance_edit'),     keys: ['attendance-km'] },
       ]},
       { label: t('Accounts'), items: [
         { href: '/challans', icon: 'bi-truck', label: t('Delivery Challans'), show: can('challans') && !can('spare_quotations') && !can('dispatch'), keys: ['challans'] },
       ]},
       { label: t('Expenses'), items: [
-        { href: '/extra-expenses/new',          icon: 'bi-receipt',           label: t('New Extra Expense'),   show: can('expense_claim') },
-        { href: '/extra-expenses',              icon: 'bi-receipt-cutoff',    label: t('My Extra Expenses'),   show: can('expense_claim'),                    keys: ['extra-expenses'] },
-        { href: '/travel-expenses/my',          icon: 'bi-receipt-cutoff',    label: t('My Travel Expenses'),  show: can('expense_claim') && taOn,                    keys: ['travel-expenses'] },
+        { href: '/extra-expenses/new',          icon: 'bi-receipt',           label: t('New Extra Expense'),       show: can('expense_claim') },
+        { href: '/extra-expenses',              icon: 'bi-receipt-cutoff',    label: t('My Extra Expenses'),       show: can('expense_claim'),                    keys: ['extra-expenses'] },
+        { href: '/travel-expenses/my',          icon: 'bi-receipt-cutoff',    label: t('My Travel Expenses'),      show: can('expense_claim') && taOn,            keys: ['travel-expenses'] },
         { href: '/travel-expenses/bills',       icon: 'bi-file-earmark-text', label: can('expense_approval') ? t('Weekly Travel Reports') : t('TA Bills'), show: (can('expense_claim') && taOn) || can('expense_approval') },
-        { href: '/travel-expenses/queue',       icon: 'bi-check2-square',     label: t('Expense Approvals'),   show: can('expense_approval') },
-        { href: '/extra-expenses/queue',        icon: 'bi-receipt-cutoff',    label: t('Extra Expense Approvals'), show: can('expense_approval'),            keys: ['extra-expenses-queue'] },
-        { href: '/travel-expenses/km-grid',     icon: 'bi-speedometer',       label: t('Correct KM'),          show: can('expense_approval'), keys: ['km-grid'] },
-        { href: '/travel-expenses/admin/rates', icon: 'bi-sliders',           label: t('Expense Rate Config'), show: isMgr || can('expense_approval') },
+        { href: '/travel-expenses/queue',       icon: 'bi-check2-square',     label: t('Expense Approvals'),       show: can('expense_approval') },
+        { href: '/extra-expenses/queue',        icon: 'bi-receipt-cutoff',    label: t('Extra Expense Approvals'), show: can('expense_approval'),                 keys: ['extra-expenses-queue'] },
+        { href: '/travel-expenses/km-grid',     icon: 'bi-speedometer',       label: t('Correct KM'),              show: can('expense_approval'),                 keys: ['km-grid'] },
+        { href: '/travel-expenses/admin/rates', icon: 'bi-sliders',           label: t('Expense Rate Config'),     show: isMgr || can('expense_approval') },
       ]},
       { label: t('HR Admin'), items: [
-        { href: '/hr/dashboard',           icon: 'bi-grid-fill',          label: t('HR Dashboard'),         show: can('hr_admin'),                        keys: ['hr'] },
-        { href: '/hr/employees',           icon: 'bi-person-lines-fill',  label: t('Employees'),            show: can('hr_admin') },
-        { href: '/org-chart',              icon: 'bi-diagram-3',          label: t('Organisation Chart'),   show: can('hr_admin') && !isAdmin },
-        { href: '/hr/attendance',          icon: 'bi-calendar-week-fill', label: t('Attendance Report'),    show: can('hr_admin') },
-        { href: '/hr/leaves',              icon: 'bi-check2-square',      label: t('Leave Approvals'),      show: can('hr_admin') && can('leave_approval') },
-        { href: '/hr/salary',              icon: 'bi-wallet2',            label: t('Salary Manager'),       show: can('hr_admin') && can('salary_admin') },
+        { href: '/hr/dashboard',  icon: 'bi-grid-fill',          label: t('HR Dashboard'),       show: can('hr_admin'),                          keys: ['hr'] },
+        { href: '/hr/employees',  icon: 'bi-person-lines-fill',  label: t('Employees'),          show: can('hr_admin') },
+        { href: '/org-chart',     icon: 'bi-diagram-3',          label: t('Organisation Chart'), show: can('hr_admin') && !isAdmin },
+        { href: '/hr/attendance', icon: 'bi-calendar-week-fill', label: t('Attendance Report'),  show: can('hr_admin') },
+        { href: '/hr/leaves',     icon: 'bi-check2-square',      label: t('Leave Approvals'),    show: can('hr_admin') && can('leave_approval') },
+        { href: '/hr/salary',     icon: 'bi-wallet2',            label: t('Salary Manager'),     show: can('hr_admin') && can('salary_admin') },
       ]},
     ]},
 
     // ── Admin ──────────────────────────────────────────────────────────────────
     { id: 'admin', label: t('Admin'), icon: 'bi-shield-lock-fill', groups: [
       { items: [
-        { href: '/users',     icon: 'bi-person-gear',    label: t('Users'),              show: isAdmin, keys: ['users'] },
-        { href: '/org-chart', icon: 'bi-diagram-3',      label: t('Organisation Chart'), show: isAdmin, keys: ['org-chart'] },
-        { href: '/settings',  icon: 'bi-sliders',        label: t('Settings'),           show: isAdmin, keys: ['settings'] },
-        { href: '/backup',    icon: 'bi-database-down',  label: t('Backup & Restore'),   show: isAdmin, keys: ['backup'] },
-        { href: '/whatsapp-content', icon: 'bi-whatsapp', label: t('WhatsApp Content'), show: isAdmin, keys: ['whatsapp-content'] },
+        { href: '/users',            icon: 'bi-person-gear',   label: t('Users'),              show: isAdmin, keys: ['users'] },
+        { href: '/org-chart',        icon: 'bi-diagram-3',     label: t('Organisation Chart'), show: isAdmin, keys: ['org-chart'] },
+        { href: '/settings',         icon: 'bi-sliders',       label: t('Settings'),           show: isAdmin, keys: ['settings'] },
+        { href: '/backup',           icon: 'bi-database-down', label: t('Backup & Restore'),   show: isAdmin, keys: ['backup'] },
+        { href: '/whatsapp-content', icon: 'bi-whatsapp',      label: t('WhatsApp Content'),   show: isAdmin, keys: ['whatsapp-content'] },
       ]},
     ]},
   ];

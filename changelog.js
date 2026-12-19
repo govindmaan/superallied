@@ -4,6 +4,20 @@
 
 module.exports = [
   {
+    date: '2026-12-19',
+    items: [
+      { commit: '', type: 'improved', title: 'Menu reorganised for clearer navigation',
+        details: [
+          'The Spares section (Spare Quotations, Challans, Parts, Stock) has moved from Operations into Service, where service staff can find it alongside Complaints and Sold Machines.',
+          'In Sales, Databank now appears before Telecaller so a quick customer search is easier to reach.',
+          'The Support section now has a Personal group (Notifications, Leaves, Salary, ID Card, Profile) and a separate Attendance group, so your own records are no longer mixed with team-management items.',
+          'Service now shows Field (Site Visits, Route Map) as a labelled group, consistent with the Sales section.',
+          'Operations is now focused: Form 22, Machine Master, and Update Prices only.',
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-13',
     items: [
       { commit: '03810f2', type: 'new', title: 'Warranty claims: warranty challan, item receipt and closure',
