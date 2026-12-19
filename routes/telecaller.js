@@ -8,6 +8,7 @@ const {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const { todayIST, nowIST } = require('../lib/dates');
+const { requireLogin } = require('../lib/auth');
 const isAdminMgr = (res) => ['admin', 'manager'].includes(res.locals.user?.role);
 
 const INTEREST = ['HOT', 'WARM', 'COLD', 'NOT_INTERESTED', 'NOT_REACHABLE', 'WRONG_NUMBER', 'ALREADY_PURCHASED'];
@@ -48,8 +49,66 @@ router.get('/', (req, res) => {
     followupsDue:  db.prepare(`SELECT COUNT(DISTINCT e.id) c FROM enquiries e JOIN enquiry_followups f ON f.enquiry_id=e.id
                      WHERE ${POOL.replace(/status/g,'e.status').replace('assigned_to','e.assigned_to')} AND f.next_followup_date <= ?`).get(t).c,
     forwardedToday:db.prepare(`SELECT COUNT(*) c FROM lead_activity WHERE user_id=? AND activity_type='FORWARDED' AND date(created_at,'+330 minutes')=?`).get(uid, t).c,
+    forwardedTotal: isAdminMgr(res)
+      ? db.prepare(`SELECT COUNT(*) c FROM enquiries WHERE assigned_to IS NOT NULL`).get().c
+      : db.prepare(`SELECT COUNT(*) c FROM enquiries WHERE assigned_to IS NOT NULL AND telecaller_id=?`).get(uid).c,
   };
   res.render('telecaller/dashboard', { title: 'Telecaller', stats, isAdminMgr: isAdminMgr(res) });
+});
+
+// ── Assigned leads tracker (leads that left the telecaller pool) ──────────────
+router.get('/assigned', requireLogin, (req, res) => {
+  const uid    = res.locals.user.id;
+  const today  = todayIST();
+  const thisMonth = today.slice(0, 7);
+  const { stage = '', interest = '', q = '', page: pageStr = '1' } = req.query;
+  const perPage = 25;
+  const pageNum = Math.max(1, parseInt(pageStr) || 1);
+  const offset  = (pageNum - 1) * perPage;
+
+  // Telecallers see only leads they entered; admins/managers see all assigned leads
+  const scopeWhere = isAdminMgr(res)
+    ? `e.assigned_to IS NOT NULL`
+    : `e.assigned_to IS NOT NULL AND e.telecaller_id = ${uid}`;
+
+  let where = scopeWhere;
+  const params = [];
+  if (stage)    { where += ' AND e.current_stage=?';    params.push(stage); }
+  if (interest) { where += ' AND e.interest_class=?';   params.push(interest); }
+  if (q) {
+    where += ' AND (e.customer_name LIKE ? OR e.phone LIKE ? OR e.enquiry_number LIKE ?)';
+    params.push(`%${q}%`, `%${q}%`, `%${q}%`);
+  }
+
+  const total  = db.prepare(`SELECT COUNT(*) c FROM enquiries e WHERE ${where}`).get(...params).c;
+  const leads  = db.prepare(`
+    SELECT e.id, e.enquiry_number, e.customer_name, e.phone, e.district,
+           e.machine_interested, e.interest_class, e.current_stage, e.status,
+           e.created_at, e.updated_at,
+           u.full_name AS aso_name,
+           tc.full_name AS tc_name,
+           (SELECT notes FROM enquiry_followups f WHERE f.enquiry_id=e.id ORDER BY f.created_at DESC LIMIT 1) AS last_note,
+           (SELECT next_followup_date FROM enquiry_followups f WHERE f.enquiry_id=e.id ORDER BY f.created_at DESC LIMIT 1) AS next_followup
+    FROM enquiries e
+    LEFT JOIN users u  ON u.id = e.assigned_to
+    LEFT JOIN users tc ON tc.id = e.telecaller_id
+    WHERE ${where}
+    ORDER BY e.updated_at DESC
+    LIMIT ? OFFSET ?
+  `).all(...params, perPage, offset);
+
+  const kpi = {
+    assigned:    db.prepare(`SELECT COUNT(*) c FROM enquiries e WHERE ${scopeWhere}`).get().c,
+    hot:         db.prepare(`SELECT COUNT(*) c FROM enquiries e WHERE ${scopeWhere} AND e.interest_class='HOT'`).get().c,
+    visited:     db.prepare(`SELECT COUNT(*) c FROM enquiries e WHERE ${scopeWhere} AND e.current_stage IN ('sales_visit','enquiry_generated')`).get().c,
+    wonMonth:    db.prepare(`SELECT COUNT(*) c FROM enquiries e WHERE ${scopeWhere} AND e.status='won' AND strftime('%Y-%m',e.updated_at,'+330 minutes')=?`).get(thisMonth).c,
+  };
+
+  res.render('telecaller/assigned', {
+    title: 'Assigned Leads',
+    leads, kpi, total, page: pageNum, perPage, totalPages: Math.ceil(total / perPage) || 1,
+    stage, interest, q, isAdminMgr: isAdminMgr(res),
+  });
 });
 
 // ── Next lead in the calling queue (priority order) ───────────────────────────

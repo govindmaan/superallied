@@ -6,6 +6,29 @@ module.exports = [
   {
     date: '2026-12-19',
     items: [
+      { commit: '', type: 'new', title: 'Telecaller: Assigned Leads tracker',
+        details: [
+          'Telecallers can now see all leads they forwarded to a salesperson at Telecaller → Assigned Leads.',
+          'Shows stage (Site Visit / Proposal / Closed), interest level, assigned ASO name, and next follow-up date.',
+          'Overdue follow-ups are highlighted in red so telecallers can flag stale leads.',
+          'Searchable and filterable by stage and interest level.',
+          'Admins and managers see all assigned leads; telecallers see only the ones they entered.',
+        ],
+      },
+      { commit: '', type: 'improved', title: 'Login: PIN tab hidden unless user has PIN set',
+        details: [
+          'The PIN login option is now hidden by default — only shown if the signed-in user has set a PIN in their profile.',
+          'When you type a username, the app automatically checks and reveals the PIN tab if that user has a PIN enabled.',
+          'Keeps the login screen clean for users who have never set a PIN.',
+        ],
+      },
+      { commit: '', type: 'improved', title: 'Session stays active for 30 days (rolling)',
+        details: [
+          'Login sessions now last 30 days instead of 8 hours.',
+          'The session timer resets on every page visit, so active users stay logged in indefinitely.',
+          'You will only need to log in again after 30 days of complete inactivity.',
+        ],
+      },
       { commit: '', type: 'new', title: 'Assign lead to ASO — quick-assign from Sales Manager Dashboard',
         details: [
           'Managers and admins can now assign unassigned leads directly from the Sales Manager Dashboard without opening each lead.',

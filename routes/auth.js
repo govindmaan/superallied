@@ -62,7 +62,14 @@ router.get('/share/spare-quotation/:token', async (req, res) => {
 
 router.get('/login', (req, res) => {
   if (req.session.userId) return res.redirect('/');
-  res.render('login', { title: 'Login', turnstileSiteKey: TURNSTILE_SECRET ? TURNSTILE_SITE_KEY : '' });
+  // Check if the remembered username has a PIN set, so we can show the PIN tab only when relevant
+  const rememberedUser = req.query.u || null;
+  let hasPinEnabled = false;
+  if (rememberedUser) {
+    const u = db.prepare('SELECT pin_hash FROM users WHERE username=?').get(rememberedUser);
+    hasPinEnabled = !!(u?.pin_hash);
+  }
+  res.render('login', { title: 'Login', turnstileSiteKey: TURNSTILE_SECRET ? TURNSTILE_SITE_KEY : '', hasPinEnabled });
 });
 
 router.post('/login', async (req, res) => {

@@ -1,0 +1,160 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/sidebar', { active: 'telecaller', user }) %>
+<%
+  const fmt = d => d ? new Date((d.length>10?d.replace(' ','T'):d+'T00:00:00')+'Z').toLocaleDateString(locale,{day:'numeric',month:'short',timeZone:'Asia/Kolkata'}) : '—';
+  const stageLabel = { phone_followup:'Phone Follow-up', sales_visit:'Site Visit', enquiry_generated:'Proposal', sales_closed:'Closed' };
+  const stageColor = { phone_followup:'primary', sales_visit:'info', enquiry_generated:'warning', sales_closed:'success' };
+  const intColor   = { HOT:'danger', WARM:'warning', COLD:'secondary', NOT_INTERESTED:'dark', NOT_REACHABLE:'secondary' };
+%>
+<div class="main-content">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h4 class="fw-bold mb-0"><i class="bi bi-send-check-fill text-success me-2"></i><%= t("Assigned Leads") %></h4>
+      <div class="text-muted small"><%= t("Leads forwarded to salesperson") %></div>
+    </div>
+    <a href="/telecaller" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i><%= t("Back") %></a>
+  </div>
+
+  <%# ── KPI strip ── %>
+  <div class="row g-2 mb-3">
+    <% [
+      [t('Total Assigned'), kpi.assigned, 'bi-send-check',   'success'],
+      [t('HOT Leads'),      kpi.hot,      'bi-fire',         'danger'],
+      [t('Visiting/Prop.'), kpi.visited,  'bi-geo-alt-fill', 'warning'],
+      [t('Won This Month'), kpi.wonMonth, 'bi-trophy-fill',  'success'],
+    ].forEach(([label, val, icon, color]) => { %>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center">
+        <div class="card-body p-2">
+          <i class="bi <%= icon %> text-<%= color %> fs-4"></i>
+          <div class="fw-bold fs-3 lh-1 mt-1"><%= val %></div>
+          <div class="text-muted" style="font-size:11px"><%= label %></div>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+
+  <%# ── Filters ── %>
+  <form method="get" action="/telecaller/assigned" class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-2 px-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+          <input type="text" name="q" class="form-control form-control-sm" placeholder="<%= t('Search name / phone / enquiry #') %>" value="<%= q %>">
+        </div>
+        <div class="col-6 col-md-3">
+          <select name="stage" class="form-select form-select-sm">
+            <option value=""><%= t("All Stages") %></option>
+            <option value="sales_visit"       <%= stage==='sales_visit'?'selected':'' %>><%= t("Site Visit") %></option>
+            <option value="enquiry_generated" <%= stage==='enquiry_generated'?'selected':'' %>><%= t("Proposal") %></option>
+            <option value="sales_closed"      <%= stage==='sales_closed'?'selected':'' %>><%= t("Closed") %></option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <select name="interest" class="form-select form-select-sm">
+            <option value=""><%= t("All Interest") %></option>
+            <% ['HOT','WARM','COLD','NOT_INTERESTED','NOT_REACHABLE'].forEach(i => { %>
+            <option value="<%= i %>" <%= interest===i?'selected':'' %>><%= t(i) %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-1">
+          <button class="btn btn-primary btn-sm flex-fill"><i class="bi bi-search"></i></button>
+          <a href="/telecaller/assigned" class="btn btn-outline-secondary btn-sm"><i class="bi bi-x-lg"></i></a>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <%# ── Lead list ── %>
+  <% if (!leads.length) { %>
+  <div class="text-center text-muted py-5">
+    <i class="bi bi-inbox fs-1 d-block mb-2 opacity-25"></i>
+    <%= t("No assigned leads found.") %>
+  </div>
+  <% } else { %>
+
+  <%# Mobile cards %>
+  <div class="d-md-none">
+    <% leads.forEach(e => { %>
+    <a href="/enquiries/<%= e.id %>" class="card border-0 shadow-sm mb-2 text-decoration-none text-dark">
+      <div class="card-body py-2 px-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="fw-semibold small"><%= e.customer_name %></div>
+          <span class="badge bg-<%= intColor[e.interest_class]||'secondary' %> ms-2" style="font-size:10px"><%= e.interest_class %></span>
+        </div>
+        <div class="text-muted" style="font-size:11px"><%= e.enquiry_number %> · <i class="bi bi-geo-alt"></i> <%= e.district||'—' %> · <%= e.machine_interested||'—' %></div>
+        <div class="d-flex justify-content-between align-items-center mt-1">
+          <span class="badge bg-<%= stageColor[e.current_stage]||'secondary' %>" style="font-size:10px"><%= t(stageLabel[e.current_stage]||e.current_stage) %></span>
+          <span class="text-muted" style="font-size:11px"><i class="bi bi-person me-1"></i><%= e.aso_name||'—' %></span>
+          <span class="text-muted" style="font-size:10px">
+            <% if (e.next_followup && e.next_followup < new Date().toISOString().slice(0,10)) { %>
+            <span class="text-danger"><i class="bi bi-alarm"></i> <%= fmt(e.next_followup) %></span>
+            <% } else if (e.next_followup) { %>
+            <i class="bi bi-calendar2-check"></i> <%= fmt(e.next_followup) %>
+            <% } else { %>
+            <%= fmt(e.updated_at) %>
+            <% } %>
+          </span>
+        </div>
+        <% if (e.last_note) { %><div class="text-muted text-truncate mt-1" style="font-size:11px"><%= e.last_note %></div><% } %>
+      </div>
+    </a>
+    <% }) %>
+  </div>
+
+  <%# Desktop table %>
+  <div class="d-none d-md-block">
+    <div class="card border-0 shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 small align-middle">
+          <thead class="table-light">
+            <tr>
+              <th><%= t("Enquiry") %></th>
+              <th><%= t("Customer") %></th>
+              <th><%= t("District") %></th>
+              <th><%= t("Machine") %></th>
+              <th><%= t("Stage") %></th>
+              <th><%= t("Interest") %></th>
+              <th><%= t("ASO") %></th>
+              <th><%= t("Next Follow-up") %></th>
+              <th><%= t("Updated") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% leads.forEach(e => { %>
+            <tr onclick="location.href='/enquiries/<%= e.id %>'" style="cursor:pointer">
+              <td class="fw-semibold text-primary"><%= e.enquiry_number %></td>
+              <td><%= e.customer_name %><% if(e.last_note){%><div class="text-muted text-truncate" style="font-size:10px;max-width:160px"><%= e.last_note %></div><%}%></td>
+              <td class="text-muted"><%= e.district||'—' %></td>
+              <td class="text-muted"><%= e.machine_interested||'—' %></td>
+              <td><span class="badge bg-<%= stageColor[e.current_stage]||'secondary' %>"><%= t(stageLabel[e.current_stage]||e.current_stage) %></span></td>
+              <td><span class="badge bg-<%= intColor[e.interest_class]||'secondary' %>"><%= e.interest_class %></span></td>
+              <td class="text-muted"><%= e.aso_name||'—' %></td>
+              <td class="<%= e.next_followup && e.next_followup < new Date().toISOString().slice(0,10) ? 'text-danger fw-semibold' : 'text-muted' %>">
+                <%= e.next_followup ? fmt(e.next_followup) : '—' %>
+              </td>
+              <td class="text-muted"><%= fmt(e.updated_at) %></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <%# Pagination %>
+  <% if (totalPages > 1) { %>
+  <nav class="mt-3 d-flex justify-content-center gap-1 flex-wrap">
+    <% for (let p=1; p<=totalPages; p++) { %>
+    <a href="?q=<%= encodeURIComponent(q) %>&stage=<%= stage %>&interest=<%= interest %>&page=<%= p %>"
+       class="btn btn-sm <%= p===page?'btn-primary':'btn-outline-secondary' %>"><%= p %></a>
+    <% } %>
+  </nav>
+  <% } %>
+
+  <div class="text-muted small text-center mt-2"><%= total %> <%= t("leads total") %></div>
+  <% } %>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

@@ -88,8 +88,9 @@ app.use(session({
   secret: SESSION_SECRET || 'superallied-dev-only-secret',
   resave: false,
   saveUninitialized: false,
+  rolling: true,          // reset expiry on every request (keep-alive)
   cookie: {
-    maxAge: 8 * 60 * 60 * 1000, // 8 hours
+    maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days (rolling)
     httpOnly: true,
     sameSite: 'lax',  // the browser won't send the login cookie with form posts from other sites (CSRF)
     secure: 'auto',   // HTTPS-only cookie when the request came over HTTPS (Railway), plain on localhost
