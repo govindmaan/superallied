@@ -6,6 +6,30 @@ module.exports = [
   {
     date: '2026-12-19',
     items: [
+      { commit: '', type: 'improved', title: 'Login screen — Hindi motivational poster changes daily',
+        details: [
+          'The login page now shows a large Hindi motivational quote that changes every day.',
+          'The poster has a vivid gradient background and auto-advances through 31 quotes every 8 seconds.',
+          'On mobile the poster fills the top half of the screen; on desktop it appears as a full-height side panel.',
+          'You can tap any dot at the bottom-right to jump to a specific quote.',
+        ],
+      },
+      { commit: '', type: 'improved', title: 'Import Bull CRM — button added to Sales Manager Dashboard',
+        details: [
+          'The Import Bull CRM Leads button is now visible at the top of the Sales Manager Dashboard for admins and managers.',
+          'No need to go to the Telecaller section — you can upload the weekly CSV directly from the sales manager view.',
+        ],
+      },
+      { commit: '', type: 'new', title: 'Sales Manager Dashboard — funnel, district, ASO view',
+        details: [
+          'A new Sales Manager Dashboard is now available at Enquiries → Sales Manager Dashboard (admin and managers only).',
+          'Shows a full sales funnel from Bull CRM import through Telecaller → ASO → Visited → Closed, with stage-by-stage conversion rates.',
+          'District-wise table shows total leads, hot leads, visited, and closes this month for every district.',
+          'ASO performance table shows each salesperson\'s total assigned, hot, visited, overdue follow-ups, and closes this month.',
+          'Unassigned leads panel highlights leads that need to be assigned to an ASO immediately.',
+          'Recent closes section lists all deals won this month.',
+        ],
+      },
       { commit: '', type: 'new', title: 'ASO mobile dashboard — pipeline, agenda, quick lead entry',
         details: [
           'The My Leads dashboard now shows Today\'s Agenda at the top — all follow-ups due today and site visits scheduled for today, so an ASO knows exactly what to do when they open the app.',

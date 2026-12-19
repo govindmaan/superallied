@@ -25,7 +25,7 @@ function cleanPhone(v) {
 const POOL = "status='active' AND assigned_to IS NULL";
 
 function adminOnly(req, res, next) {
-  if (res.locals.hasPerm && res.locals.hasPerm('telecaller_admin')) return next();
+  if (res.locals.hasPerm && (res.locals.hasPerm('telecaller_admin') || res.locals.hasPerm('hr_admin'))) return next();
   req.session.flash = { error: 'Only an administrator can manage telecaller settings.' };
   res.redirect('/telecaller');
 }

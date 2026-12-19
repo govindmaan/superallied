@@ -1,0 +1,200 @@
+<%- include('../partials/head', { title }) %>
+<%- include('../partials/sidebar', { active: 'sales-manager', user }) %>
+<%
+  const fmt = (d) => d ? new Date((d.length>10?d.replace(' ','T'):d+'T00:00:00')+'Z').toLocaleDateString(locale,{day:'numeric',month:'short',timeZone:'Asia/Kolkata'}) : '—';
+  const monthLabel = (ym) => { const [y,m] = ym.split('-'); return new Date(y,m-1,1).toLocaleString(locale,{month:'long',year:'numeric'}); };
+%>
+<div class="main-content">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h4 class="fw-bold mb-0"><i class="bi bi-graph-up-arrow text-success me-2"></i><%= t("Sales Manager Dashboard") %></h4>
+      <div class="text-muted small"><%= monthLabel(thisMonth) %></div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="/telecaller/import-crm" class="btn btn-warning btn-sm"><i class="bi bi-cloud-upload me-1"></i><%= t("Import Bull CRM") %></a>
+      <a href="/enquiries/dashboard" class="btn btn-outline-secondary btn-sm"><i class="bi bi-bar-chart me-1"></i><%= t("Enquiry Dashboard") %></a>
+      <a href="/enquiries" class="btn btn-outline-secondary btn-sm"><i class="bi bi-list me-1"></i><%= t("All Leads") %></a>
+    </div>
+  </div>
+
+  <%# ── KPI row ─────────────────────────────────────────── %>
+  <div class="row g-2 mb-4">
+    <% const kpiCards = [
+      [t('New This Month'),   kpi.newMonth,    'bi-calendar-plus',    'primary'],
+      [t('Active Leads'),     kpi.active,      'bi-funnel-fill',      'info'],
+      [t('Unassigned'),       kpi.unassigned,  'bi-person-dash',      kpi.unassigned>0?'danger':'secondary'],
+      [t('HOT Leads'),        kpi.hot,         'bi-fire',             'danger'],
+      [t('Visited / Prop.'),  kpi.visited,     'bi-geo-alt-fill',     'warning'],
+      [t('Closed (Month)'),   kpi.closedMonth, 'bi-trophy-fill',      'success'],
+    ]; %>
+    <% kpiCards.forEach(([label, val, icon, color]) => { %>
+    <div class="col-6 col-md-2">
+      <div class="card border-0 shadow-sm h-100 text-center">
+        <div class="card-body p-2">
+          <i class="bi <%= icon %> text-<%= color %> fs-4"></i>
+          <div class="fw-bold fs-3 lh-1 mt-1"><%= val %></div>
+          <div class="text-muted" style="font-size:11px"><%= label %></div>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <%# ── Full funnel ──────────────────────────────────────── %>
+    <div class="col-md-5">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-2 fw-semibold"><i class="bi bi-funnel-fill text-primary me-1"></i><%= t("Sales Funnel") %></div>
+        <div class="card-body">
+          <% const maxF = Math.max(...funnel.map(f=>f.count), 1); %>
+          <% funnel.forEach((f, i) => { %>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-semibold text-<%= f.color %>"><%= i+1 %>. <%= t(f.label) %></span>
+              <span class="fw-bold"><%= f.count %></span>
+            </div>
+            <div class="progress" style="height:20px">
+              <div class="progress-bar bg-<%= f.color %>"
+                style="width:<%= f.count>0?Math.max(6,(f.count/maxF)*100):0 %>%"></div>
+            </div>
+            <% if (i < funnel.length-1 && funnel[i+1].count > 0 && f.count > 0) { %>
+            <div class="text-end text-muted" style="font-size:10px">↓ <%= Math.round((funnel[i+1].count/f.count)*100) %>% conversion</div>
+            <% } %>
+          </div>
+          <% }) %>
+          <div class="border-top pt-2 mt-1 d-flex gap-3 small">
+            <span class="text-success fw-semibold"><%= t("This month:") %> <%= kpi.closedMonth %> <%= t("closed") %></span>
+            <span class="text-muted"><%= t("Last month:") %> <%= kpi.closedLast %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%# ── Unassigned leads ─────────────────────────────────── %>
+    <div class="col-md-7">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+          <span class="fw-semibold"><i class="bi bi-person-dash text-danger me-1"></i><%= t("Unassigned Leads") %></span>
+          <span class="badge bg-danger"><%= kpi.unassigned %></span>
+        </div>
+        <% if (!unassigned.length) { %>
+        <div class="card-body text-center text-muted py-4"><i class="bi bi-check2-all text-success fs-4"></i><br><%= t("All leads are assigned") %></div>
+        <% } else { %>
+        <div class="list-group list-group-flush" style="max-height:320px;overflow-y:auto">
+          <% unassigned.forEach(e => { %>
+          <a href="/enquiries/<%= e.id %>" class="list-group-item list-group-item-action py-2">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-semibold small"><%= e.customer_name %></div>
+                <div class="text-muted" style="font-size:11px"><i class="bi bi-geo-alt me-1"></i><%= e.district||'—' %> · <%= e.machine_interested||'—' %></div>
+                <% if (e.last_note) { %><div class="text-muted text-truncate" style="font-size:11px;max-width:260px"><%= e.last_note %></div><% } %>
+              </div>
+              <div class="text-end text-nowrap">
+                <span class="badge bg-<%= e.interest_class==='HOT'?'danger':e.interest_class==='WARM'?'warning text-dark':'secondary' %>" style="font-size:10px"><%= e.interest_class %></span><br>
+                <span class="text-muted" style="font-size:10px"><%= fmt(e.created_at) %></span>
+              </div>
+            </div>
+          </a>
+          <% }) %>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <%# ── ASO-wise table ──────────────────────────────────────── %>
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-2 fw-semibold"><i class="bi bi-people-fill text-info me-1"></i><%= t("ASO Performance") %> · <%= monthLabel(thisMonth) %></div>
+    <% if (!byASO.length) { %>
+    <div class="card-body text-muted text-center py-3"><%= t("No leads assigned yet.") %></div>
+    <% } else { %>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 small align-middle">
+        <thead class="table-light">
+          <tr>
+            <th><%= t("ASO") %></th>
+            <th class="text-center"><%= t("Total") %></th>
+            <th class="text-center text-danger"><i class="bi bi-fire"></i> <%= t("Hot") %></th>
+            <th class="text-center text-info"><i class="bi bi-geo-alt"></i> <%= t("Visited") %></th>
+            <th class="text-center text-warning"><i class="bi bi-alarm"></i> <%= t("Overdue") %></th>
+            <th class="text-center text-success"><i class="bi bi-trophy"></i> <%= t("Closed") %></th>
+            <th class="text-muted"><%= t("Last Active") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% byASO.forEach(a => { %>
+          <tr>
+            <td class="fw-semibold"><a href="/enquiries?assigned_to=<%= a.id %>" class="text-decoration-none text-dark"><%= a.full_name %></a></td>
+            <td class="text-center"><%= a.total_assigned %></td>
+            <td class="text-center"><% if(a.hot>0){%><span class="badge bg-danger"><%= a.hot %></span><%}else{%>—<%}%></td>
+            <td class="text-center"><% if(a.visited>0){%><span class="badge bg-info text-dark"><%= a.visited %></span><%}else{%>—<%}%></td>
+            <td class="text-center"><% if(a.overdue>0){%><span class="badge bg-warning text-dark"><%= a.overdue %></span><%}else{%><span class="text-success">✓</span><%}%></td>
+            <td class="text-center"><% if(a.closed_month>0){%><span class="badge bg-success"><%= a.closed_month %></span><%}else{%>—<%}%></td>
+            <td class="text-muted" style="font-size:11px"><%= fmt(a.last_active) %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+
+  <%# ── District-wise table ─────────────────────────────────── %>
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-2 fw-semibold"><i class="bi bi-pin-map-fill text-warning me-1"></i><%= t("District-wise Breakdown") %></div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 small align-middle">
+        <thead class="table-light">
+          <tr>
+            <th><%= t("District") %></th>
+            <th class="text-center"><%= t("Total") %></th>
+            <th class="text-center"><%= t("Active") %></th>
+            <th class="text-center text-danger"><i class="bi bi-fire"></i></th>
+            <th class="text-center text-info"><i class="bi bi-geo-alt"></i></th>
+            <th class="text-center text-success"><i class="bi bi-trophy"></i> <%= t("Month") %></th>
+            <th class="text-center"><%= t("All-time Closed") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% byDistrict.forEach(d => { %>
+          <tr>
+            <td class="fw-semibold"><a href="/enquiries?district=<%= encodeURIComponent(d.district) %>" class="text-decoration-none text-dark"><%= d.district %></a></td>
+            <td class="text-center"><%= d.total %></td>
+            <td class="text-center"><%= d.active %></td>
+            <td class="text-center"><% if(d.hot>0){%><span class="badge bg-danger"><%= d.hot %></span><%}else{%>—<%}%></td>
+            <td class="text-center"><% if(d.visited>0){%><span class="badge bg-info text-dark"><%= d.visited %></span><%}else{%>—<%}%></td>
+            <td class="text-center"><% if(d.closed_month>0){%><span class="badge bg-success"><%= d.closed_month %></span><%}else{%>—<%}%></td>
+            <td class="text-center text-muted"><%= d.closed %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <%# ── Recent closes ───────────────────────────────────────── %>
+  <% if (recentClosed.length) { %>
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-2 fw-semibold"><i class="bi bi-trophy-fill text-success me-1"></i><%= t("Closed This Month") %></div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 small">
+        <thead class="table-light"><tr><th><%= t("Enquiry") %></th><th><%= t("Customer") %></th><th><%= t("District") %></th><th><%= t("Machine") %></th><th><%= t("ASO") %></th><th><%= t("Date") %></th></tr></thead>
+        <tbody>
+          <% recentClosed.forEach(e => { %>
+          <tr onclick="location.href='/enquiries/<%= e.id %>'" style="cursor:pointer">
+            <td class="text-success fw-semibold"><%= e.enquiry_number %></td>
+            <td><%= e.customer_name %></td>
+            <td class="text-muted"><%= e.district||'—' %></td>
+            <td class="text-muted"><%= e.machine_interested||'—' %></td>
+            <td class="text-muted"><%= e.aso_name||'—' %></td>
+            <td class="text-muted"><%= fmt(e.updated_at) %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% } %>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

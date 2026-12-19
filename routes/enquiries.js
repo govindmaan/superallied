@@ -166,6 +166,95 @@ router.get('/dashboard', (req, res) => {
   });
 });
 
+// ── Sales Manager Dashboard ───────────────────────────────────────────────────
+router.get('/sales-manager', (req, res) => {
+  if (!canSeeAll(res)) { req.session.flash = { error: 'Managers only.' }; return res.redirect('/enquiries/dashboard'); }
+
+  const today     = new Date().toLocaleDateString('en-CA');
+  const thisMonth = today.slice(0, 7);
+  const lastMonth = (() => { const d = new Date(today); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 7); })();
+
+  // ── KPI summary ──────────────────────────────────────────────────────────────
+  const kpi = {
+    imported:   db.prepare(`SELECT COUNT(*) c FROM enquiries WHERE lead_source='BULL CRM'`).get().c,
+    active:     db.prepare(`SELECT COUNT(*) c FROM enquiries WHERE status='active'`).get().c,
+    unassigned: db.prepare(`SELECT COUNT(*) c FROM enquiries WHERE status='active' AND assigned_to IS NULL AND interest_class != 'NOT_INTERESTED'`).get().c,
+    hot:        db.prepare(`SELECT COUNT(*) c FROM enquiries WHERE status='active' AND interest_class='HOT'`).get().c,
+    visited:    db.prepare(`SELECT COUNT(*) c FROM enquiries WHERE status='active' AND current_stage IN ('sales_visit','enquiry_generated')`).get().c,
+    closedMonth:db.prepare(`SELECT COUNT(*) c FROM enquiries WHERE status='won' AND strftime('%Y-%m',updated_at,'+330 minutes')=?`).get(thisMonth).c,
+    closedLast: db.prepare(`SELECT COUNT(*) c FROM enquiries WHERE status='won' AND strftime('%Y-%m',updated_at,'+330 minutes')=?`).get(lastMonth).c,
+    newMonth:   db.prepare(`SELECT COUNT(*) c FROM enquiries WHERE strftime('%Y-%m',created_at,'+330 minutes')=?`).get(thisMonth).c,
+  };
+
+  // ── Full funnel (stage-by-stage with Bull CRM import at top) ─────────────────
+  const funnel = [
+    { label: 'Bull CRM Imported',   count: kpi.imported,   color: 'secondary' },
+    { label: 'Telecaller Queue',     count: db.prepare(`SELECT COUNT(*) c FROM enquiries WHERE status='active' AND current_stage='phone_followup' AND assigned_to IS NULL AND interest_class!='NOT_INTERESTED'`).get().c, color: 'primary' },
+    { label: 'Assigned to ASO',      count: db.prepare(`SELECT COUNT(*) c FROM enquiries WHERE status='active' AND assigned_to IS NOT NULL`).get().c, color: 'info' },
+    { label: 'Visited / Proposal',   count: kpi.visited,    color: 'warning' },
+    { label: 'Closed (All Time)',    count: db.prepare(`SELECT COUNT(*) c FROM enquiries WHERE status='won'`).get().c, color: 'success' },
+  ];
+
+  // ── District-wise breakdown ───────────────────────────────────────────────────
+  const byDistrict = db.prepare(`
+    SELECT
+      COALESCE(NULLIF(TRIM(district),''), 'Unknown') AS district,
+      COUNT(*) AS total,
+      SUM(CASE WHEN status='active' THEN 1 ELSE 0 END) AS active,
+      SUM(CASE WHEN status='active' AND interest_class='HOT' THEN 1 ELSE 0 END) AS hot,
+      SUM(CASE WHEN status='active' AND current_stage IN ('sales_visit','enquiry_generated') THEN 1 ELSE 0 END) AS visited,
+      SUM(CASE WHEN status='won' THEN 1 ELSE 0 END) AS closed,
+      SUM(CASE WHEN status='won' AND strftime('%Y-%m',updated_at,'+330 minutes')=? THEN 1 ELSE 0 END) AS closed_month
+    FROM enquiries
+    GROUP BY district
+    ORDER BY total DESC
+    LIMIT 20
+  `).all(thisMonth);
+
+  // ── ASO-wise table ────────────────────────────────────────────────────────────
+  const byASO = db.prepare(`
+    SELECT
+      u.full_name, u.id,
+      COUNT(DISTINCT e.id) AS total_assigned,
+      SUM(CASE WHEN e.status='active' AND e.interest_class='HOT' THEN 1 ELSE 0 END) AS hot,
+      SUM(CASE WHEN e.status='active' AND e.current_stage IN ('sales_visit','enquiry_generated') THEN 1 ELSE 0 END) AS visited,
+      SUM(CASE WHEN e.status='active' AND
+        (SELECT MAX(next_followup_date) FROM enquiry_followups f WHERE f.enquiry_id=e.id) < ? THEN 1 ELSE 0 END) AS overdue,
+      SUM(CASE WHEN e.status='won' AND strftime('%Y-%m',e.updated_at,'+330 minutes')=? THEN 1 ELSE 0 END) AS closed_month,
+      MAX(e.updated_at) AS last_active
+    FROM enquiries e
+    JOIN users u ON u.id=e.assigned_to
+    GROUP BY e.assigned_to
+    ORDER BY closed_month DESC, hot DESC, total_assigned DESC
+  `).all(today, thisMonth);
+
+  // ── Unassigned hot leads (need attention) ────────────────────────────────────
+  const unassigned = db.prepare(`
+    SELECT e.id, e.enquiry_number, e.customer_name, e.phone, e.district, e.machine_interested,
+      e.interest_class, e.created_at,
+      (SELECT notes FROM enquiry_followups f WHERE f.enquiry_id=e.id ORDER BY f.created_at DESC LIMIT 1) AS last_note
+    FROM enquiries e
+    WHERE e.status='active' AND e.assigned_to IS NULL AND e.interest_class != 'NOT_INTERESTED'
+    ORDER BY (e.interest_class='HOT') DESC, e.created_at ASC
+    LIMIT 20
+  `).all();
+
+  // ── Recent closes this month ──────────────────────────────────────────────────
+  const recentClosed = db.prepare(`
+    SELECT e.id, e.enquiry_number, e.customer_name, e.district, e.machine_interested,
+      u.full_name AS aso_name, e.updated_at
+    FROM enquiries e LEFT JOIN users u ON u.id=e.assigned_to
+    WHERE e.status='won' AND strftime('%Y-%m',e.updated_at,'+330 minutes')=?
+    ORDER BY e.updated_at DESC LIMIT 15
+  `).all(thisMonth);
+
+  res.render('enquiries/sales-manager', {
+    title: 'Sales Manager Dashboard',
+    kpi, funnel, byDistrict, byASO, unassigned, recentClosed,
+    thisMonth, lastMonth, formatINR,
+  });
+});
+
 // ── Excel export ──────────────────────────────────────────────────────────────
 router.get('/export', (req, res) => {
   const user = res.locals.user;
