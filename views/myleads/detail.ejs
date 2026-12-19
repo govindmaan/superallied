@@ -51,6 +51,16 @@
         <button class="btn btn-outline-dark btn-sm flex-fill" data-bs-toggle="modal" data-bs-target="#statusModal"><i class="bi bi-flag me-1"></i><%= t("Change Status") %></button>
         <button class="btn btn-outline-warning btn-sm flex-fill" data-bs-toggle="modal" data-bs-target="#reassignModal"><i class="bi bi-arrow-left-right me-1"></i><%= t("Request Reassign") %></button>
       </div>
+      <% const stageLabel = {phone_followup:'Phone Follow-up',sales_visit:'Sales Visit',enquiry_generated:'Proposal',sales_closed:'Sales Closed'}; %>
+      <% if (lead.current_stage !== 'sales_closed' && lead.status === 'active') { %>
+      <div class="mt-2">
+        <form method="post" action="/my-leads/<%= lead.id %>/advance-stage">
+          <button class="btn btn-success btn-sm w-100">
+            <i class="bi bi-arrow-right-circle me-1"></i><%= t("Advance Stage") %>: <%= stageLabel[lead.current_stage] || lead.current_stage %> →
+          </button>
+        </form>
+      </div>
+      <% } %>
     </div>
   </div>
 

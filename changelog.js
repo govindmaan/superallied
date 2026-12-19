@@ -6,6 +6,14 @@ module.exports = [
   {
     date: '2026-12-19',
     items: [
+      { commit: '', type: 'new', title: 'ASO mobile dashboard — pipeline, agenda, quick lead entry',
+        details: [
+          'The My Leads dashboard now shows Today\'s Agenda at the top — all follow-ups due today and site visits scheduled for today, so an ASO knows exactly what to do when they open the app.',
+          'A new Pipeline strip shows lead counts at each stage: Telecaller, Assigned, Visited, Proposal, Closed — giving ASOs a live view of their funnel.',
+          'New Lead button (and floating + button) opens a quick lead-entry page. Type the mobile number and it auto-fills customer name, district and machine if the customer is already in the system.',
+          'Advance Stage button on each lead card lets the ASO move a lead forward through the pipeline in one tap.',
+        ],
+      },
       { commit: '', type: 'new', title: 'Bull CRM lead import for telecaller',
         details: [
           'Admin and managers can now import the weekly HOT leads CSV from Bull CRM directly into the telecaller queue — go to Telecaller → Import Bull CRM Leads.',

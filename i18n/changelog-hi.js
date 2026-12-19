@@ -1,6 +1,12 @@
 // Hindi text for the Help page, keyed by the English title in changelog.js.
 // d lists the details in the same order. An entry missing here shows in English.
 module.exports = {
+  'ASO mobile dashboard — pipeline, agenda, quick lead entry': { t: 'ASO मोबाइल डैशबोर्ड — पाइपलाइन, आज का एजेंडा, नई लीड', d: [
+    'My Leads डैशबोर्ड अब सबसे ऊपर "आज का एजेंडा" दिखाता है — आज देय सभी फ़ॉलो-अप और साइट विज़िट, ताकि ASO ऐप खोलते ही जाने कि क्या करना है।',
+    'नया पाइपलाइन स्ट्रिप हर स्टेज पर लीड की संख्या दिखाता है: टेलीकॉलर, असाइन्ड, विज़िटेड, प्रपोज़ल, क्लोज़्ड।',
+    '"New Lead" बटन (और फ्लोटिंग + बटन) एक त्वरित लीड-एंट्री पेज खोलता है। मोबाइल नंबर टाइप करें और ग्राहक का नाम, जिला और मशीन अपने आप भर जाती है।',
+    '"Advance Stage" बटन से ASO एक टैप में लीड को पाइपलाइन में आगे बढ़ा सकते हैं।',
+  ] },
   'Bull CRM lead import for telecaller': { t: 'टेलीकॉलर के लिए Bull CRM लीड इम्पोर्ट', d: [
     'एडमिन और मैनेजर अब Bull CRM से साप्ताहिक HOT लीड्स CSV सीधे टेलीकॉलर क्यू में इम्पोर्ट कर सकते हैं — Telecaller → Import Bull CRM Leads पर जाएँ।',
     'सिस्टम CRM ID से लीड्स मिलाता है, इसलिए एक ही फ़ाइल दोबारा अपलोड करना सुरक्षित है: मौजूदा लीड्स अपडेट होंगी, नई नहीं बनेंगी।',

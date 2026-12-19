@@ -4,9 +4,71 @@
   <% if (flash.success) { %><div class="alert alert-success alert-dismissible"><%= flash.success %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><% } %>
   <% if (flash.error) { %><div class="alert alert-danger alert-dismissible"><%= flash.error %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><% } %>
 
-  <h4 class="fw-bold mb-1"><i class="bi bi-person-badge-fill text-primary me-2"></i><%= t("My Leads") %></h4>
-  <div class="text-muted small mb-3"><%= user.full_name || user.username %><% if (canSeeAll) { %> · <span class="badge bg-dark"><%= t("all salespeople") %></span><% } %></div>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h4 class="fw-bold mb-0"><i class="bi bi-person-badge-fill text-primary me-2"></i><%= t("My Leads") %></h4>
+      <div class="text-muted small"><%= user.full_name || user.username %><% if (canSeeAll) { %> · <span class="badge bg-dark"><%= t("all salespeople") %></span><% } %></div>
+    </div>
+    <a href="/my-leads/new-lead" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i><%= t("New Lead") %></a>
+  </div>
 
+  <%# ── Today's Agenda ─────────────────────────────────── %>
+  <% if (agenda.length) { %>
+  <div class="card border-0 shadow-sm mb-3" style="border-left:4px solid #fd7e14 !important">
+    <div class="card-header bg-warning bg-opacity-10 fw-semibold py-2 d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-alarm-fill text-warning me-1"></i><%= t("Today's Agenda") %></span>
+      <span class="badge bg-warning text-dark"><%= agenda.length %></span>
+    </div>
+    <div class="list-group list-group-flush">
+      <% agenda.slice(0,5).forEach(a => { %>
+      <a href="/my-leads/<%= a.id %>" class="list-group-item list-group-item-action py-2">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="fw-semibold small"><%= a.customer_name %></div>
+            <div class="text-muted" style="font-size:11px"><i class="bi bi-geo-alt me-1"></i><%= a.district || '—' %> · <%= a.machine_interested || '—' %></div>
+          </div>
+          <div class="text-end">
+            <% if (a.visit_today) { %><span class="badge bg-info text-dark" style="font-size:10px"><i class="bi bi-calendar-check me-1"></i><%= t("Visit Today") %></span><% } %>
+            <% if (a.next_followup) { %><span class="badge bg-warning text-dark" style="font-size:10px"><i class="bi bi-alarm me-1"></i><%= a.next_followup %></span><% } %>
+            <% if (a.interest_class) { %><br><span class="badge bg-<%= a.interest_class==='HOT'?'danger':a.interest_class==='WARM'?'warning text-dark':'secondary' %>" style="font-size:10px"><%= a.interest_class %></span><% } %>
+          </div>
+        </div>
+      </a>
+      <% }) %>
+      <% if (agenda.length > 5) { %>
+      <a href="/my-leads?f=followup_due" class="list-group-item list-group-item-action text-center text-muted small py-2">
+        <%= t("+ ") %><%= agenda.length - 5 %> <%= t("more") %> →
+      </a>
+      <% } %>
+    </div>
+  </div>
+  <% } %>
+
+  <%# ── Pipeline strip ─────────────────────────────────── %>
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold py-2"><i class="bi bi-funnel-fill text-primary me-1"></i><%= t("Pipeline") %></div>
+    <div class="card-body p-0">
+      <div class="d-flex overflow-auto" style="gap:0">
+        <% const stages = [
+          ['phone_followup', t('Telecaller'), pipeline.telecaller, 'secondary'],
+          ['phone_followup_assigned', t('Assigned'), pipeline.assigned, 'primary'],
+          ['sales_visit', t('Visited'), pipeline.visited, 'info'],
+          ['enquiry_generated', t('Proposal'), pipeline.proposal, 'warning'],
+          ['won', t('Closed'), pipeline.closed, 'success'],
+        ]; %>
+        <% stages.forEach(([filter, label, count, color], i) => { %>
+        <a href="/my-leads?f=<%= filter === 'phone_followup_assigned' ? 'new' : filter === 'won' ? 'closed' : filter %>"
+           class="text-decoration-none flex-fill text-center py-3 border-end<%= i===stages.length-1?' border-0':'' %>"
+           style="min-width:72px">
+          <div class="fw-bold fs-5 text-<%= color %>"><%= count %></div>
+          <div class="text-muted" style="font-size:10px"><%= label %></div>
+        </a>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+
+  <%# ── Stat cards ─────────────────────────────────────── %>
   <% const cardDefs = [
       ['New', cards.newLeads, 'bi-stars', 'primary', 'new'],
       ['Hot', cards.hotLeads, 'bi-fire', 'danger', 'hot'],
@@ -31,6 +93,7 @@
     <% }) %>
   </div>
 
+  <%# ── Filter tabs + lead list ────────────────────────── %>
   <% const tabs = [['new','New'],['today','Today'],['hot','Hot'],['warm','Warm'],['followup_due','Follow-up Due'],['meeting','Meeting'],['closed','Closed']]; %>
   <div class="d-flex gap-1 overflow-auto pb-2 mb-2">
     <% tabs.forEach(([k,lbl]) => { %>
@@ -39,7 +102,7 @@
   </div>
 
   <% if (!leads.length) { %><div class="text-muted text-center py-4"><%= t("No leads in this view.") %></div><% } %>
-  <div class="d-flex flex-column gap-2">
+  <div class="d-flex flex-column gap-2 pb-5">
     <% leads.forEach(e => { %>
     <a href="/my-leads/<%= e.id %>" class="text-decoration-none text-dark">
       <div class="card border-0 shadow-sm">
@@ -63,5 +126,12 @@
     <% }) %>
   </div>
 </div>
+
+<%# ── Floating action button ─────────────────────────── %>
+<a href="/my-leads/new-lead" class="btn btn-primary rounded-circle shadow"
+   style="position:fixed;bottom:24px;right:24px;width:56px;height:56px;font-size:24px;display:flex;align-items:center;justify-content:center;z-index:1050">
+  <i class="bi bi-plus-lg"></i>
+</a>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body></html>

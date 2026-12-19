@@ -1,6 +1,6 @@
 const express = require('express');
 const router  = express.Router();
-const { db, createNotification, auditLog } = require('../db');
+const { db, createNotification, auditLog, nextEnquiryNumber } = require('../db');
 
 const { todayIST, nowIST } = require('../lib/dates');
 const canSeeAll = (res) => ['admin', 'manager'].includes(res.locals.user?.role);
@@ -40,6 +40,26 @@ router.get('/', (req, res) => {
     converted:  one(`AND e.status='won'`),
   };
 
+  // Pipeline stage counts
+  const pipeline = {
+    telecaller: one(`AND e.status='active' AND e.current_stage='phone_followup' AND e.assigned_to IS NULL`),
+    assigned:   one(`AND e.status='active' AND e.current_stage='phone_followup' AND e.assigned_to IS NOT NULL`),
+    visited:    one(`AND e.status='active' AND e.current_stage='sales_visit'`),
+    proposal:   one(`AND e.status='active' AND e.current_stage='enquiry_generated'`),
+    closed:     one(`AND e.status='won'`),
+  };
+
+  // Today's agenda items
+  const agenda = db.prepare(`SELECT e.id, e.customer_name, e.phone, e.district, e.machine_interested,
+      e.interest_class,
+      (SELECT MAX(next_followup_date) FROM enquiry_followups f WHERE f.enquiry_id=e.id) AS next_followup,
+      (SELECT visit_date FROM enquiry_visits v WHERE v.enquiry_id=e.id AND v.visit_date='${t}' ORDER BY v.created_at DESC LIMIT 1) AS visit_today
+    FROM enquiries e WHERE ${s.sql}
+      AND e.status='active'
+      AND ((SELECT MAX(next_followup_date) FROM enquiry_followups f WHERE f.enquiry_id=e.id) <= '${t}'
+        OR EXISTS (SELECT 1 FROM enquiry_visits v WHERE v.enquiry_id=e.id AND v.visit_date='${t}'))
+    ORDER BY visit_today DESC, next_followup ASC LIMIT 20`).all(...s.params);
+
   const f = req.query.f || 'new';
   const filters = {
     new:          `AND e.status='active' ${notContacted}`,
@@ -58,7 +78,53 @@ router.get('/', (req, res) => {
     FROM enquiries e LEFT JOIN users tc ON tc.id=e.telecaller_id
     WHERE ${s.sql} ${where} ORDER BY (e.interest_class='HOT') DESC, e.updated_at DESC LIMIT 100`).all(...s.params);
 
-  res.render('myleads/dashboard', { title: 'My Leads', cards, leads, f, canSeeAll: canSeeAll(res) });
+  res.render('myleads/dashboard', { title: 'My Leads', cards, leads, f, canSeeAll: canSeeAll(res), pipeline, agenda });
+});
+
+// ── Quick new lead (ASO self-entry with phone lookup) ─────────────────────────
+router.get('/new-lead', (req, res) => {
+  const flash = req.session.flash || {};
+  req.session.flash = null;
+  res.render('myleads/new-lead', { title: 'New Lead', flash });
+});
+
+router.post('/new-lead', (req, res) => {
+  const b = req.body;
+  const name  = (b.customer_name || '').trim();
+  const phone = (b.phone || '').replace(/\D/g, '').slice(-10);
+  if (!name) { req.session.flash = { error: 'Customer name is required.' }; return res.redirect('/my-leads/new-lead'); }
+  const uid = res.locals.user.id;
+  const num  = nextEnquiryNumber();
+  const info = db.prepare(`INSERT INTO enquiries
+    (enquiry_number,customer_name,phone,district,village_city,machine_interested,lead_source,
+     interest_class,assigned_to,telecaller_id,created_by,current_stage,status)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,'sales_visit','active')`)
+    .run(num, name, phone,
+      (b.district||'').trim(), (b.village_city||'').trim(), (b.machine_interested||'').trim(),
+      'Direct / ASO', (b.interest_class||'HOT'), uid, uid, uid);
+  const id = Number(info.lastInsertRowid);
+  db.prepare(`INSERT INTO lead_activity (enquiry_id,user_id,activity_type,new_status,remarks) VALUES (?,?,'ENTERED','active',?)`)
+    .run(id, uid, `New lead entered by ASO: ${name}`);
+  if ((b.next_followup_date||'').match(/^\d{4}-\d{2}-\d{2}$/))
+    db.prepare(`INSERT INTO enquiry_followups (enquiry_id,next_followup_date,call_status,notes,created_by) VALUES (?,?,?,?,?)`)
+      .run(id, b.next_followup_date, 'Interested', (b.notes||'').trim() || 'Site visit lead', uid);
+  auditLog(uid, 'ASO_LEAD_ENTRY', 'enquiries', id, num);
+  res.redirect(`/my-leads/${id}`);
+});
+
+// ── Advance stage ─────────────────────────────────────────────────────────────
+router.post('/:id/advance-stage', (req, res) => {
+  const lead = loadLeadOrDeny(req, res);
+  if (!lead) return;
+  const ORDER = ['phone_followup', 'sales_visit', 'enquiry_generated', 'sales_closed'];
+  const idx = ORDER.indexOf(lead.current_stage);
+  const next = idx >= 0 && idx < ORDER.length - 1 ? ORDER[idx + 1] : lead.current_stage;
+  if (next === lead.current_stage) { req.session.flash = { error: 'Already at final stage.' }; return res.redirect(`/my-leads/${lead.id}`); }
+  db.prepare("UPDATE enquiries SET current_stage=?, updated_at=CURRENT_TIMESTAMP WHERE id=?").run(next, lead.id);
+  db.prepare(`INSERT INTO lead_activity (enquiry_id,user_id,activity_type,remarks) VALUES (?,?,'STAGE',?)`)
+    .run(lead.id, res.locals.user.id, `Stage advanced to ${next}`);
+  req.session.flash = { success: `Stage updated to ${next.replace(/_/g, ' ')}.` };
+  res.redirect(`/my-leads/${lead.id}`);
 });
 
 // ── Lead detail ───────────────────────────────────────────────────────────────
