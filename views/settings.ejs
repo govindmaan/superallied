@@ -35,12 +35,21 @@
               <div class="col-md-6"><label class="form-label"><%= t("State") %></label><input type="text" name="company_state" class="form-control" value="<%= s.company_state || 'Uttar Pradesh' %>"></div>
               <div class="col-md-6"><label class="form-label"><%= t("State Code") %></label><input type="text" name="company_state_code" class="form-control" value="<%= s.company_state_code || '09' %>"></div>
               <hr>
+              <div class="col-12"><h6 class="fw-bold mb-0"><i class="bi bi-truck-front me-1"></i><%= t("Machine Sales Bank Account") %></h6><div class="form-text"><%= t("Printed on machine quotations, with their payment QR.") %></div></div>
               <div class="col-md-6"><label class="form-label"><%= t("Bank Beneficiary") %></label><input type="text" name="bank_beneficiary" class="form-control" value="<%= s.bank_beneficiary %>"></div>
               <div class="col-md-6"><label class="form-label"><%= t("Bank Account No.") %></label><input type="text" name="bank_account" class="form-control font-monospace" value="<%= s.bank_account %>"></div>
               <div class="col-md-6"><label class="form-label"><%= t("IFSC Code") %></label><input type="text" name="bank_ifsc" class="form-control font-monospace" value="<%= s.bank_ifsc %>"></div>
               <div class="col-md-6"><label class="form-label"><%= t("Bank Name") %></label><input type="text" name="bank_name" class="form-control" value="<%= s.bank_name || '' %>" placeholder="<%= t("e.g. Union Bank of India") %>"></div>
               <div class="col-md-6"><label class="form-label"><%= t("Branch") %></label><input type="text" name="bank_branch" class="form-control" value="<%= s.bank_branch %>"></div>
               <div class="col-md-6"><label class="form-label"><%= t("UPI ID") %> <span class="text-muted small"><%= t("(payment QR on quotations — if blank, the QR pays the bank account above)") %></span></label><input type="text" name="company_upi" class="form-control font-monospace" value="<%= s.company_upi || '' %>" placeholder="<%= t("name@upi") %>"></div>
+              <hr>
+              <div class="col-12"><h6 class="fw-bold mb-0"><i class="bi bi-box-seam me-1"></i><%= t("Spare Sales Bank Account") %></h6><div class="form-text"><%= t("Printed on spare quotations (with their payment QR) and delivery challans. Leave the account number blank to use the machine sales account.") %></div></div>
+              <div class="col-md-6"><label class="form-label"><%= t("Bank Beneficiary") %></label><input type="text" name="spare_bank_beneficiary" class="form-control" value="<%= s.spare_bank_beneficiary || '' %>"></div>
+              <div class="col-md-6"><label class="form-label"><%= t("Bank Account No.") %></label><input type="text" name="spare_bank_account" class="form-control font-monospace" value="<%= s.spare_bank_account || '' %>"></div>
+              <div class="col-md-6"><label class="form-label"><%= t("IFSC Code") %></label><input type="text" name="spare_bank_ifsc" class="form-control font-monospace" value="<%= s.spare_bank_ifsc || '' %>"></div>
+              <div class="col-md-6"><label class="form-label"><%= t("Bank Name") %></label><input type="text" name="spare_bank_name" class="form-control" value="<%= s.spare_bank_name || '' %>" placeholder="<%= t("e.g. Union Bank of India") %>"></div>
+              <div class="col-md-6"><label class="form-label"><%= t("Branch") %></label><input type="text" name="spare_bank_branch" class="form-control" value="<%= s.spare_bank_branch || '' %>"></div>
+              <div class="col-md-6"><label class="form-label"><%= t("UPI ID") %> <span class="text-muted small"><%= t("(payment QR on spare quotations — if blank, the QR pays the spare bank account above)") %></span></label><input type="text" name="spare_upi" class="form-control font-monospace" value="<%= s.spare_upi || '' %>" placeholder="<%= t("name@upi") %>"></div>
               <hr>
               <div class="col-md-6"><label class="form-label"><%= t("RTO Default Percentage (%)") %></label><input type="number" name="rto_default_rate" class="form-control" value="<%= s.rto_default_rate || 6 %>" min="0" max="100" step="0.1"></div>
               <div class="col-md-6"><label class="form-label"><%= t("Price Lock Enabled") %></label><select name="price_lock_enabled" class="form-select"><option value="1" <%=s.price_lock_enabled==='1'?'selected':''%>><%= t("Yes (MRP only)") %></option><option value="0" <%=s.price_lock_enabled==='0'?'selected':''%>><%= t("No (Allow override)") %></option></select></div>
@@ -61,11 +70,21 @@
             <dt class="col-5 text-muted"><%= t("Dealer Of") %></dt><dd class="col-7 small"><%= s.dealer_of %></dd>
             <dt class="col-5 text-muted"><%= t("Contact") %></dt><dd class="col-7"><%= s.contact_name %> — <%= s.contact_phone %></dd>
             <hr>
+            <dt class="col-12 mb-1"><%= t("Machine Sales Bank Account") %></dt>
             <dt class="col-5 text-muted"><%= t("Bank Beneficiary") %></dt><dd class="col-7"><%= s.bank_beneficiary %></dd>
             <dt class="col-5 text-muted"><%= t("Account No.") %></dt><dd class="col-7 font-monospace small"><%= s.bank_account %></dd>
             <dt class="col-5 text-muted"><%= t("IFSC") %></dt><dd class="col-7 font-monospace small"><%= s.bank_ifsc %></dd>
             <dt class="col-5 text-muted"><%= t("Bank") %></dt><dd class="col-7 small"><%= s.bank_name || '—' %></dd>
             <dt class="col-5 text-muted"><%= t("Branch") %></dt><dd class="col-7 small"><%= s.bank_branch %></dd>
+            <hr>
+            <dt class="col-12 mb-1"><%= t("Spare Sales Bank Account") %></dt>
+            <% if (s.spare_bank_account) { %>
+            <dt class="col-5 text-muted"><%= t("Bank Beneficiary") %></dt><dd class="col-7"><%= s.spare_bank_beneficiary %></dd>
+            <dt class="col-5 text-muted"><%= t("Account No.") %></dt><dd class="col-7 font-monospace small"><%= s.spare_bank_account %></dd>
+            <dt class="col-5 text-muted"><%= t("IFSC") %></dt><dd class="col-7 font-monospace small"><%= s.spare_bank_ifsc %></dd>
+            <dt class="col-5 text-muted"><%= t("Bank") %></dt><dd class="col-7 small"><%= s.spare_bank_name || '—' %></dd>
+            <dt class="col-5 text-muted"><%= t("Branch") %></dt><dd class="col-7 small"><%= s.spare_bank_branch %></dd>
+            <% } else { %><dd class="col-12 small text-muted"><%= t("Same as machine sales account.") %></dd><% } %>
           </dl>
           <div class="alert alert-info small mt-3 mb-0 py-2"><i class="bi bi-info-circle me-1"></i><%= t("Contact Admin to update company or bank details.") %></div>
           <% } %>

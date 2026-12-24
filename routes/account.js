@@ -19,7 +19,8 @@ router.post('/settings', requireLogin, requireAdmin, (req, res) => {
     'company_email','company_udyam','company_state','company_state_code',
     'bank_beneficiary','bank_name','bank_account','bank_ifsc','bank_branch',
     'rto_default_rate','price_lock_enabled','roundoff_enabled','roundoff_amount',
-    'company_upi'
+    'company_upi',
+    'spare_bank_beneficiary','spare_bank_name','spare_bank_account','spare_bank_ifsc','spare_bank_branch','spare_upi'
   ];
   const upsert = db.prepare('INSERT OR REPLACE INTO settings (key,value) VALUES (?,?)');
   fields.forEach(k => { if (req.body[k] != null) upsert.run(k, req.body[k]); });

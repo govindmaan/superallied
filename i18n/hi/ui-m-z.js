@@ -1,5 +1,10 @@
 // Screen text M–Z, plus fragments and symbols-led labels
 module.exports = {
+  'Machine Sales Bank Account': 'मशीन बिक्री बैंक खाता',
+  'Printed on machine quotations, with their payment QR.': 'मशीन कोटेशन पर भुगतान QR के साथ छपता है।',
+  'Printed on spare quotations (with their payment QR) and delivery challans. Leave the account number blank to use the machine sales account.': 'स्पेयर कोटेशन (भुगतान QR के साथ) और डिलीवरी चालान पर छपता है। मशीन बिक्री खाता इस्तेमाल करना हो तो खाता नंबर खाली छोड़ें।',
+  'Same as machine sales account.': 'मशीन बिक्री खाते जैसा ही।',
+  'Spare Sales Bank Account': 'स्पेयर बिक्री बैंक खाता',
   'MACHINE': 'मशीन',
   'MB. Stored privately; only authorised users can open it.': 'MB। निजी रूप से सुरक्षित; केवल अधिकृत उपयोगकर्ता इसे खोल सकते हैं।',
   'MEETING': 'मीटिंग',

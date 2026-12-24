@@ -10,6 +10,7 @@ module.exports = {
   '(master:': '(मास्टर:',
   '(optional: Area (District), Last Activity). Uses the “Databank” sheet if present.': '(वैकल्पिक: क्षेत्र (ज़िला), अंतिम गतिविधि)। “Databank” शीट हो तो उसी का उपयोग होगा।',
   '(or a': '(या एक',
+  '(payment QR on spare quotations — if blank, the QR pays the spare bank account above)': '(स्पेयर कोटेशन पर भुगतान QR — खाली हो तो QR ऊपर दिए स्पेयर बैंक खाते में भुगतान करेगा)',
   '(payment QR on quotations — if blank, the QR pays the bank account above)': '(कोटेशन पर भुगतान QR — खाली हो तो QR ऊपर दिए बैंक खाते में भुगतान करेगा)',
   '(previous files are never overwritten):': '(पुरानी फ़ाइलें कभी नहीं बदली जातीं):',
   '(you)': '(आप)',

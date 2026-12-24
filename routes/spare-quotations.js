@@ -19,6 +19,7 @@ const path = require('path');
 const fs   = require('fs');
 const LETTERHEAD_PATH = path.join(__dirname, '..', 'Super Allied Letterhead.pdf');
 const { paymentQr } = require('../services/paymentQr');
+const { spareBankSettings } = require('../lib/bank');
 
 // ── List ──────────────────────────────────────────────────────────────────────
 router.get('/', (req, res) => {
@@ -356,13 +357,13 @@ async function buildSparePdf(app, id, { customerCopy = true } = {}) {
   const q = db.prepare('SELECT * FROM spare_quotations WHERE id=?').get(id);
   if (!q) return null;
   const items = db.prepare('SELECT * FROM spare_quotation_items WHERE quotation_id=? ORDER BY id').all(id);
-  const s = getSettings();
+  const s = spareBankSettings(getSettings());   // spare sales bank account
 
   const LOGO_PATH = path.join(__dirname, '..', 'public', 'bull-logo.jpg');
   const logoB64 = fs.existsSync(LOGO_PATH)
     ? `data:image/jpeg;base64,${fs.readFileSync(LOGO_PATH).toString('base64')}` : '';
 
-  // Payment QR from the master bank / UPI settings, with this quotation's amount
+  // Payment QR from the spare sales bank / UPI settings, with this quotation's amount
   const qr = await paymentQr(s, q.grand_total, q.quotation_no);
   const qrDataUrl = qr?.dataUrl || '';
 

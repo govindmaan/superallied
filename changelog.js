@@ -4,6 +4,19 @@
 
 module.exports = [
   {
+    date: '2026-12-24',
+    items: [
+      { commit: '', type: 'new', title: 'Separate bank accounts for machine sales and spare sales',
+        details: [
+          'Settings now has two bank sections: Machine Sales Bank Account and Spare Sales Bank Account.',
+          'Machine quotations print the machine sales account and its payment QR.',
+          'Spare quotations print the spare sales account and its payment QR. Spare delivery challans print the spare sales account.',
+          'Until the spare account number is filled in, spare documents keep showing the machine sales account. Only admin can change bank details.',
+        ],
+      },
+    ],
+  },
+  {
     date: '2026-12-19',
     items: [
       { commit: '', type: 'new', title: 'Telecaller: Assigned Leads tracker',

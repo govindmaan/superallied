@@ -10,6 +10,7 @@ const path = require('path');
 const { db, getSettings, nextChallanNumber, formatINR, numberToWords, auditLog, createNotification, notifyAdmins, today } = require('../db');
 const { accountsDesk, storeDesk } = require('../lib/org');
 const { generatePDFWithLetterhead } = require('../pdf');
+const { spareBankSettings } = require('../lib/bank');
 const LETTERHEAD_PATH = path.join(__dirname, '..', 'Super Allied Letterhead.pdf');
 
 // Who may do what (admin has '*')
@@ -225,7 +226,7 @@ router.post('/:id/cancel', (req, res) => {
 async function pdfOf(app, id, kind) {
   const d = load(id);
   if (!d) return null;
-  const s = getSettings();
+  const s = spareBankSettings(getSettings());   // spare sales bank account
   const machine = d.c.sold_machine_id ? db.prepare('SELECT model FROM sold_machines WHERE id=?').get(d.c.sold_machine_id) : null;
   const sp = d.c.salesperson_id ? db.prepare('SELECT name, phone FROM salespersons WHERE id=?').get(d.c.salesperson_id) : null;
   const html = await new Promise((ok, no) => app.render(kind === 'slip' ? 'challans/slip-pdf' : 'challans/pdf', {
