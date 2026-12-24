@@ -5,6 +5,7 @@
   // Regional Sales Manager: the whole sales team, nothing outside sales
   const regional = !isAdmin && can('sales_team');
   const salesMgr = isMgr || regional;
+  const salesLead = regional || (!isAdmin && !!user && user.position_code === 'head_sales');
   // Route map: everyone who records visits sees their own; admin sees everyone's
   const routeMap = isAdmin || can('field_visit') || can('route_map') || can('enquiries');
   // Travel allowance switched off for this person (admin, Employee form): no claim links
@@ -56,8 +57,8 @@
       { label: t('Field'), items: [
         { href: '/visits',            icon: 'bi-geo-alt-fill',    label: t('Site Visits'),     show: can('field_visit'),                    keys: ['visits'] },
         { href: '/visits/admin',      icon: 'bi-collection-fill', label: t('All Site Visits'), show: salesMgr,                               keys: ['visits-admin'] },
-        { href: '/route-map',         icon: 'bi-map-fill',        label: isAdmin || regional ? t('Route Maps') : t('My Route Map'), show: routeMap, keys: ['route'] },
-        { href: '/route-map/heatmap', icon: 'bi-fire',            label: t('Visit Heatmap'),   show: isAdmin || regional || can('expense_approval') },
+        { href: '/route-map',         icon: 'bi-map-fill',        label: isAdmin || salesLead ? t('Route Maps') : t('My Route Map'), show: routeMap, keys: ['route'] },
+        { href: '/route-map/heatmap', icon: 'bi-fire',            label: t('Visit Heatmap'),   show: isAdmin || salesLead || can('expense_approval') },
       ]},
       { label: t('Sales Team'), items: [
         { href: '/salespersons',                 icon: 'bi-person-badge-fill', label: t('Salespersons'),      show: salesMgr, keys: ['salespersons'] },
@@ -76,8 +77,8 @@
       { label: t('Field'), items: [
         { href: '/visits',            icon: 'bi-geo-alt-fill',    label: t('Site Visits'),     show: can('field_visit'),                    keys: ['visits'] },
         { href: '/visits/admin',      icon: 'bi-collection-fill', label: t('All Site Visits'), show: salesMgr,                               keys: ['visits-admin'] },
-        { href: '/route-map',         icon: 'bi-map-fill',        label: isAdmin || regional ? t('Route Maps') : t('My Route Map'), show: routeMap, keys: ['route'] },
-        { href: '/route-map/heatmap', icon: 'bi-fire',            label: t('Visit Heatmap'),   show: isAdmin || can('expense_approval') },
+        { href: '/route-map',         icon: 'bi-map-fill',        label: isAdmin || salesLead ? t('Route Maps') : t('My Route Map'), show: routeMap, keys: ['route'] },
+        { href: '/route-map/heatmap', icon: 'bi-fire',            label: t('Visit Heatmap'),   show: isAdmin || salesLead || can('expense_approval') },
       ]},
       { label: t('Spares'), items: [
         { href: '/spare-quotations',                 icon: 'bi-receipt-cutoff',      label: t('Spare Quotations'),   show: can('spare_quotations'), keys: ['spare-quotations'] },

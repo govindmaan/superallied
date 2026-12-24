@@ -14,6 +14,7 @@ module.exports = [
           'They see the whole sales team: enquiries, customers, quotations, site visits, route maps and sales reports. Quotations made by others can be viewed and downloaded, not edited.',
           'Service, spares, operations and HR pages are closed to them. They still approve leave for people who report to them (HR → Leave Approvals).',
           'The Enquiries page has a new Pending for visit filter for everyone in sales.',
+          'The Head of Sales opens on the same dashboard and can now see the visit heatmap and route maps of the sales team. Their other pages have not changed.',
         ],
       },
       { commit: '', type: 'improved', title: 'Organisation chart only for HR and admin',

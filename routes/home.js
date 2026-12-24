@@ -9,6 +9,7 @@ const { UPLOADS_DIR } = require('../lib/assets');
 const { todayIST } = require('../lib/dates');
 const { presentSql } = require('../lib/attendance');
 const { regionalDashboard } = require('../lib/regionalDashboard');
+const { leadsSales } = require('../lib/salesTeam');
 
 const router = express.Router();
 
@@ -124,11 +125,12 @@ router.get('/', requireLogin, (req, res) => {
   const perm        = (p) => res.locals.hasPerm(p);
   const isAdmin     = perm('*');
   const isAdminLike = isAdmin || perm('hr_admin');
-  // Regional Sales Manager: field visits, heatmap and enquiries waiting for a visit.
+  // Regional Sales Managers and the Head of Sales: field visits, heatmap and enquiries waiting for a visit.
   // "Record my visit" (?visit=1) opens their own sales home, which has the punch-in form.
-  if (perm('sales_team') && !isAdmin && req.query.visit !== '1')
+  const salesLead = leadsSales(res);
+  if (salesLead && req.query.visit !== '1')
     return res.render('dashboard-regional', { title: 'Regional Sales Dashboard', ...regionalDashboard() });
-  if (perm('telecaller') && !isAdmin && !perm('sales_team')) return res.redirect('/telecaller');
+  if (perm('telecaller') && !isAdmin && !salesLead) return res.redirect('/telecaller');
   const uid     = req.session.userId;
   const today   = new Date().toLocaleDateString('en-CA');
 
@@ -150,7 +152,7 @@ router.get('/', requireLogin, (req, res) => {
       present: att?.present || 0, stillOut: att?.still_out || 0, staff, recent, formatINR });
   }
 
-  if (!isAdminLike) {
+  if (!isAdminLike || salesLead) {
     // ── Employee tile dashboard ──
     const todayAtt = db.prepare('SELECT * FROM attendance WHERE user_id=? AND date=?').get(uid, today);
     const pendingLeaves = db.prepare("SELECT COUNT(*) as c FROM leaves WHERE user_id=? AND status='pending'").get(uid).c;

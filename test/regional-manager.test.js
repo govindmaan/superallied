@@ -147,6 +147,18 @@ test('organisation chart: HR and admin only', async () => {
   await page('/complaints', 'ncr');                                  // other managers keep their access
 });
 
+test('Head of Sales: same home and team maps, manager pages kept', async () => {
+  const html = await page('/', 'headsales');
+  assert.match(html, /Regional Sales Dashboard/);
+  assert.match(html, /href="\/route-map\/heatmap"/);
+  assert.match(await page('/?visit=1', 'headsales'), /openVisitModal/);
+  assert.doesNotMatch(await page('/route-map/heatmap', 'headsales'), /Service Site|P engineer/);
+  assert.equal((await get(`/route-map/api/day?user=${ids.officer}&date=2020-01-01`, 'headsales')).status, 200);
+  assert.equal((await get(`/route-map/api/day?user=${ids.engineer}&date=2020-01-01`, 'headsales')).status, 403);
+  for (const u of ['/complaints', '/spare-quotations', '/machines', '/hr/employees', '/visits/admin']) await page(u, 'headsales');
+  assert.equal((await get('/', 'ncr')).headers.get('location'), '/telecaller');   // other managers unchanged
+});
+
 test('the role follows the position when the admin moves someone', async () => {
   const role = (u) => db.prepare('SELECT role FROM users WHERE id=?').get(ids[u]).role;
   await post('/org-chart/place', 'admin', { user_id: ids.ncr, position_code: 'rsm' });

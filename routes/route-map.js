@@ -1,7 +1,7 @@
 const express = require('express');
 const router  = express.Router();
 const { db } = require('../db');
-const { isRegional, TEAM_SQL } = require('../lib/salesTeam');
+const { leadsSales, TEAM_SQL } = require('../lib/salesTeam');
 
 // ── DSE daily route map ───────────────────────────────────────────────────────
 // Plots one DSE's visits for one day — site punch-ins (field_visits) and enquiry
@@ -21,9 +21,9 @@ const SAME_SPOT_M  = 20;          // consecutive visits closer than this are "sa
 const MAX_RANGE_DAYS = 31;
 
 // Each person sees the route of the visits they recorded; admin and Head of Finance
-// can look at anyone's, a Regional Sales Manager at the sales team's
-const canViewAll = (res) => ['admin', 'head_of_finance'].includes(res.locals.user?.role) || isRegional(res);
-const teamOnly = (res) => isRegional(res) ? `AND ${TEAM_SQL('u')}` : '';
+// can look at anyone's, Regional Sales Managers and the Head of Sales at the sales team's
+const canViewAll = (res) => ['admin', 'head_of_finance'].includes(res.locals.user?.role) || leadsSales(res);
+const teamOnly = (res) => leadsSales(res) ? `AND ${TEAM_SQL('u')}` : '';
 const canUse = (res) => canViewAll(res) || ['route_map', 'field_visit', 'enquiries'].some(p => res.locals.hasPerm(p));
 const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && !isNaN(new Date(d + 'T00:00:00Z'));
 const todayIST = () => new Date().toLocaleDateString('en-CA');
@@ -295,7 +295,7 @@ router.get('/api/range', async (req, res) => {
   res.json({ user: { id: who.user.id, name: who.user.full_name || who.user.username }, from, to, days });
 });
 
-// ── Site visit heatmap (admin, Head of Finance, Regional Sales Manager) ────────────────────────────────────────────────
+// ── Site visit heatmap (admin, Head of Finance, sales managers) ────────────────────────────────────────────────
 // Where site punch-ins happen over a day, week (Sunday–Saturday, as TA bills),
 // month or calendar year. Only visits with usable GPS coordinates are plotted;
 // the page says how many in the period had none.
