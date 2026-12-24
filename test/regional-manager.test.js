@@ -159,6 +159,12 @@ test('Head of Sales: same home and team maps, manager pages kept', async () => {
   assert.equal((await get('/', 'ncr')).headers.get('location'), '/telecaller');   // other managers unchanged
 });
 
+test('DSE report opens for Levels 1 to 3 only', async () => {
+  for (const who of ['admin', 'headsales', 'ncr', 'rsm', 'hrlady']) await page('/dse-report', who);
+  for (const u of ['/dse-report', '/dse-report/pdf']) assert.equal((await get(u, 'officer')).status, 302, u);
+  assert.doesNotMatch(await page('/', 'officer'), /href="\/dse-report"/);
+});
+
 test('the role follows the position when the admin moves someone', async () => {
   const role = (u) => db.prepare('SELECT role FROM users WHERE id=?').get(ids[u]).role;
   await post('/org-chart/place', 'admin', { user_id: ids.ncr, position_code: 'rsm' });

@@ -6,6 +6,14 @@ module.exports = [
   {
     date: '2026-12-24',
     items: [
+      { commit: '', type: 'new', title: 'DSE Report in PDF',
+        details: [
+          'Level 1, 2 and 3 staff can open DSE Report (Sales → DSE Report, or HR → DSE Report for other departments).',
+          'Choose a day, week (Sunday to Saturday), month or selected dates, and one DSE or all of them, then Download PDF.',
+          'It shows attendance with check-in and check-out, distance by bike meter, and each customer met with phone number and location.',
+          'A blank Feedback column is left beside every customer to fill in by hand. The map link in the location opens in the PDF.',
+        ],
+      },
       { commit: '', type: 'new', title: 'Dashboard for Regional Sales Managers',
         details: [
           'Regional Sales Managers now open on a sales dashboard instead of the Telecaller page.',

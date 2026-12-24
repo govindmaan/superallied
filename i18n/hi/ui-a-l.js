@@ -1,5 +1,13 @@
 // Screen text A–L (labels, buttons, headings, hints)
 module.exports = {
+  'Choose at most 92 days.': 'अधिकतम 92 दिन चुनें।',
+  'Choose the from and to dates.': 'शुरू और अंत की तारीख चुनें।',
+  'days without full meter reading': 'दिन पूरी मीटर रीडिंग नहीं',
+  'Customers met': 'मिले ग्राहक',
+  'Distance (km)': 'दूरी (किमी)',
+  'All DSEs': 'सभी DSE',
+  'Attendance, distance travelled and customers met. The PDF has a blank feedback column to fill in.': 'उपस्थिति, तय की गई दूरी और मिले ग्राहक। PDF में फ़ीडबैक लिखने के लिए खाली कॉलम है।',
+  'DSE Report': 'DSE रिपोर्ट',
   'field staff': 'फ़ील्ड स्टाफ़',
   'Follow-ups overdue': 'फ़ॉलो-अप की तारीख निकली',
   'active enquiries': 'सक्रिय पूछताछ',

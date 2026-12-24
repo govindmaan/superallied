@@ -219,6 +219,7 @@ app.use('/stock',             requireLogin, requirePerm('stock'),             st
 app.use('/form-22',           requireLogin, requirePerm('quotations'), notForSalesManager, form22Routes);
 app.use('/part-orders',       requireLogin, requirePerm('spare_parts'),       partOrdersRoutes);
 app.use('/route-map',         requireLogin,                                   routeMapRoutes);
+app.use('/dse-report',        requireLogin, require('./routes/dse-report'));   // Levels 1-3 and admin (own check)
 app.use('/backup',            requireLogin, requireAdmin,                     backupRoutes);
 app.use('/databank',          requireLogin, requirePerm('databank'),          databankRoutes);
 app.use('/telecaller',        requireLogin, requirePerm('telecaller'),        telecallerRoutes);

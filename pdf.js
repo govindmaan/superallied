@@ -1,5 +1,5 @@
 const puppeteer = require('puppeteer');
-const { PDFDocument, PDFArray, PDFName, PDFRawStream, PDFNumber } = require('pdf-lib');
+const { PDFDocument, PDFArray, PDFDict, PDFName, PDFRawStream, PDFNumber, PDFObjectCopier } = require('pdf-lib');
 const fs = require('fs');
 
 let _browser = null;
@@ -65,6 +65,21 @@ async function loadLetterhead(letterheadPath) {
 const LH_MARGIN = { top: 29, right: 18, bottom: 28, left: 12.5 };   // mm
 const MM = 96 / 25.4;                                            // CSS px per mm
 
+// Drawing a page onto the letterhead keeps only its artwork; put its web links back
+function copyWebLinks(fromDoc, fromPage, toDoc, toPage) {
+  const annots = fromPage.node.Annots();
+  if (!annots) return;
+  const copier = PDFObjectCopier.for(fromDoc.context, toDoc.context);
+  for (let i = 0; i < annots.size(); i++) {
+    const a = annots.lookup(i, PDFDict);
+    const action = a.lookup(PDFName.of('A'));
+    if (!(action instanceof PDFDict) || !action.has(PDFName.of('URI'))) continue;
+    const link = toDoc.context.obj({ Type: 'Annot', Subtype: 'Link', Border: [0, 0, 0] });
+    for (const k of ['Rect', 'A']) link.set(PDFName.of(k), copier.copy(a.lookup(PDFName.of(k))));
+    toPage.node.addAnnot(toDoc.context.register(link));
+  }
+}
+
 // Generate PDF with letterhead PDF as background on every page.
 // fitOnePage: if the content is a bit taller than one page, shrink it (never
 // below minScale) so it fits on one page; content that needs more than that
@@ -120,6 +135,7 @@ async function generatePDFWithLetterhead(html, letterheadPath, { fitOnePage = fa
       const outPage = outputDoc.getPage(i);
       const { width, height } = outPage.getSize();
       outPage.drawPage(embedded, { x: 0, y: 0, width, height });
+      copyWebLinks(contentDoc, contentDoc.getPage(i), outputDoc, outPage);
     }
 
     return Buffer.from(await outputDoc.save());

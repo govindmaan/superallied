@@ -1,0 +1,56 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/sidebar', { active: 'dse-report', user }) %>
+<%
+  const D = (s) => new Date(s + 'T00:00:00Z').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const label = { day: t('Day'), week: t('Week'), month: t('Month'), custom: t('Selected dates') };
+  const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+  const q = new URLSearchParams({ period: range.period, date: range.date, from: range.from, to: range.to, ...(userId ? { user: userId } : {}) });
+%>
+<div class="main-content">
+  <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div><h4 class="mb-0 fw-bold"><%= t("DSE Report") %></h4>
+      <small class="text-muted"><%= t("Attendance, distance travelled and customers met. The PDF has a blank feedback column to fill in.") %></small></div>
+  </div>
+  <% if (flash.error) { %><div class="alert alert-danger py-2"><%= flash.error %></div><% } %>
+  <% if (range.error) { %><div class="alert alert-warning py-2"><%= t(range.error) %></div><% } %>
+
+  <form method="get" id="rf" class="card border-0 shadow-sm p-3 mb-3">
+    <div class="row g-3 align-items-end">
+      <div class="col-6 col-md-2"><label class="form-label small mb-1" for="period"><%= t("Period") %></label>
+        <select name="period" id="period" class="form-select"><% periods.forEach(p => { %><option value="<%= p %>" <%= p === range.period ? 'selected' : '' %>><%= label[p] %></option><% }) %></select></div>
+      <div class="col-6 col-md-2" data-for="one"><label class="form-label small mb-1" for="date"><%= t("Date") %></label><input type="date" name="date" id="date" class="form-control" value="<%= range.date %>" max="<%= today %>"></div>
+      <div class="col-6 col-md-2" data-for="custom"><label class="form-label small mb-1" for="from"><%= t("From") %></label><input type="date" name="from" id="from" class="form-control" value="<%= range.from %>" max="<%= today %>"></div>
+      <div class="col-6 col-md-2" data-for="custom"><label class="form-label small mb-1" for="to"><%= t("To") %></label><input type="date" name="to" id="to" class="form-control" value="<%= range.to %>" max="<%= today %>"></div>
+      <div class="col-12 col-md-3"><label class="form-label small mb-1" for="user"><%= t("DSE") %></label>
+        <select name="user" id="user" class="form-select"><option value=""><%= t("All DSEs") %></option><% people.forEach(p => { %><option value="<%= p.id %>" <%= p.id === userId ? 'selected' : '' %>><%= p.full_name || p.username %></option><% }) %></select></div>
+      <div class="col-12 col-md-auto d-flex gap-2">
+        <button class="btn btn-outline-secondary"><%= t("Show") %></button>
+        <button class="btn btn-danger" formaction="/dse-report/pdf"><i class="bi bi-file-pdf me-1"></i><%= t("Download PDF") %></button>
+      </div>
+    </div>
+  </form>
+
+  <% if (!range.error) { %>
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold"><%= range.from === range.to ? D(range.from) : D(range.from) + ' – ' + D(range.to) %></div>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead class="table-light"><tr><th><%= t("DSE") %></th><th class="text-end"><%= t("Present") %></th><th class="text-end"><%= t("Absent") %></th><th class="text-end"><%= t("Leave") %></th><th class="text-end"><%= t("Distance (km)") %></th><th class="text-end"><%= t("Customers met") %></th><th></th></tr></thead>
+      <tbody>
+      <% if (!report.length) { %><tr><td colspan="7" class="text-center text-muted py-4"><%= t("No field sales staff yet. Admin adds them under Users.") %></td></tr><% } %>
+      <% report.forEach(p => { q.set('user', p.id); %>
+        <tr><td class="fw-semibold"><%= p.name %></td><td class="text-end num"><%= p.totals.present %></td><td class="text-end num <%= p.totals.absent ? 'text-danger' : '' %>"><%= p.totals.absent %></td><td class="text-end num"><%= p.totals.leave %></td>
+          <td class="text-end num"><%= (Math.round(p.totals.km * 10) / 10).toLocaleString('en-IN') %><% if (p.totals.kmMissing) { %><div class="small text-warning-emphasis"><%= p.totals.kmMissing %> <%= t("days without full meter reading") %></div><% } %></td>
+          <td class="text-end num"><%= p.totals.customers %></td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-danger" href="/dse-report/pdf?<%= q %>" aria-label="<%= t("Download PDF") %>: <%= p.name %>"><i class="bi bi-file-pdf"></i> PDF</a></td></tr>
+      <% }) %>
+      </tbody></table></div>
+  </div>
+  <% } %>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const period = document.getElementById('period');
+function fields() { const c = period.value === 'custom'; document.querySelectorAll('[data-for]').forEach(d => d.classList.toggle('d-none', (d.dataset.for === 'custom') !== c)); }
+period.addEventListener('change', fields); fields();
+</script>
+</body></html>

@@ -1,5 +1,7 @@
 // Screen text M–Z, plus fragments and symbols-led labels
 module.exports = {
+  'No DSE found for this report.': 'इस रिपोर्ट के लिए कोई DSE नहीं मिला।',
+  'Selected dates': 'चुनी हुई तारीखें',
   'Pending for visit': 'विज़िट बाकी',
   'Visits today': 'आज की विज़िट',
   'No visit yet today': 'आज अभी तक विज़िट नहीं',

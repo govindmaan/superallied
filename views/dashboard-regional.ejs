@@ -21,6 +21,7 @@
       <small class="text-muted"><%= new Date(today + 'T00:00:00Z').toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) %></small>
     </div>
     <div class="d-flex gap-2 flex-wrap">
+      <a href="/dse-report" class="btn btn-outline-secondary btn-sm"><i class="bi bi-file-pdf me-1"></i><%= t("DSE Report") %></a>
       <a href="/attendance" class="btn btn-outline-secondary btn-sm"><i class="bi bi-calendar-check me-1"></i><%= t("Attendance") %></a>
       <a href="/?visit=1" class="btn btn-outline-secondary btn-sm"><i class="bi bi-geo-alt me-1"></i><%= t("Record my visit") %></a>
       <a href="/enquiries/new" class="btn btn-danger btn-sm"><i class="bi bi-plus-lg me-1"></i><%= t("New Enquiry") %></a>

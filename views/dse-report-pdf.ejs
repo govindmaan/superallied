@@ -1,0 +1,82 @@
+<%# PDF: always English (project rule) %>
+<%
+  const D = (s, o) => new Date(s + 'T00:00:00Z').toLocaleDateString('en-IN', { timeZone: 'UTC', ...o });
+  const long = (s) => D(s, { day: '2-digit', month: 'short', year: 'numeric' });
+  const T = (v) => new Date(v).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+  const km = (n) => (Math.round(n * 10) / 10).toLocaleString('en-IN');
+  const period = range.from === range.to ? D(range.from, { weekday: 'long' }) + ', ' + long(range.from) : long(range.from) + ' to ' + long(range.to);
+  const oneDay = range.from === range.to;
+%>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>DSE Report</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; color: #111; }
+  h1 { font-size: 16px; letter-spacing: 1px; }
+  .sub { color: #444; margin: 2px 0 8px; }
+  .person { page-break-before: always; }
+  .person.first { page-break-before: auto; }
+  h2 { font-size: 14px; }
+  .facts { width: 100%; border-collapse: collapse; margin: 6px 0 8px; }
+  .facts td { border: 1px solid #999; padding: 5px 8px; width: 25%; vertical-align: top; }
+  .facts span { display: block; font-size: 9px; color: #555; }
+  .facts b { font-size: 14px; }
+  table.list { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .list th, .list td { border: 1px solid #999; padding: 4px 5px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .list th { background: #e8e8e8; font-size: 9.5px; }
+  .list thead { display: table-header-group; }
+  .list tr { page-break-inside: avoid; }
+  .list .n { text-align: right; }
+  tr.day td { background: #f4f4f4; }
+  tr.day.with { page-break-after: avoid; }
+  tr.visit td { height: 11mm; }
+  small { color: #555; font-size: 9px; }
+  a { color: #0645ad; text-decoration: none; }
+  .foot { margin-top: 8px; font-size: 9px; color: #555; }
+</style></head><body>
+<% if (report.length > 1) { %>
+  <h1>DSE REPORT: SUMMARY</h1>
+  <div class="sub"><%= period %> · <%= report.length %> DSEs</div>
+  <table class="list">
+    <colgroup><col style="width:6%"><col style="width:34%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"></colgroup>
+    <thead><tr><th>#</th><th>DSE</th><th class="n">Present</th><th class="n">Absent</th><th class="n">Leave</th><th class="n">Distance (km)</th><th class="n">Customers met</th></tr></thead>
+    <tbody>
+    <% report.forEach((p, i) => { %><tr><td><%= i + 1 %></td><td><b><%= p.name %></b><%= p.code ? ' (' + p.code + ')' : '' %></td><td class="n"><%= p.totals.present %></td><td class="n"><%= p.totals.absent %></td><td class="n"><%= p.totals.leave %></td><td class="n"><%= km(p.totals.km) %><%= p.totals.kmMissing ? '*' : '' %></td><td class="n"><%= p.totals.customers %></td></tr><% }) %>
+    <tr><td></td><td><b>Total</b></td><% ['present', 'absent', 'leave', 'km', 'customers'].forEach(k => { const s = report.reduce((t, p) => t + p.totals[k], 0); %><td class="n"><b><%= k === 'km' ? km(s) : s %></b></td><% }) %></tr>
+    </tbody>
+  </table>
+  <% if (report.some(p => p.totals.kmMissing)) { %><div class="foot">* Some working days have no complete meter reading, so the actual distance is higher.</div><% } %>
+<% } %>
+
+<% report.forEach((p, i) => { %>
+<section class="person <%= i === 0 && report.length === 1 ? 'first' : '' %>">
+  <h1>DSE REPORT</h1>
+  <div class="sub"><%= period %></div>
+  <h2><%= p.name %></h2>
+  <div><%= [p.title, p.code && 'Employee code ' + p.code, p.mobile && 'Mobile ' + p.mobile].filter(Boolean).join(' · ') %></div>
+  <table class="facts"><tr>
+    <td><span>Attendance</span><b><%= oneDay ? p.days[0].status : p.totals.present + ' present' %></b><% if (!oneDay) { %><br><small><%= p.totals.absent %> absent, <%= p.totals.leave %> leave</small><% } %></td>
+    <td><span><%= oneDay ? 'Check in / Check out' : 'Days in report' %></span><b><%= oneDay ? (p.days[0].in ? T(p.days[0].in) : '—') + ' / ' + (p.days[0].out ? T(p.days[0].out) : '—') : p.days.length %></b></td>
+    <td><span>Distance travelled</span><b><%= oneDay && p.days[0].km === null ? 'Not recorded' : km(p.totals.km) + ' km' %></b><% if (!oneDay && p.totals.kmMissing) { %><br><small><%= p.totals.kmMissing %> working day(s) without a full meter reading</small><% } %></td>
+    <td><span>Customers met</span><b><%= p.totals.customers %></b><% if (p.totals.met > p.totals.customers) { %><br><small><%= p.totals.met %> meetings</small><% } %></td>
+  </tr></table>
+  <table class="list">
+    <colgroup><col style="width:5%"><col style="width:10%"><col style="width:24%"><col style="width:13%"><col style="width:23%"><col style="width:25%"></colgroup>
+    <thead><tr><th>#</th><th>Time</th><th>Customer met</th><th>Phone</th><th>Location</th><th>Feedback</th></tr></thead>
+    <tbody>
+    <% p.days.forEach(d => { %>
+      <tr class="day <%= d.visits.length ? 'with' : '' %>"><td colspan="6"><b><%= D(d.date, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) %></b> · <b><%= d.status %></b><% if (d.in) { %> · In <%= T(d.in) %> · Out <%= d.out ? T(d.out) : 'not recorded' %><% } %><% if (d.km !== null) { %> · <%= km(d.km) %> km (meter <%= km(d.startKm) %> to <%= km(d.endKm) %>)<% } else if (d.status === 'Present') { %> · distance not recorded<% } %> · <%= d.visits.length %> met</td></tr>
+      <% d.visits.forEach((v, n) => { %>
+      <tr class="visit"><td><%= n + 1 %></td><td><%= T(v.at) %></td>
+        <td><b><%= v.customer %></b><% if (v.contact) { %><br><%= v.contact %><% } %><% if (v.purpose) { %><br><small><%= v.purpose %></small><% } %></td>
+        <td><%= v.phone || '—' %></td>
+        <td><%= [v.place, v.area].filter(Boolean).join(', ') || (v.gps ? '' : 'Not recorded') %><% if (v.gps) { %><% if (v.place || v.area) { %><br><% } %><a href="https://maps.google.com/?q=<%= v.gps.lat %>,<%= v.gps.lng %>">Map: <%= Number(v.gps.lat).toFixed(4) %>, <%= Number(v.gps.lng).toFixed(4) %></a><% } %></td>
+        <td></td></tr>
+      <% }) %>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+<% }) %>
+<div class="foot">Distance is from the bike meter readings at check-in and check-out. Generated by <%= by %> on <%= new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) %>.</div>
+</body></html>
