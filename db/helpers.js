@@ -105,8 +105,9 @@ function getPositionPermissions(positionCode, roleOverride) {
 }
 
 // Send an in-app + push + WhatsApp notification to every admin and manager.
-function notifyAdmins(title, body = '', url = '/') {
-  const admins = db.prepare("SELECT id FROM users WHERE role IN ('admin','manager') AND is_hr_active=1").all();
+// sales: the news is about sales, so Regional Sales Managers get it too.
+function notifyAdmins(title, body = '', url = '/', { sales = false } = {}) {
+  const admins = db.prepare(`SELECT id FROM users WHERE role IN ('admin','manager'${sales ? ",'sales_manager'" : ''}) AND is_hr_active=1`).all();
   admins.forEach(a => createNotification(a.id, title, body, 'info', url));
   require('../lib/whatsapp').sendToAdmin(`*${title}*\n${body}`);
 }

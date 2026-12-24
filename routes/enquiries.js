@@ -8,6 +8,7 @@ const {
   nextEnquiryNumber, nextEnquiryQuotationNumber, getEnquiryTimeline,
 } = require('../db');
 const { generatePDF } = require('../pdf');
+const { PENDING_VISIT_SQL } = require('../lib/salesTeam');
 
 const STAGES = {
   phone_followup:    { label: 'Phone Follow-up',    order: 1, color: 'primary' },
@@ -20,7 +21,7 @@ const CALL_STATUSES = ['Interested', 'Not Interested', 'Busy', 'Switch Off', 'Ca
 const LEAD_SOURCES = ['Walk-in', 'Reference', 'Call', 'Field Visit', 'Advertisement', 'Exhibition', 'Other'];
 
 function canSeeAll(res) {
-  return res.locals.hasPerm('*') || res.locals.hasPerm('hr_admin');
+  return res.locals.hasPerm('*') || res.locals.hasPerm('hr_admin') || res.locals.hasPerm('sales_team');
 }
 
 function stageAtLeast(stage, target) {
@@ -52,6 +53,7 @@ function getEnquiries(user, res, filters = {}) {
   if (filters.lead_source) { sql += ' AND e.lead_source = ?'; params.push(filters.lead_source); }
   if (filters.from) { sql += ' AND date(e.created_at,\'+330 minutes\') >= ?'; params.push(filters.from); }
   if (filters.to)   { sql += ' AND date(e.created_at,\'+330 minutes\') <= ?'; params.push(filters.to); }
+  if (filters.visit === 'pending') sql += ` AND ${PENDING_VISIT_SQL('e')}`;
   if (filters.q) {
     sql += ' AND (e.customer_name LIKE ? OR e.phone LIKE ? OR e.village_city LIKE ? OR e.district LIKE ? OR e.enquiry_number LIKE ? OR e.machine_interested LIKE ?)';
     const like = `%${filters.q}%`;
@@ -64,6 +66,7 @@ function getEnquiries(user, res, filters = {}) {
 router.get('/', (req, res) => {
   const user = res.locals.user;
   const { q = '', stage = '', status = 'active', assigned_to = '', district = '', machine = '', lead_source = '', from = '', to = '' } = req.query;
+  const visit = req.query.visit === 'pending' ? 'pending' : '';   // not visited yet
   const page = Math.max(1, parseInt(req.query.page) || 1);
   const perPage = 50;
 
@@ -77,14 +80,14 @@ router.get('/', (req, res) => {
   };
   const sort = SORTS[req.query.sort] ? req.query.sort : 'updated';
 
-  const { sql, params } = getEnquiries(user, res, { q, stage, status: status || undefined, assigned_to, district, machine, lead_source, from, to });
+  const { sql, params } = getEnquiries(user, res, { q, stage, status: status || undefined, assigned_to, district, machine, lead_source, from, to, visit });
   const total = db.prepare(`SELECT COUNT(*) as c FROM (${sql})`).get(...params).c;
   const enquiries = db.prepare(`${sql} ORDER BY ${SORTS[sort]}, e.id DESC LIMIT ? OFFSET ?`).all(...params, perPage, (page - 1) * perPage);
 
   const staff = db.prepare("SELECT id, full_name FROM users WHERE role NOT IN ('admin') ORDER BY full_name").all();
   res.render('enquiries/list', {
     title: 'Enquiries', enquiries, STAGES, staff, LEAD_SOURCES,
-    q, stage, status, assigned_to, district, machine, lead_source, from, to, sort,
+    q, stage, status, assigned_to, district, machine, lead_source, from, to, sort, visit,
     allAccess: canSeeAll(res), page, perPage, total, totalPages: Math.ceil(total / perPage) || 1,
   });
 });
@@ -248,7 +251,7 @@ router.get('/sales-manager', (req, res) => {
     ORDER BY e.updated_at DESC LIMIT 15
   `).all(thisMonth);
 
-  const asoList = db.prepare(`SELECT id, full_name FROM users WHERE role IN ('sales','staff','admin','manager') ORDER BY full_name`).all();
+  const asoList = db.prepare(`SELECT id, full_name FROM users WHERE role IN ('sales','staff','admin','manager','sales_manager') ORDER BY full_name`).all();
 
   res.render('enquiries/sales-manager', {
     title: 'Sales Manager Dashboard',
@@ -260,8 +263,8 @@ router.get('/sales-manager', (req, res) => {
 // ── Excel export ──────────────────────────────────────────────────────────────
 router.get('/export', (req, res) => {
   const user = res.locals.user;
-  const { q = '', stage = '', status = '', assigned_to = '', district = '', machine = '', lead_source = '', from = '', to = '' } = req.query;
-  const { sql, params } = getEnquiries(user, res, { q, stage, status: status || undefined, assigned_to, district, machine, lead_source, from, to });
+  const { q = '', stage = '', status = '', assigned_to = '', district = '', machine = '', lead_source = '', from = '', to = '', visit = '' } = req.query;
+  const { sql, params } = getEnquiries(user, res, { q, stage, status: status || undefined, assigned_to, district, machine, lead_source, from, to, visit });
   const rows = db.prepare(`${sql} ORDER BY e.updated_at DESC LIMIT 5000`).all(...params);
 
   const data = [
@@ -496,7 +499,7 @@ router.post('/:id/close', (req, res) => {
   if (enquiry.assigned_to && enquiry.assigned_to !== user.id) {
     createNotification(enquiry.assigned_to, 'Sale Completed', `Sale closed for ${enquiry.customer_name} (${enquiry.enquiry_number}).`, 'success', `/enquiries/${enquiry.id}`);
   }
-  const managers = db.prepare("SELECT id FROM users WHERE role IN ('admin','manager')").all();
+  const managers = db.prepare("SELECT id FROM users WHERE role IN ('admin','manager','sales_manager')").all();
   managers.forEach(m => { if (m.id !== user.id) createNotification(m.id, 'Sale Completed', `${enquiry.customer_name} (${enquiry.enquiry_number}) — ₹${sale_amount || 0}`, 'success', `/enquiries/${enquiry.id}`); });
 
   req.session.flash = { success: 'Sale closed. Enquiry marked as Won.' };

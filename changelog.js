@@ -6,6 +6,21 @@ module.exports = [
   {
     date: '2026-12-24',
     items: [
+      { commit: '', type: 'new', title: 'Dashboard for Regional Sales Managers',
+        details: [
+          'Regional Sales Managers now open on a sales dashboard instead of the Telecaller page.',
+          'It shows enquiries pending for visit (hot ones first, then the longest wait), visits today, follow-ups overdue, a 30-day visit heatmap and each salesperson\'s check-in and visits.',
+          'Assign or change the salesperson for an enquiry directly from the list.',
+          'They see the whole sales team: enquiries, customers, quotations, site visits, route maps and sales reports. Quotations made by others can be viewed and downloaded, not edited.',
+          'Service, spares, operations and HR pages are closed to them. They still approve leave for people who report to them (HR → Leave Approvals).',
+          'The Enquiries page has a new Pending for visit filter for everyone in sales.',
+        ],
+      },
+      { commit: '', type: 'improved', title: 'Organisation chart only for HR and admin',
+        details: [
+          'Only HR staff and the admin can open the organisation chart. Managers no longer see it.',
+        ],
+      },
       { commit: '', type: 'new', title: 'Separate bank accounts for machine sales and spare sales',
         details: [
           'Settings now has two bank sections: Machine Sales Bank Account and Spare Sales Bank Account.',

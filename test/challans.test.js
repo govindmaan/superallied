@@ -15,7 +15,7 @@ const place = (username, position, role) => Number(db.prepare(
   .run(username, 'x', username, role, position, position).lastInsertRowid);
 const coord   = place('coord', 'service_coordinator', 'service_coordinator');
 const headOps = place('gm', 'head_ops', 'manager');
-const rsm     = place('rsm1', 'rsm', 'manager');                  // a manager, but not the spares approver
+const rsm     = place('mgr1', 'ncr_branch_mgr', 'manager');                  // a manager, but not the spares approver
 const store   = place('store1', 'store_parts_exec', 'office');
 const acct    = place('acct1', 'accountant', 'accountant');
 

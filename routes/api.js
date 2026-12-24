@@ -29,7 +29,7 @@ router.get('/api/customers/search', requireLogin, (req, res) => {
   const isAdmin = res.locals.hasPerm('*');
   let sql = "SELECT id, name, phone, gstin FROM customers WHERE deleted_at IS NULL AND (name LIKE ? OR phone LIKE ?)";
   const params = [`%${q}%`, `%${q}%`];
-  if (!isAdmin) { sql += ' AND created_by=?'; params.push(req.session.userId); }
+  if (!isAdmin && !res.locals.hasPerm('sales_team')) { sql += ' AND created_by=?'; params.push(req.session.userId); }
   sql += ' LIMIT 10';
   const rows = db.prepare(sql).all(...params);
   res.json(rows);
@@ -49,6 +49,7 @@ router.get('/api/search', requireLogin, (req, res) => {
   const uid     = req.session.userId;
   const isAdmin = role === 'admin';
   const isMgr   = ['admin', 'manager'].includes(role);
+  const allSales = isAdmin || res.locals.hasPerm('sales_team');   // whole sales team's records
   const can     = (p) => isAdmin || res.locals.hasPerm(p);
   const none    = [];  // result for sections this user can't see
 
@@ -73,7 +74,7 @@ router.get('/api/search', requireLogin, (req, res) => {
       SELECT id, enquiry_number, customer_name, phone, current_stage
       FROM enquiries
       WHERE (LOWER(enquiry_number) LIKE ? OR LOWER(customer_name) LIKE ? OR phone LIKE ?)
-        ${isMgr ? '' : `AND assigned_to = ${Number(uid)}`}
+        ${isMgr || allSales ? '' : `AND assigned_to = ${Number(uid)}`}
       ORDER BY updated_at DESC
       LIMIT ?
     `).all(`%${query}%`, `%${query}%`, `%${query}%`, CAT_LIMIT);
@@ -144,7 +145,7 @@ router.get('/api/search', requireLogin, (req, res) => {
       SELECT id, name, phone, gstin
       FROM customers
       WHERE deleted_at IS NULL AND (LOWER(name) LIKE ? OR phone LIKE ?)
-        ${isAdmin ? '' : `AND created_by = ${Number(uid)}`}
+        ${allSales ? '' : `AND created_by = ${Number(uid)}`}
       LIMIT ?
     `).all(`%${query}%`, `%${query}%`, CAT_LIMIT);
 
@@ -162,7 +163,7 @@ router.get('/api/search', requireLogin, (req, res) => {
       JOIN customers c ON c.id = q.customer_id
       JOIN machines m ON m.id = q.machine_id
       WHERE (q.quotation_number LIKE ? OR LOWER(c.name) LIKE ?)
-        ${isAdmin ? '' : `AND q.cancelled_at IS NULL AND q.user_id = ${Number(uid)}`}
+        ${isAdmin ? '' : allSales ? 'AND q.cancelled_at IS NULL' : `AND q.cancelled_at IS NULL AND q.user_id = ${Number(uid)}`}
       ORDER BY q.created_at DESC
       LIMIT ?
     `).all(`%${query}%`, `%${query}%`, CAT_LIMIT);

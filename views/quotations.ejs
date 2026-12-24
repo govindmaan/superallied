@@ -58,10 +58,12 @@
               </form>
               <% } else { %>
               <a href="/quotations/<%= q.id %>/pdf" class="btn btn-sm btn-danger me-1" title="<%= t("Download PDF") %>"><i class="bi bi-file-pdf"></i></a>
+              <% if (canEdit(q)) { %>
               <a href="/quotations/<%= q.id %>/edit" class="btn btn-sm btn-outline-secondary me-1" title="<%= t("Edit") %>"><i class="bi bi-pencil"></i></a>
               <form method="POST" action="/quotations/<%= q.id %>/delete" class="d-inline" onsubmit="return confirm('Cancel quotation <%= q.quotation_number %>? It will be removed from your list.')">
                 <button class="btn btn-sm btn-outline-danger" title="<%= t("Cancel quotation") %>"><i class="bi bi-trash"></i></button>
               </form>
+              <% } %>
               <% } %>
             </td>
           </tr>

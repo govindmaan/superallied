@@ -54,10 +54,10 @@
             <td class="text-end">
               <a href="/quotations/new?customer_id=<%= c.id %>" class="btn btn-sm btn-outline-danger me-1" title="<%= t("New Quotation") %>"><i class="bi bi-file-earmark-plus"></i></a>
               <a href="/customers/<%= c.id %>/edit" class="btn btn-sm btn-outline-secondary me-1" title="<%= t("Edit") %>"><i class="bi bi-pencil"></i></a>
-              <form method="POST" action="/customers/<%= c.id %>/delete" class="d-inline"
+              <% if (canDelete(c)) { %><form method="POST" action="/customers/<%= c.id %>/delete" class="d-inline"
                     onsubmit="return confirm(<%= JSON.stringify('Delete customer "' + c.name + '"?' + (c.quote_count ? ' Their ' + c.quote_count + ' quotation(s) are kept.' : '')) %>)">
                 <button class="btn btn-sm btn-outline-danger" title="<%= t("Delete") %>"><i class="bi bi-trash"></i></button>
-              </form>
+              </form><% } %>
             </td>
             <% } %>
           </tr>

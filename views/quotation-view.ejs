@@ -9,7 +9,7 @@
         <button class="btn btn-success"><i class="bi bi-arrow-counterclockwise me-1"></i><%= t("Restore") %></button>
       </form>
       <% } else { %>
-      <a href="/quotations/<%= q.id %>/edit" class="btn btn-outline-secondary"><i class="bi bi-pencil me-1"></i><%= t("Edit") %></a>
+      <% if (canEdit) { %><a href="/quotations/<%= q.id %>/edit" class="btn btn-outline-secondary"><i class="bi bi-pencil me-1"></i><%= t("Edit") %></a><% } %>
       <a href="/quotations/<%= q.id %>/pdf" class="btn btn-danger"><i class="bi bi-file-pdf me-1"></i><%= t("Download PDF") %></a>
       <% } %>
     </div>

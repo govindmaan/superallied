@@ -11,8 +11,11 @@ const router = express.Router();
 function canAccessCustomer(res, customer) {
   if (res.locals.hasPerm('*')) return true;
   if (customer.deleted_at) return false;
-  return customer.created_by != null && customer.created_by === res.locals.user?.id;
+  if (res.locals.hasPerm('sales_team')) return true;      // Regional Sales Manager: the whole team's
+  return isOwnCustomer(res, customer);
 }
+const isOwnCustomer = (res, customer) => customer.created_by != null && customer.created_by === res.locals.user?.id;
+const canDeleteCustomer = (res, customer) => canAccessCustomer(res, customer) && (res.locals.hasPerm('*') || isOwnCustomer(res, customer));
 
 // Normalise + validate GSTIN / PAN / Aadhaar from the customer form. Blank is allowed.
 // PAN is characters 3–12 of a GSTIN, so it is filled in from the GSTIN when left empty.
@@ -38,11 +41,11 @@ router.get('/customers', requireLogin, (req, res) => {
              WHERE c.deleted_at IS ${showDeleted ? 'NOT ' : ''}NULL`;
   const params = [];
   if (q) { sql += ' AND (c.name LIKE ? OR c.phone LIKE ? OR c.gstin LIKE ? OR c.pan LIKE ?)'; params.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`); }
-  if (!isAdmin) { sql += ' AND c.created_by=?'; params.push(req.session.userId); }
+  if (!isAdmin && !res.locals.hasPerm('sales_team')) { sql += ' AND c.created_by=?'; params.push(req.session.userId); }
   sql += ' ORDER BY c.name';
   const customers = db.prepare(sql).all(...params);
   const deletedCount = isAdmin ? db.prepare('SELECT COUNT(*) AS c FROM customers WHERE deleted_at IS NOT NULL').get().c : 0;
-  res.render('customers', { title: 'Customers', customers, q, showDeleted, deletedCount, isAdmin });
+  res.render('customers', { title: 'Customers', customers, q, showDeleted, deletedCount, isAdmin, canDelete: (c) => canDeleteCustomer(res, c) });
 });
 
 router.get('/customers/new', requireLogin, (req, res) => {
@@ -96,7 +99,7 @@ router.post('/customers/:id', requireLogin, (req, res) => {
 
 router.post('/customers/:id/delete', requireLogin, (req, res) => {
   const customer = db.prepare('SELECT * FROM customers WHERE id = ?').get(req.params.id);
-  if (!customer || !canAccessCustomer(res, customer)) {
+  if (!customer || !canDeleteCustomer(res, customer)) {
     req.session.flash = { error: customer ? `You don't have permission to delete this customer.` : 'Customer not found.' };
     return res.redirect('/customers');
   }

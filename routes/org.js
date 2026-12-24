@@ -1,5 +1,5 @@
 // Organisation chart (growth plan v2): positions, who sits where, and where
-// each person's approvals go. Admin places people; HR admins can view.
+// each person's approvals go. Admin places people; HR can view; nobody else.
 const express = require('express');
 const { db, auditLog } = require('../db');
 const org = require('../lib/org');
@@ -9,7 +9,7 @@ const router = express.Router();
 const isAdmin = (res) => res.locals.hasPerm('*');
 
 router.get('/', (req, res) => {
-  if (!isAdmin(res) && !res.locals.hasPerm('hr_admin')) {
+  if (!isAdmin(res) && !res.locals.hasPerm('org_chart')) {
     req.session.flash = { error: 'Only the admin and HR can see the organisation chart.' };
     return res.redirect('/');
   }
@@ -35,9 +35,12 @@ router.post('/place', (req, res) => {
   if (!isAdmin(res)) return res.status(403).send('Admin only');
   const uid = +req.body.user_id;
   const pos = org.positionByCode(req.body.position_code);
-  const u = db.prepare('SELECT id, full_name FROM users WHERE id=?').get(uid);
+  const u = db.prepare('SELECT id, full_name, role FROM users WHERE id=?').get(uid);
   if (!u || !pos) { req.session.flash = { error: 'Choose a person and a position.' }; return res.redirect('/org-chart'); }
   db.prepare('UPDATE users SET position_code=?, designation=?, department=? WHERE id=?').run(pos.code, pos.title, pos.section, uid);
+  // The Regional Sales Manager role comes and goes with the position
+  if (pos.default_role === 'sales_manager' || u.role === 'sales_manager')
+    db.prepare("UPDATE users SET role=? WHERE id=? AND role<>'admin'").run(pos.default_role || 'employee', uid);
   auditLog(req.session.userId, 'position_set', 'user', uid, `${u.full_name} → ${pos.title}`);
   req.session.flash = { success: `${u.full_name} placed as ${pos.title}.` };
   res.redirect('/org-chart#pos-' + pos.code);

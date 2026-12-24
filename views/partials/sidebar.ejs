@@ -2,6 +2,9 @@
   const isAdmin = typeof hasPerm === 'function' && hasPerm('*');
   const isMgr   = isAdmin || (typeof hasPerm === 'function' && hasPerm('hr_admin'));
   const can     = (p) => isAdmin || (typeof hasPerm === 'function' && hasPerm(p));
+  // Regional Sales Manager: the whole sales team, nothing outside sales
+  const regional = !isAdmin && can('sales_team');
+  const salesMgr = isMgr || regional;
   // Route map: everyone who records visits sees their own; admin sees everyone's
   const routeMap = isAdmin || can('field_visit') || can('route_map') || can('enquiries');
   // Travel allowance switched off for this person (admin, Employee form): no claim links
@@ -28,11 +31,12 @@
     // ── 1. SALES ───────────────────────────────────────────────────────────────
     { id: 'sales', label: t('Sales'), icon: 'bi-graph-up-arrow', groups: [
       { items: [
+        { href: '/regional-dashboard',  icon: 'bi-speedometer2',           label: t('Regional Sales Dashboard'), show: isAdmin, keys: ['regional'] },
         { href: '/my-leads',            icon: 'bi-person-badge-fill',      label: t('My Leads'),           show: can('enquiries'), keys: ['myleads'] },
         { href: '/enquiries',           icon: 'bi-funnel-fill',            label: t('Enquiries'),          show: isMgr || can('enquiries'), keys: ['enquiries'] },
         { href: '/enquiries/pipeline',  icon: 'bi-kanban',                 label: t('Pipeline'),           show: isMgr || can('enquiries') },
         { href: '/enquiries/dashboard',      icon: 'bi-bar-chart-fill',   label: t('Enquiry Dashboard'),       show: isMgr || can('enquiries') },
-        { href: '/enquiries/sales-manager', icon: 'bi-graph-up-arrow',   label: t('Sales Manager Dashboard'), show: isMgr, keys: ['sales-manager'] },
+        { href: '/enquiries/sales-manager', icon: 'bi-graph-up-arrow',   label: t('Sales Manager Dashboard'), show: salesMgr, keys: ['sales-manager'] },
         { href: '/customers',           icon: 'bi-people-fill',            label: t('Customers'),          show: can('customers'),  keys: ['customers'] },
         { href: '/quotations',          icon: 'bi-file-earmark-text-fill', label: t('Machine Quotations'), show: can('quotations'), keys: ['quotations'] },
       ]},
@@ -51,13 +55,13 @@
       ]},
       { label: t('Field'), items: [
         { href: '/visits',            icon: 'bi-geo-alt-fill',    label: t('Site Visits'),     show: can('field_visit'),                    keys: ['visits'] },
-        { href: '/visits/admin',      icon: 'bi-collection-fill', label: t('All Site Visits'), show: isMgr,                                 keys: ['visits-admin'] },
-        { href: '/route-map',         icon: 'bi-map-fill',        label: isAdmin ? t('Route Maps') : t('My Route Map'), show: routeMap, keys: ['route'] },
-        { href: '/route-map/heatmap', icon: 'bi-fire',            label: t('Visit Heatmap'),   show: isAdmin || can('expense_approval') },
+        { href: '/visits/admin',      icon: 'bi-collection-fill', label: t('All Site Visits'), show: salesMgr,                               keys: ['visits-admin'] },
+        { href: '/route-map',         icon: 'bi-map-fill',        label: isAdmin || regional ? t('Route Maps') : t('My Route Map'), show: routeMap, keys: ['route'] },
+        { href: '/route-map/heatmap', icon: 'bi-fire',            label: t('Visit Heatmap'),   show: isAdmin || regional || can('expense_approval') },
       ]},
       { label: t('Sales Team'), items: [
-        { href: '/salespersons',                 icon: 'bi-person-badge-fill', label: t('Salespersons'),      show: isMgr, keys: ['salespersons'] },
-        { href: '/salespersons/reports/summary', icon: 'bi-bar-chart-fill',    label: t('Sales Reports'),     show: isMgr },
+        { href: '/salespersons',                 icon: 'bi-person-badge-fill', label: t('Salespersons'),      show: salesMgr, keys: ['salespersons'] },
+        { href: '/salespersons/reports/summary', icon: 'bi-bar-chart-fill',    label: t('Sales Reports'),     show: salesMgr },
         { href: '/calculator',                   icon: 'bi-calculator-fill',   label: t('Profit Calculator'), show: isAdmin, keys: ['calculator'] },
       ]},
     ]},
@@ -71,8 +75,8 @@
       ]},
       { label: t('Field'), items: [
         { href: '/visits',            icon: 'bi-geo-alt-fill',    label: t('Site Visits'),     show: can('field_visit'),                    keys: ['visits'] },
-        { href: '/visits/admin',      icon: 'bi-collection-fill', label: t('All Site Visits'), show: isMgr,                                 keys: ['visits-admin'] },
-        { href: '/route-map',         icon: 'bi-map-fill',        label: isAdmin ? t('Route Maps') : t('My Route Map'), show: routeMap, keys: ['route'] },
+        { href: '/visits/admin',      icon: 'bi-collection-fill', label: t('All Site Visits'), show: salesMgr,                               keys: ['visits-admin'] },
+        { href: '/route-map',         icon: 'bi-map-fill',        label: isAdmin || regional ? t('Route Maps') : t('My Route Map'), show: routeMap, keys: ['route'] },
         { href: '/route-map/heatmap', icon: 'bi-fire',            label: t('Visit Heatmap'),   show: isAdmin || can('expense_approval') },
       ]},
       { label: t('Spares'), items: [
@@ -130,9 +134,9 @@
       { label: t('HR Admin'), items: [
         { href: '/hr/dashboard',  icon: 'bi-grid-fill',          label: t('HR Dashboard'),       show: can('hr_admin'),                          keys: ['hr'] },
         { href: '/hr/employees',  icon: 'bi-person-lines-fill',  label: t('Employees'),          show: can('hr_admin') },
-        { href: '/org-chart',     icon: 'bi-diagram-3',          label: t('Organisation Chart'), show: can('hr_admin') && !isAdmin },
+        { href: '/org-chart',     icon: 'bi-diagram-3',          label: t('Organisation Chart'), show: can('org_chart') && !isAdmin },
         { href: '/hr/attendance', icon: 'bi-calendar-week-fill', label: t('Attendance Report'),  show: can('hr_admin') },
-        { href: '/hr/leaves',     icon: 'bi-check2-square',      label: t('Leave Approvals'),    show: can('hr_admin') && can('leave_approval') },
+        { href: '/hr/leaves',     icon: 'bi-check2-square',      label: t('Leave Approvals'),    show: (can('hr_admin') || regional) && can('leave_approval') },
         { href: '/hr/salary',     icon: 'bi-wallet2',            label: t('Salary Manager'),     show: can('hr_admin') && can('salary_admin') },
       ]},
     ]},
@@ -288,7 +292,12 @@
   // Bottom bar on phones for field staff (sales, service, office…); admin/manager/HR use the sidebar
   const fieldUser = user && !isMgr;
   const p = (typeof currentPath !== 'undefined' && currentPath) || '';
-  const bottomNav = (can('telecaller') && !isAdmin) ? [
+  const bottomNav = regional ? [
+    { href: '/', icon: 'bi-house-door-fill', label: t('Home'), on: p === '/' },
+    { href: '/enquiries', icon: 'bi-funnel-fill', label: t('Enquiries'), on: p.startsWith('/enquiries') },
+    { href: '/?visit=1', icon: 'bi-geo-alt-fill', label: t('Visit'), center: true },
+    { href: '/route-map/heatmap', icon: 'bi-fire', label: t('Heatmap'), on: p.startsWith('/route-map') },
+  ] : (can('telecaller') && !isAdmin) ? [
     { href: '/telecaller',         icon: 'bi-house-door-fill',     label: t('Home'),       on: p === '/telecaller' },
     { href: '/telecaller/queue',   icon: 'bi-telephone-outbound',  label: t('Call Queue'), on: p.startsWith('/telecaller/call') },
     { href: '/telecaller/new',     icon: 'bi-plus-circle-fill',    label: t('New'),        center: true },

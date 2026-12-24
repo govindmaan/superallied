@@ -13,7 +13,7 @@ module.exports = [
   ['head_finance', 'Head of Finance and Admin',    2, 'Support',    'owner', 1, '₹70–80k', 'head_of_finance', 'Accounts, cash, HR, compliance; approves all expenses'],
 
   // Level 3 — managers
-  ['rsm',                 'Regional Sales Manager',          3, 'Sales',      'head_sales',   3, '₹45–55k + incentive', 'manager',          'Meerut region, North region, NCR'],
+  ['rsm',                 'Regional Sales Manager',          3, 'Sales',      'head_sales',   3, '₹45–55k + incentive', 'sales_manager',    'Meerut region, North region, NCR'],
   ['workshop_mgr',        'Meerut Workshop Manager',         3, 'Service',    'head_service', 1, '₹40–45k',             'service',          ''],
   ['asp_network_mgr',     'ASP Network Manager',             3, 'Service',    'head_service', 1, '₹40–45k',             'service',          'Runs and audits the service partners'],
   ['logistics_parts_mgr', 'Logistics and Parts Manager',     3, 'Operations', 'head_ops',     1, '₹38–45k',             'office',           ''],

@@ -550,4 +550,5 @@ function closeVisitModal(){
   bootstrap.Modal.getInstance(document.getElementById('visitModal'))?.hide();
 }
 </script>
+<script>if (new URLSearchParams(location.search).get('visit') === '1') window.addEventListener('load', () => { history.replaceState(null, '', '/'); openVisitModal(); });</script>
 </body></html>

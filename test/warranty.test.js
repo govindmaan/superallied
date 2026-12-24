@@ -17,7 +17,7 @@ const place = (username, position, role) => Number(db.prepare(
   "INSERT INTO users (username,password_hash,full_name,role,position_code) VALUES (?,'x',?,?,?)").run(username, username, role, position).lastInsertRowid);
 const coord = place('w_coord', 'service_coordinator', 'service_coordinator');
 const hos   = place('w_hos', 'head_service', 'manager');
-const other = place('w_rsm', 'rsm', 'manager');            // a manager, not the warranty approver
+const other = place('w_mgr', 'ncr_branch_mgr', 'manager');            // a manager, not the warranty approver
 const store = place('w_store', 'store_parts_exec', 'office');
 const eng   = place('w_eng', 'service_engineer', 'service');
 

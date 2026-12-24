@@ -34,7 +34,7 @@ router.get('/dashboard', (req, res) => {
 
 // ── Employee List ─────────────────────────────────────────────────────────────
 const org = require('../lib/org');
-const ALL_ROLES = ['admin','manager','hr','sales','office','service','service_coordinator','staff','employee','accountant','accounts_manager'];
+const ALL_ROLES = ['admin','manager','hr','sales','office','service','service_coordinator','staff','employee','accountant','accounts_manager','sales_manager'];
 
 router.get('/employees', (req, res) => {
   const { q, dept, role, status } = req.query;
@@ -49,7 +49,7 @@ router.get('/employees', (req, res) => {
 
   const employees = db.prepare(sql).all(...params);
   const departments = db.prepare("SELECT DISTINCT department FROM users WHERE department != ''").all().map(r => r.department);
-  const managers  = db.prepare("SELECT id, full_name FROM users WHERE role IN ('admin','manager') ORDER BY full_name").all();
+  const managers  = db.prepare("SELECT id, full_name FROM users WHERE role IN ('admin','manager','sales_manager') ORDER BY full_name").all();
 
   res.render('hr/employees', { title: 'Employees', employees, departments, managers, allRoles: ALL_ROLES,
     q: q||'', dept: dept||'', role: role||'', status: status||'' });
@@ -57,7 +57,7 @@ router.get('/employees', (req, res) => {
 
 // ── New employee form ─────────────────────────────────────────────────────────
 router.get('/employees/new', (req, res) => {
-  const managers = db.prepare("SELECT id, full_name FROM users WHERE role IN ('admin','manager') ORDER BY full_name").all();
+  const managers = db.prepare("SELECT id, full_name FROM users WHERE role IN ('admin','manager','sales_manager') ORDER BY full_name").all();
   res.render('hr/employee-form', { title: 'Add Employee', emp: null, managers, allRoles: ALL_ROLES, positions: org.formOptions(), sections: org.SECTIONS });
 });
 
@@ -120,7 +120,7 @@ router.get('/employees/:id', (req, res) => {
 router.get('/employees/:id/edit', (req, res) => {
   const emp = db.prepare('SELECT * FROM users WHERE id=?').get(req.params.id);
   if (!emp) return res.redirect('/hr/employees');
-  const managers = db.prepare("SELECT id, full_name FROM users WHERE role IN ('admin','manager') ORDER BY full_name").all();
+  const managers = db.prepare("SELECT id, full_name FROM users WHERE role IN ('admin','manager','sales_manager') ORDER BY full_name").all();
   res.render('hr/employee-form', { title: 'Edit Employee', emp, managers, allRoles: ALL_ROLES, positions: org.formOptions(), sections: org.SECTIONS });
 });
 
@@ -284,9 +284,11 @@ router.get('/leaves', (req, res) => {
   if (conds.length) sql += ' WHERE ' + conds.join(' AND ');
   sql += ' ORDER BY l.created_at DESC';
 
-  const leaves    = db.prepare(sql).all(...params);
-  const employees = db.prepare("SELECT id, full_name, employee_code FROM users WHERE is_hr_active=1 ORDER BY full_name").all();
-  const pending   = db.prepare("SELECT COUNT(*) as c FROM leaves WHERE status='pending'").get().c;
+  // Without HR access (Regional Sales Manager): only requests routed to this person
+  const mine = (uid) => res.locals.hasPerm('hr_admin') || org.approverIdsFor(uid).includes(req.session.userId);
+  const leaves    = db.prepare(sql).all(...params).filter(l => mine(l.user_id));
+  const employees = db.prepare("SELECT id, full_name, employee_code FROM users WHERE is_hr_active=1 ORDER BY full_name").all().filter(e => mine(e.id));
+  const pending   = db.prepare("SELECT user_id FROM leaves WHERE status='pending'").all().filter(l => mine(l.user_id)).length;
 
   res.render('hr/leaves', { title: 'Leave Requests', leaves, employees,
     stFilter: st||'', empFilter: emp||'', pending });
@@ -297,6 +299,10 @@ router.post('/leaves/:id/review', (req, res) => {
   const { status, comment } = req.body;
   const leave = db.prepare('SELECT * FROM leaves WHERE id=?').get(req.params.id);
   if (!leave) return res.redirect('/hr/leaves');
+  if (!res.locals.hasPerm('hr_admin') && !org.approverIdsFor(leave.user_id).includes(req.session.userId)) {
+    req.session.flash = { error: 'This leave request goes to another approver.' };
+    return res.redirect('/hr/leaves');
+  }
 
   db.prepare('UPDATE leaves SET status=?, reviewed_by=?, reviewer_comment=? WHERE id=?')
     .run(status, req.session.userId, comment||'', leave.id);

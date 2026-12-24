@@ -50,7 +50,7 @@
               <option value="Other" <%= enquiry?.machine_interested==='Other'?'selected':'' %>><%= t("Other") %></option>
             </select>
           </div>
-          <% if (user.role === 'admin' || user.role === 'manager') { %>
+          <% if (user.role === 'admin' || user.role === 'manager' || hasPerm('sales_team')) { %>
           <div class="col-md-6">
             <label class="form-label small fw-semibold"><%= t("Assign To") %></label>
             <select class="form-select" name="assigned_to">

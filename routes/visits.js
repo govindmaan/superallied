@@ -2,6 +2,8 @@ const express = require('express');
 const router  = express.Router();
 const { db, auditLog, notifyAdmins } = require('../db');
 const { requireManagerOrAdmin } = require('../lib/auth');
+const { sectionOf } = require('../lib/org');
+const { isRegional, TEAM_SQL } = require('../lib/salesTeam');
 
 // ── Log a field visit (JSON API) ──────────────────────────────────────────────
 // Photo and customer name are mandatory. Location is the device GPS; if GPS is
@@ -42,7 +44,7 @@ router.post('/', (req, res) => {
   notifyAdmins(
     `New Site Visit: ${customer_name.trim()}`,
     `${actorName} logged a visit to ${customer_name.trim()}${phone ? ' (' + phone + ')' : ''}${purpose ? ' — ' + purpose : ''} [${visitId}]`,
-    '/visits/admin'
+    '/visits/admin', { sales: sectionOf(req.session.userId) === 'Sales' }
   );
 
   const visit = db.prepare('SELECT * FROM field_visits WHERE id=?').get(result.lastInsertRowid);
@@ -58,8 +60,9 @@ router.get('/', (req, res) => {
   res.render('visits', { title: 'My Field Visits', visits, todayCount });
 });
 
-// ── Admin: all visits (manager + admin) ──────────────────────────────────────
-router.get('/admin', requireManagerOrAdmin, (req, res) => {
+// ── All visits (manager + admin); a Regional Sales Manager sees the sales team's ─
+router.get('/admin', (req, res, next) => isRegional(res) ? next() : requireManagerOrAdmin(req, res, next), (req, res) => {
+  const team = isRegional(res) ? `AND ${TEAM_SQL('u')}` : '';
   const page  = Math.max(1, parseInt(req.query.page) || 1);
   const limit = 30;
   const offset = (page - 1) * limit;
@@ -71,16 +74,16 @@ router.get('/admin', requireManagerOrAdmin, (req, res) => {
   if (dateFilter) { where += " AND date(fv.visit_time,'+330 minutes')=?"; params.push(dateFilter); }
   if (empFilter)  { where += ' AND fv.user_id=?'; params.push(empFilter); }
 
-  const total  = db.prepare(`SELECT COUNT(*) AS c FROM field_visits fv WHERE ${where}`).get(...params).c;
+  const total  = db.prepare(`SELECT COUNT(*) AS c FROM field_visits fv JOIN users u ON u.id=fv.user_id WHERE ${where} ${team}`).get(...params).c;
   const visits = db.prepare(`
     SELECT fv.*, u.full_name AS emp_name, u.username
     FROM field_visits fv JOIN users u ON u.id = fv.user_id
-    WHERE ${where} ORDER BY fv.visit_time DESC LIMIT ? OFFSET ?
+    WHERE ${where} ${team} ORDER BY fv.visit_time DESC LIMIT ? OFFSET ?
   `).all(...params, limit, offset);
 
   const employees = db.prepare(`
-    SELECT id, full_name, username FROM users
-    WHERE is_hr_active=1 AND EXISTS (SELECT 1 FROM field_visits v WHERE v.user_id=users.id)
+    SELECT u.id, u.full_name, u.username FROM users u
+    WHERE u.is_hr_active=1 AND EXISTS (SELECT 1 FROM field_visits v WHERE v.user_id=u.id) ${team}
     ORDER BY full_name
   `).all();
 

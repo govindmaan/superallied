@@ -81,7 +81,7 @@ router.get('/quotations', requireLogin, requirePerm('quotations'), (req, res) =>
              LEFT JOIN users cu ON cu.id = qo.cancelled_by`;
   const params = [];
   const conds = [];
-  if (!isAdmin) { conds.push('qo.user_id = ?'); params.push(req.session.userId); }
+  if (!isAdmin && !res.locals.hasPerm('sales_team')) { conds.push('qo.user_id = ?'); params.push(req.session.userId); }
   // Cancelled quotations: never shown to users; admin sees them (or only them via the filter)
   if (!isAdmin || (status && status !== 'cancelled')) conds.push('qo.cancelled_at IS NULL');
   if (status === 'cancelled') conds.push('qo.cancelled_at IS NOT NULL');
@@ -91,13 +91,14 @@ router.get('/quotations', requireLogin, requirePerm('quotations'), (req, res) =>
   sql += ' ORDER BY qo.created_at DESC';
   const quotations = db.prepare(sql).all(...params);
   const s = getSettings();
-  res.render('quotations', { title: 'Quotations', quotations, status: status||'', q: q||'', formatINR, calcQuotation, settings: s });
+  res.render('quotations', { title: 'Quotations', quotations, status: status||'', q: q||'', formatINR, calcQuotation, settings: s,
+    canEdit: (qo) => isAdmin || qo.user_id === req.session.userId });
 });
 
 router.get('/quotations/new', requireLogin, requirePerm('quotations'), (req, res) => {
   const isAdmin      = res.locals.hasPerm('*');
   const machines     = db.prepare('SELECT * FROM machines WHERE active = 1 ORDER BY model_series, display_name').all();
-  const customers    = isAdmin
+  const customers    = isAdmin || res.locals.hasPerm('sales_team')
     ? db.prepare('SELECT * FROM customers WHERE deleted_at IS NULL ORDER BY name').all()
     : db.prepare('SELECT * FROM customers WHERE deleted_at IS NULL AND created_by=? ORDER BY name').all(req.session.userId);
   const salespersons = db.prepare('SELECT id,name FROM salespersons WHERE active=1 ORDER BY name').all();
@@ -149,7 +150,7 @@ router.post('/quotations', requireLogin, requirePerm('quotations'), (req, res) =
   notifyAdmins(
     `New Quotation: ${quotationNumber}`,
     `${creatorName} created ${quotationNumber} for ${custName} — ${machName}`,
-    '/quotations'
+    '/quotations', { sales: true }
   );
 
   req.session.flash = { success: `Quotation ${quotationNumber} created.` };
@@ -173,12 +174,13 @@ router.get('/quotations/:id', requireLogin, requirePerm('quotations'), (req, res
     LEFT JOIN users cu ON cu.id = qo.cancelled_by
     WHERE qo.id = ?`).get(req.params.id);
   if (!q) return res.redirect('/quotations');
-  if (!isAdmin && (q.user_id !== req.session.userId || q.cancelled_at)) return res.redirect('/quotations');
+  const canSee = isAdmin || (!q.cancelled_at && (q.user_id === req.session.userId || res.locals.hasPerm('sales_team')));
+  if (!canSee) return res.redirect('/quotations');
   const s = getSettings();
   const calc = calcQuotation(q, s);
   const specs = db.prepare('SELECT * FROM machine_specs WHERE machine_id=? ORDER BY display_order').all(q.machine_id);
   const qDate = quotationDateOf(q);
-  res.render('quotation-view', { title: `Quotation ${q.quotation_number}`, q, calc, specs, formatINR, customerIds: quotationCustomerIds(q),
+  res.render('quotation-view', { canEdit: isAdmin || q.user_id === req.session.userId, title: `Quotation ${q.quotation_number}`, q, calc, specs, formatINR, customerIds: quotationCustomerIds(q),
     quotationDate: fmtLongDate(qDate), validTill: fmtLongDate(quotationValidTill(qDate)),
     terms: machineQuotationTerms(fmtLongDate(quotationValidTill(qDate))) });
 });
@@ -193,7 +195,7 @@ router.get('/quotations/:id/edit', requireLogin, requirePerm('quotations'), (req
     return res.redirect(`/quotations/${quotation.id}`);
   }
   const machines  = db.prepare('SELECT * FROM machines WHERE active = 1 OR id = ? ORDER BY model_series, display_name').all(quotation.machine_id);
-  const customers = isAdmin
+  const customers = isAdmin || res.locals.hasPerm('sales_team')
     ? db.prepare('SELECT * FROM customers WHERE deleted_at IS NULL OR id=? ORDER BY name').all(quotation.customer_id)
     : db.prepare('SELECT * FROM customers WHERE (deleted_at IS NULL OR id=?) AND created_by=? ORDER BY name').all(quotation.customer_id, req.session.userId);
   const s         = getSettings();
@@ -248,7 +250,7 @@ router.post('/quotations/:id', requireLogin, requirePerm('quotations'), (req, re
       notifyAdmins(
         `${label}: ${qRow.quotation_number}`,
         `${qRow.customer_name} — ${qRow.machine_name}`,
-        `/quotations/${req.params.id}`
+        `/quotations/${req.params.id}`, { sales: true }
       );
     }
   }
@@ -292,7 +294,7 @@ router.get('/quotations/:id/pdf', requireLogin, requirePerm('quotations'), async
     JOIN machines m  ON m.id = qo.machine_id
     WHERE qo.id = ?`).get(req.params.id);
   if (!q || q.cancelled_at) return res.status(404).send('Not found');
-  if (!isAdmin && q.user_id !== req.session.userId) return res.status(403).send('Forbidden');
+  if (!isAdmin && q.user_id !== req.session.userId && !res.locals.hasPerm('sales_team')) return res.status(403).send('Forbidden');
 
   const s    = getSettings();
   const calc = calcQuotation(q, s);

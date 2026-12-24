@@ -9,7 +9,7 @@ const {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const { todayIST, nowIST } = require('../lib/dates');
 const { requireLogin } = require('../lib/auth');
-const isAdminMgr = (res) => ['admin', 'manager'].includes(res.locals.user?.role);
+const { seesAllSales: isAdminMgr } = require('../lib/salesTeam');
 
 const INTEREST = ['HOT', 'WARM', 'COLD', 'NOT_INTERESTED', 'NOT_REACHABLE', 'WRONG_NUMBER', 'ALREADY_PURCHASED'];
 const OUTCOMES = ['Connected', 'Not Reachable', 'Busy', 'Switched Off', 'Wrong Number', 'Call Back Later'];

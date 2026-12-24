@@ -164,6 +164,13 @@ function migrate() {
     db.prepare("INSERT INTO settings (key, value) VALUES ('migr_service_coord_ops_v1', ?)").run(`moved ${r.changes}`);
   }
 
+  // Regional Sales Managers moved from the general manager role to their own
+  // sales-only role (the seed changes the position). One-time.
+  if (!db.prepare("SELECT 1 FROM settings WHERE key='migr_rsm_role_v1'").get()) {
+    const r = db.prepare("UPDATE users SET role='sales_manager' WHERE position_code='rsm' AND role<>'admin'").run();
+    db.prepare("INSERT INTO settings (key, value) VALUES ('migr_rsm_role_v1', ?)").run(`moved ${r.changes}`);
+  }
+
   // Add voice_note column to field_visits (site punch-in voice remarks).
   if (!db.prepare("SELECT 1 FROM settings WHERE key='migr_voice_note_v1'").get()) {
     try { db.exec("ALTER TABLE field_visits ADD COLUMN voice_note TEXT DEFAULT ''"); } catch (_) { /* already exists */ }

@@ -1,5 +1,16 @@
 // Screen text M–Z, plus fragments and symbols-led labels
 module.exports = {
+  'Pending for visit': 'विज़िट बाकी',
+  'Visits today': 'आज की विज़िट',
+  'No visit yet today': 'आज अभी तक विज़िट नहीं',
+  'Regional Sales Dashboard': 'क्षेत्रीय बिक्री डैशबोर्ड',
+  'Record my visit': 'मेरी विज़िट दर्ज करें',
+  'Open full map': 'पूरा नक्शा खोलें',
+  'site visits on map': 'साइट विज़िट नक्शे पर',
+  'No field visits found.': 'कोई फ़ील्ड विज़िट नहीं मिली।',
+  'No field sales staff yet. Admin adds them under Users.': 'अभी कोई फ़ील्ड सेल्स स्टाफ़ नहीं है। एडमिन इन्हें यूज़र्स में जोड़ता है।',
+  'Sales Manager Dashboard': 'सेल्स मैनेजर डैशबोर्ड',
+  'This leave request goes to another approver.': 'यह छुट्टी का अनुरोध किसी और को मंज़ूरी के लिए जाता है।',
   'Machine Sales Bank Account': 'मशीन बिक्री बैंक खाता',
   'Printed on machine quotations, with their payment QR.': 'मशीन कोटेशन पर भुगतान QR के साथ छपता है।',
   'Printed on spare quotations (with their payment QR) and delivery challans. Leave the account number blank to use the machine sales account.': 'स्पेयर कोटेशन (भुगतान QR के साथ) और डिलीवरी चालान पर छपता है। मशीन बिक्री खाता इस्तेमाल करना हो तो खाता नंबर खाली छोड़ें।',

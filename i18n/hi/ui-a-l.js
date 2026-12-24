@@ -1,5 +1,16 @@
 // Screen text A–L (labels, buttons, headings, hints)
 module.exports = {
+  'field staff': 'फ़ील्ड स्टाफ़',
+  'Follow-ups overdue': 'फ़ॉलो-अप की तारीख निकली',
+  'active enquiries': 'सक्रिय पूछताछ',
+  'Closed this month': 'इस महीने बिक्री',
+  'Enquiries pending for visit': 'विज़िट के लिए बाकी पूछताछ',
+  'have no salesperson yet. Assign them so they get visited.': 'के लिए अभी कोई सेल्सपर्सन नहीं है। असाइन करें ताकि विज़िट हो सके।',
+  'Every open enquiry has been visited.': 'सभी खुली पूछताछ पर विज़िट हो चुकी है।',
+  'last 30 days': 'पिछले 30 दिन',
+  'Latest field visits': 'हाल की फ़ील्ड विज़िट',
+  'Field team today': 'आज की फ़ील्ड टीम',
+  'Heatmap': 'हीटमैप',
   '% of Ex-Showroom': 'एक्स-शोरूम का %',
   "% of this month's quotes": 'इस महीने के कोटेशन का %',
   '% | Stock:': '% | स्टॉक:',

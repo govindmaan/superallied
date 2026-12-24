@@ -33,6 +33,14 @@ function seed() {
     ['manager','spare_quotations'],['manager','sold_machines'],['manager','spare_parts'],['manager','spare_reports'],['manager','stock'],
     ['manager','salespersons_admin'],
 
+    // Regional Sales Manager: every sales feature, for the whole sales team.
+    // No service, spares, operations or HR administration. leave_approval covers
+    // only the people whose requests are routed to them (see routes/hr.js).
+    ['sales_manager','sales_team'],['sales_manager','enquiries'],['sales_manager','customers'],['sales_manager','quotations'],
+    ['sales_manager','field_visit'],['sales_manager','route_map'],['sales_manager','salespersons_admin'],
+    ['sales_manager','telecaller'],['sales_manager','telecaller_admin'],
+    ['sales_manager','attendance'],['sales_manager','expense_claim'],['sales_manager','leave_approval'],
+
     // sales — enquiries, visits, HR self-service (no machine quotations/Form 22 — removed 2026)
     ['sales','enquiries'],['sales','field_visit'],['sales','route_map'],
     ['sales','attendance'],['sales','expense_claim'],['sales','customers'],
@@ -66,6 +74,8 @@ function seed() {
 
     // hr
     ['hr','attendance'],['hr','hr_admin'],['hr','leave_approval'],['hr','attendance_admin'],['hr','reports'],
+    // Organisation chart: HR only (admin has '*'); managers do not see it
+    ['hr','org_chart'],
 
     // staff (legacy alias for sales — no machine quotations/Form 22, matches sales)
     ['staff','attendance'],['staff','field_visit'],['staff','customers'],['staff','enquiries'],

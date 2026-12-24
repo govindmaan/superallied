@@ -1,6 +1,7 @@
 const express = require('express');
 const router  = express.Router();
 const { db } = require('../db');
+const { isRegional, TEAM_SQL } = require('../lib/salesTeam');
 
 // ── DSE daily route map ───────────────────────────────────────────────────────
 // Plots one DSE's visits for one day — site punch-ins (field_visits) and enquiry
@@ -19,8 +20,10 @@ const FAIL_RETRY_H = 6;           // a failed leg is retried after this many hou
 const SAME_SPOT_M  = 20;          // consecutive visits closer than this are "same place" (0 km, no request)
 const MAX_RANGE_DAYS = 31;
 
-// Each person sees the route of the visits they recorded; only admin can look at anyone's
-const canViewAll = (res) => ['admin', 'head_of_finance'].includes(res.locals.user?.role);
+// Each person sees the route of the visits they recorded; admin and Head of Finance
+// can look at anyone's, a Regional Sales Manager at the sales team's
+const canViewAll = (res) => ['admin', 'head_of_finance'].includes(res.locals.user?.role) || isRegional(res);
+const teamOnly = (res) => isRegional(res) ? `AND ${TEAM_SQL('u')}` : '';
 const canUse = (res) => canViewAll(res) || ['route_map', 'field_visit', 'enquiries'].some(p => res.locals.hasPerm(p));
 const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && !isNaN(new Date(d + 'T00:00:00Z'));
 const todayIST = () => new Date().toLocaleDateString('en-CA');
@@ -42,6 +45,7 @@ function resolveUser(req, res) {
   const want = parseInt(req.query.user, 10) || self;
   if (want !== self && !canViewAll(res)) return { error: 403 };
   const u = db.prepare('SELECT id, full_name, username, employee_code FROM users WHERE id=?').get(want);
+  if (u && want !== self && teamOnly(res) && !db.prepare(`SELECT 1 FROM users u WHERE u.id=? ${teamOnly(res)}`).get(want)) return { error: 403 };
   return u ? { user: u } : { error: 404 };
 }
 
@@ -186,7 +190,7 @@ router.get('/', (req, res) => {
   const employees = all
     ? db.prepare(`SELECT u.id, u.full_name, u.username,
                     (SELECT COUNT(*) FROM field_visits v WHERE v.user_id = u.id) AS visits
-                  FROM users u WHERE u.is_hr_active = 1 ORDER BY (visits = 0), u.full_name`).all()
+                  FROM users u WHERE u.is_hr_active = 1 ${teamOnly(res)} ORDER BY (visits = 0), u.full_name`).all()
     : [];
   res.render('route-map', {
     title: 'Route Map', canViewAll: all, employees,
@@ -291,7 +295,7 @@ router.get('/api/range', async (req, res) => {
   res.json({ user: { id: who.user.id, name: who.user.full_name || who.user.username }, from, to, days });
 });
 
-// ── Site visit heatmap (admin) ────────────────────────────────────────────────
+// ── Site visit heatmap (admin, Head of Finance, Regional Sales Manager) ────────────────────────────────────────────────
 // Where site punch-ins happen over a day, week (Sunday–Saturday, as TA bills),
 // month or calendar year. Only visits with usable GPS coordinates are plotted;
 // the page says how many in the period had none.
@@ -322,7 +326,7 @@ router.get('/heatmap', (req, res) => {
 
   const rows = db.prepare(`SELECT v.id, v.user_id, v.customer_name, v.visit_time, v.lat, v.lng, u.full_name, u.username
     FROM field_visits v JOIN users u ON u.id = v.user_id
-    WHERE date(v.visit_time, '+330 minutes') BETWEEN ? AND ? ${userId ? 'AND v.user_id = ?' : ''}
+    WHERE date(v.visit_time, '+330 minutes') BETWEEN ? AND ? ${userId ? 'AND v.user_id = ?' : ''} ${teamOnly(res)}
     ORDER BY v.visit_time`).all(...[r.from, r.to, ...(userId ? [userId] : [])]);
 
   const points = [], byUser = new Map();
@@ -336,7 +340,7 @@ router.get('/heatmap', (req, res) => {
                           visitNo: `VIS-${String(v.id).padStart(5, '0')}` });
   }
   const employees = db.prepare(`SELECT u.id, u.full_name, u.username FROM users u
-    WHERE u.is_hr_active = 1 AND EXISTS (SELECT 1 FROM field_visits v WHERE v.user_id = u.id) ORDER BY u.full_name`).all();
+    WHERE u.is_hr_active = 1 AND EXISTS (SELECT 1 FROM field_visits v WHERE v.user_id = u.id) ${teamOnly(res)} ORDER BY u.full_name`).all();
 
   res.render('visit-heatmap', {
     title: 'Visit Heatmap', period, periods: PERIODS, anchor, range: r, today: todayIST(),

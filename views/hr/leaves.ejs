@@ -9,6 +9,8 @@
 
   <% if (flash.success) { %><div class="alert alert-success alert-dismissible"><%= flash.success %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><% } %>
 
+  <% if (flash.error) { %><div class="alert alert-danger"><%= flash.error %></div><% } %>
+
   <!-- Filters -->
   <div class="card border-0 shadow-sm mb-3">
     <div class="card-body py-2">

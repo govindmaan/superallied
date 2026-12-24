@@ -6,7 +6,7 @@
     <div class="d-flex gap-2">
       <a href="/enquiries/pipeline" class="btn btn-outline-secondary btn-sm"><i class="bi bi-kanban me-1"></i><%= t("Pipeline") %></a>
       <a href="/enquiries/dashboard" class="btn btn-outline-secondary btn-sm"><i class="bi bi-bar-chart me-1"></i><%= t("Dashboard") %></a>
-      <a href="/enquiries/export<%= q||stage||status||district||machine||lead_source||from||to ? `?q=${q}&stage=${stage}&status=${status}&district=${district}&machine=${machine}&lead_source=${lead_source}&from=${from}&to=${to}` : '' %>" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i><%= t("Export") %></a>
+      <a href="/enquiries/export<%= q||stage||status||district||machine||lead_source||from||to||visit ? `?visit=${visit}&assigned_to=${assigned_to}&q=${q}&stage=${stage}&status=${status}&district=${district}&machine=${machine}&lead_source=${lead_source}&from=${from}&to=${to}` : '' %>" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i><%= t("Export") %></a>
       <a href="/enquiries/new" class="btn btn-danger btn-sm"><i class="bi bi-plus-lg me-1"></i><%= t("New Enquiry") %></a>
     </div>
   </div>
@@ -16,7 +16,8 @@
 
   <!-- Stage quick-filter pills -->
   <div class="d-flex flex-wrap gap-2 mb-3">
-    <a href="/enquiries?status=active" class="badge rounded-pill text-decoration-none fs-6 <%= !stage && status==='active' ? 'bg-dark' : 'bg-secondary' %>"><%= t("All Active") %></a>
+    <a href="/enquiries?status=active" class="badge rounded-pill text-decoration-none fs-6 <%= !stage && !visit && status==='active' ? 'bg-dark' : 'bg-secondary' %>"><%= t("All Active") %></a>
+    <a href="/enquiries?status=active&visit=pending" class="badge rounded-pill text-decoration-none fs-6 <%= visit==='pending' ? 'bg-danger' : 'bg-light text-dark border' %>"><%= t("Pending for visit") %></a>
     <% Object.keys(STAGES).forEach(sk => { %>
     <a href="/enquiries?stage=<%= sk %>&status=active" class="badge rounded-pill text-decoration-none fs-6 <%= stage===sk ? 'bg-danger' : 'bg-light text-dark border' %>">
       <%= t(STAGES[sk].label) %>
@@ -31,6 +32,7 @@
     <div class="card-body py-2">
       <form method="get" class="row g-2 align-items-end">
         <input type="hidden" name="status" value="<%= status %>">
+        <% if (visit) { %><input type="hidden" name="visit" value="<%= visit %>"><% } %>
         <div class="col-12 col-md-3">
           <input type="text" class="form-control form-control-sm" name="q" value="<%= q %>" placeholder="<%= t("Name, phone, village, district, enquiry#…") %>">
         </div>
@@ -135,7 +137,7 @@
     <div class="card-footer bg-white d-flex justify-content-between align-items-center py-2">
       <small class="text-muted"><%= t("Page") %> <%= page %> <%= t("of") %> <%= totalPages %></small>
       <div class="d-flex gap-1">
-        <% const qs = (p) => `?q=${encodeURIComponent(q)}&stage=${stage}&status=${status}&assigned_to=${assigned_to}&district=${encodeURIComponent(district)}&lead_source=${lead_source}&sort=${sort}&page=${p}`; %>
+        <% const qs = (p) => `?q=${encodeURIComponent(q)}&stage=${stage}&status=${status}&assigned_to=${assigned_to}&district=${encodeURIComponent(district)}&lead_source=${lead_source}&visit=${visit}&sort=${sort}&page=${p}`; %>
         <a class="btn btn-sm btn-outline-secondary <%= page<=1?'disabled':'' %>" href="<%= qs(page-1) %>"><%= t("Prev") %></a>
         <a class="btn btn-sm btn-outline-secondary <%= page>=totalPages?'disabled':'' %>" href="<%= qs(page+1) %>"><%= t("Next") %></a>
       </div>

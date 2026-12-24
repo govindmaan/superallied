@@ -8,6 +8,7 @@ const { requireLogin } = require('../lib/auth');
 const { UPLOADS_DIR } = require('../lib/assets');
 const { todayIST } = require('../lib/dates');
 const { presentSql } = require('../lib/attendance');
+const { regionalDashboard } = require('../lib/regionalDashboard');
 
 const router = express.Router();
 
@@ -123,7 +124,11 @@ router.get('/', requireLogin, (req, res) => {
   const perm        = (p) => res.locals.hasPerm(p);
   const isAdmin     = perm('*');
   const isAdminLike = isAdmin || perm('hr_admin');
-  if (perm('telecaller') && !isAdmin) return res.redirect('/telecaller');
+  // Regional Sales Manager: field visits, heatmap and enquiries waiting for a visit.
+  // "Record my visit" (?visit=1) opens their own sales home, which has the punch-in form.
+  if (perm('sales_team') && !isAdmin && req.query.visit !== '1')
+    return res.render('dashboard-regional', { title: 'Regional Sales Dashboard', ...regionalDashboard() });
+  if (perm('telecaller') && !isAdmin && !perm('sales_team')) return res.redirect('/telecaller');
   const uid     = req.session.userId;
   const today   = new Date().toLocaleDateString('en-CA');
 
@@ -407,6 +412,12 @@ router.get('/', requireLogin, (req, res) => {
     ${isAdmin ? '' : 'WHERE sq.created_by=?'} ORDER BY sq.created_at DESC LIMIT 5`
   ).all(...(isAdmin ? [] : [uid]));
   res.render('dashboard', { title: 'Dashboard', stats, recent, recentSpare, formatINR, calcQuotation, settings: getSettings() });
+});
+
+// The same dashboard for the admin to look at
+router.get('/regional-dashboard', requireLogin, (req, res) => {
+  if (!res.locals.hasPerm('sales_team')) return res.redirect('/');
+  res.render('dashboard-regional', { title: 'Regional Sales Dashboard', ...regionalDashboard() });
 });
 
 // ── My Profile (self-service) ─────────────────────────────────────────────────

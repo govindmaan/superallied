@@ -3,7 +3,7 @@ const router  = express.Router();
 const { db, createNotification, auditLog, nextEnquiryNumber } = require('../db');
 
 const { todayIST, nowIST } = require('../lib/dates');
-const canSeeAll = (res) => ['admin', 'manager'].includes(res.locals.user?.role);
+const { seesAllSales: canSeeAll } = require('../lib/salesTeam');
 
 // Scope: a salesperson sees only their own assigned leads; admin/manager see all.
 function scope(res) {
@@ -213,7 +213,7 @@ router.post('/:id/reassign-request', (req, res) => {
   const reason = (req.body.reason || '').trim() || 'No reason given';
   db.prepare(`INSERT INTO lead_activity (enquiry_id,user_id,activity_type,remarks) VALUES (?,?, 'REASSIGN_REQUEST', ?)`)
     .run(lead.id, res.locals.user.id, reason);
-  db.prepare("SELECT id FROM users WHERE role IN ('admin','manager')").all().forEach(a =>
+  db.prepare("SELECT id FROM users WHERE role IN ('admin','manager','sales_manager')").all().forEach(a =>
     createNotification(a.id, 'Reassignment requested',
       `${res.locals.user.full_name || res.locals.user.username} asks to reassign ${lead.customer_name} (${lead.enquiry_number}): ${reason}`,
       'warning', `/telecaller/call/${lead.id}`));

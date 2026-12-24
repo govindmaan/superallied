@@ -6,7 +6,7 @@ const session  = require('express-session');
 const path     = require('path');
 const { db, getSettings, getPositionPermissions, checkFollowupNotifications } = require('./db');
 const { UPLOADS_DIR, BULL_LOGO_B64 } = require('./lib/assets');
-const { requireLogin, requireAdmin, requirePerm, requireManagerOrAdmin } = require('./lib/auth');
+const { requireLogin, requireAdmin, requirePerm, requireManagerOrAdmin, requireHrAccess, notForSalesManager } = require('./lib/auth');
 const i18n = require('./lib/i18n');
 
 // ── Route modules ─────────────────────────────────────────────────────────────
@@ -121,10 +121,12 @@ app.use((req, res, next) => {
   let u = req.session.userId
     ? db.prepare(`SELECT u.id, u.username, u.full_name, u.role, u.position_code, u.databank_access,
         u.must_change_password, u.sessions_valid_after, u.language, u.ta_allowed,
-        p.title AS position_title, p.level AS position_level, p.section AS position_section
+        p.title AS position_title, p.level AS position_level, p.section AS position_section, p.default_role AS position_role
       FROM users u LEFT JOIN org_positions p ON p.code = u.position_code
       WHERE u.id = ?`).get(req.session.userId)
     : null;
+  // Regional Sales Managers: the position decides, whatever role is stored on the account
+  if (u?.position_role === 'sales_manager' && u.role !== 'admin') u.role = 'sales_manager';
   // Password was reset after this session began: end it
   if (u?.sessions_valid_after && (req.session.authAt || 0) < u.sessions_valid_after) {
     return req.session.regenerate(() => {
@@ -200,7 +202,7 @@ app.use('/leaves',        requireLogin, leavesRoutes);
 app.use('/salary',        requireLogin, salaryRoutes);
 app.use('/notifications', requireLogin, notifyRoutes);
 app.use('/push',          requireLogin, pushRoutes);
-app.use('/hr',            requireLogin, requireManagerOrAdmin, hrRoutes);
+app.use('/hr',            requireLogin, requireHrAccess, hrRoutes);
 app.use('/org-chart',     requireLogin, orgRoutes);
 app.use('/visits',        requireLogin, visitsRoutes);
 app.use('/expenses',      requireLogin, requirePerm('expense_claim'), expensesRoutes);
@@ -214,7 +216,7 @@ app.use('/spare-quotations',  requireLogin, requirePerm('spare_quotations'),  sp
 app.use('/challans',          requireLogin,                                   challansRoutes);   // own permission check (challans / dispatch / spare_quotations)
 app.use('/salespersons',      requireLogin, requirePerm('salespersons_admin'), salespersonsRoutes);
 app.use('/stock',             requireLogin, requirePerm('stock'),             stockRoutes);
-app.use('/form-22',           requireLogin, requirePerm('quotations'),        form22Routes);
+app.use('/form-22',           requireLogin, requirePerm('quotations'), notForSalesManager, form22Routes);
 app.use('/part-orders',       requireLogin, requirePerm('spare_parts'),       partOrdersRoutes);
 app.use('/route-map',         requireLogin,                                   routeMapRoutes);
 app.use('/backup',            requireLogin, requireAdmin,                     backupRoutes);
