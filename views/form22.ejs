@@ -1,54 +1,71 @@
 <%- include('partials/head', { title }) %>
 <%- include('partials/sidebar', { active: 'form22', user }) %>
+<%
+  const v = (k) => form[k] ?? '';
+  const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+  const names = [...new Map([...saved.map(s => s.model), ...catalog].map(n => [n.toLowerCase(), n])).values()];
+%>
 <div class="main-content">
   <div class="page-header mb-4">
-    <h4 class="mb-0 fw-bold"><i class="bi bi-patch-check-fill me-2 text-danger"></i><%= t("Form 22 — Pollution Compliance Certificate") %></h4>
-    <p class="text-muted small mb-0 mt-1"><%= t("Generates a single-page road-worthiness / pollution compliance certificate PDF. Not saved to any record.") %></p>
+    <h4 class="mb-0 fw-bold"><%= t("Form 22: Road-Worthiness Certificate") %></h4>
+    <p class="text-muted small mb-0 mt-1"><%= t("Emission and noise certificate under rule 47(1)(g). Approval details are typed once for each model and filled in next time.") %></p>
   </div>
+  <% if (error) { %><div class="alert alert-danger" role="alert"><%= t(error) %></div><% } %>
 
-  <div class="row">
-    <div class="col-lg-7">
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white fw-semibold"><%= t("Vehicle Details") %></div>
-        <div class="card-body">
-          <form method="POST" action="/form-22/pdf">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label small fw-semibold"><%= t("Date") %></label>
-                <input type="date" name="date" class="form-control" value="<%= new Date().toISOString().slice(0,10) %>" required>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label small fw-semibold"><%= t("Applicable Emission Norms") %></label>
-                <input type="text" name="norms" class="form-control" value="BS V CEV" placeholder="<%= t("e.g. BS V CEV") %>" required>
-              </div>
-              <div class="col-md-12">
-                <label class="form-label small fw-semibold"><%= t("Model / Commercial Name") %></label>
-                <input type="text" name="model" class="form-control" placeholder="<%= t("e.g. BULL SD76 2WD BACKHOE LOADER") %>" required>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label small fw-semibold"><%= t("Chassis Number") %></label>
-                <input type="text" name="chassis_number" class="form-control text-uppercase" placeholder="<%= t("e.g. BCEHD11BEK2303149") %>">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label small fw-semibold"><%= t("Serial Number") %></label>
-                <input type="text" name="serial_number" class="form-control text-uppercase" placeholder="<%= t("e.g. HDSS3149") %>" required>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label small fw-semibold"><%= t("Engine Number") %></label>
-                <input type="text" name="engine_number" class="form-control text-uppercase" placeholder="e.g. 5H.4102/2320494" required>
-              </div>
-            </div>
-            <div class="mt-4">
-              <button type="submit" class="btn btn-danger">
-                <i class="bi bi-file-earmark-pdf-fill me-1"></i><%= t("Generate Form 22 PDF") %>
-              </button>
-            </div>
-          </form>
+  <form method="POST" action="/form-22/pdf" id="f22" style="max-width:960px">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold"><%= t("Vehicle Details") %></div>
+      <div class="card-body"><div class="row g-3">
+        <div class="col-md-8"><label class="form-label" for="model"><%= t("Model / Commercial Name") %></label>
+          <input id="model" name="model" list="models" class="form-control" value="<%= v('model') %>" maxlength="100" required autocomplete="off">
+          <datalist id="models"><% names.forEach(n => { %><option value="<%= n %>"></option><% }) %></datalist>
+          <div class="form-text" id="hint"></div></div>
+        <div class="col-md-4"><label class="form-label" for="date"><%= t("Date") %></label><input type="date" id="date" name="date" class="form-control" value="<%= v('date') || today %>" required></div>
+        <div class="col-md-4"><label class="form-label" for="chassis_number"><%= t("Chassis Number") %></label><input id="chassis_number" name="chassis_number" class="form-control text-uppercase" value="<%= v('chassis_number') %>" maxlength="60" required></div>
+        <div class="col-md-4"><label class="form-label" for="pin_number"><%= t("PIN Number") %></label><input id="pin_number" name="pin_number" class="form-control text-uppercase" value="<%= v('pin_number') %>" maxlength="60">
+          <div class="form-text"><%= t("Leave blank if it is the same as the chassis number.") %></div></div>
+        <div class="col-md-4"><label class="form-label" for="engine_number"><%= t("Engine Number") %></label><input id="engine_number" name="engine_number" class="form-control" value="<%= v('engine_number') %>" maxlength="60" required></div>
+      </div></div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold"><%= t("Type approval of this model") %></div>
+      <div class="card-body">
+        <div class="alert alert-info small py-2"><%= t("Type any value to print it. A field left blank prints the default shown in grey. Type - for not applicable. A blank approval number or noise level prints as a line to fill in by hand.") %></div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-4"><label class="form-label" for="approval_no"><%= t("Type Approval certificate No.") %></label><input id="approval_no" name="approval_no" class="form-control" value="<%= v('approval_no') %>" maxlength="60" placeholder="<%= DEFAULTS['approval_no'] || '' %>"></div>
+          <div class="col-md-4"><label class="form-label" for="norms"><%= t("Applicable Emission Norms") %></label><input id="norms" name="norms" class="form-control" value="<%= v('norms') %>" maxlength="60" placeholder="<%= DEFAULTS['norms'] || '' %>"></div>
+          <div class="col-md-4"><label class="form-label" for="fuel"><%= t("Type of Fuel") %></label><input id="fuel" name="fuel" class="form-control" value="<%= v('fuel') %>" maxlength="60" placeholder="<%= DEFAULTS['fuel'] || '' %>"></div>
+        </div>
+        <div class="row g-3">
+          <% POLLUTANTS.forEach(([k, no, name, unit]) => { %>
+          <div class="col-6 col-md-4"><label class="form-label small mb-1" for="<%= k %>"><%= no %>. <%= name %></label><input id="<%= k %>" name="<%= k %>" class="form-control num" value="<%= v(k) %>" maxlength="20" placeholder="<%= DEFAULTS[k] || '-' %>"><div class="form-text"><%= unit %></div></div>
+          <% }) %>
+        </div>
+        <hr>
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label small mb-1" for="horn"><%= t("Horn noise, dB(A)") %></label><input id="horn" name="horn" class="form-control num" value="<%= v('horn') %>" maxlength="20"><div class="form-text"><%= t("Blank prints Not applicable, as for construction equipment.") %></div></div>
+          <div class="col-md-4"><label class="form-label small mb-1" for="passby"><%= t("Pass by / bystander noise, dB(A)") %></label><input id="passby" name="passby" class="form-control num" value="<%= v('passby') %>" maxlength="20"></div>
+          <div class="col-md-4"><label class="form-label small mb-1" for="ear"><%= t("Operator's ear level noise, dB(A)") %></label><input id="ear" name="ear" class="form-control num" value="<%= v('ear') %>" maxlength="20"></div>
         </div>
       </div>
     </div>
-  </div>
+    <button type="submit" class="btn btn-danger"><i class="bi bi-file-earmark-pdf-fill me-1"></i><%= t("Generate Form 22 PDF") %></button>
+  </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+<script>
+(function () {
+  const saved = <%- JSON.stringify(saved).replace(/</g, '\\u003c') %>, fields = <%- JSON.stringify(MODEL_FIELDS) %>;
+  const model = document.getElementById('model'), hint = document.getElementById('hint');
+  let filledFrom = null;
+  // Another model never keeps the last model's approval values
+  model.addEventListener('change', () => {
+    const m = saved.find(s => s.model.toLowerCase() === model.value.trim().toLowerCase());
+    if (m) { fields.forEach(k => { document.getElementById(k).value = m[k] || ''; }); filledFrom = m.model; hint.textContent = "<%- tjs(t('Approval details filled from the last Form 22 of this model. Check them.')) %>"; }
+    else if (filledFrom) { fields.forEach(k => { document.getElementById(k).value = ''; }); filledFrom = null; hint.textContent = "<%- tjs(t('New model: blank fields print the default values.')) %>"; }
+    else hint.textContent = '';
+  });
+})();
+</script>
+</body></html>

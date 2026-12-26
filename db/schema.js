@@ -679,6 +679,14 @@ function createTables() {
       value TEXT NOT NULL DEFAULT ''
     );
 
+    -- Form 22: type approval number, emission and noise values of each machine model
+    CREATE TABLE IF NOT EXISTS form22_models (
+      model      TEXT PRIMARY KEY COLLATE NOCASE,
+      data       TEXT NOT NULL,
+      updated_by INTEGER REFERENCES users(id),
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
     -- Organisation chart (growth plan v2): one row per position, with how many
     -- seats are planned. People sit in a position via users.position_code.
     -- Approvals go to the nearest filled position above; Level 1 (owner) last.

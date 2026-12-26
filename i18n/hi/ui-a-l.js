@@ -1,5 +1,13 @@
 // Screen text A–L (labels, buttons, headings, hints)
 module.exports = {
+  "Enter the emission values.": "उत्सर्जन मान भरें।",
+  "Emission and noise values must be numbers, e.g. 0.072 or 8.32E+11. Type - when not applicable.": "उत्सर्जन और ध्वनि के मान संख्या होने चाहिए, जैसे 0.072 या 8.32E+11। लागू न हो तो - लिखें।",
+  "Approval details filled from the last Form 22 of this model. Check them.": "इस मॉडल के पिछले फॉर्म 22 से अप्रूवल जानकारी भरी गई है। जांच लें।",
+  "Blank prints Not applicable, as for construction equipment.": "खाली छोड़ने पर Not applicable छपेगा, जैसा निर्माण उपकरण के लिए होता है।",
+  "Horn noise, dB(A)": "हॉर्न की ध्वनि, dB(A)",
+  "Type any value to print it. A field left blank prints the default shown in grey. Type - for not applicable. A blank approval number or noise level prints as a line to fill in by hand.": "कोई भी मान भरें तो वही छपेगा। खाली छोड़ने पर हल्के रंग में दिख रहा डिफ़ॉल्ट मान छपेगा। लागू न हो तो - लिखें। अप्रूवल नंबर या ध्वनि स्तर खाली हो तो हाथ से भरने के लिए लाइन छपती है।",
+  "Emission and noise certificate under rule 47(1)(g). Approval details are typed once for each model and filled in next time.": "नियम 47(1)(g) के तहत उत्सर्जन और ध्वनि प्रमाणपत्र। हर मॉडल की अप्रूवल जानकारी एक बार भरें, अगली बार अपने आप भर जाएगी।",
+  "Form 22: Road-Worthiness Certificate": "फॉर्म 22: सड़क योग्यता प्रमाणपत्र",
   'Choose at most 92 days.': 'अधिकतम 92 दिन चुनें।',
   'Choose the from and to dates.': 'शुरू और अंत की तारीख चुनें।',
   'days without full meter reading': 'दिन पूरी मीटर रीडिंग नहीं',

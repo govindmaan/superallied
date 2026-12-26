@@ -1,119 +1,75 @@
+<%# Printed on the manufacturer's letterpad: no header or footer of its own %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><title>Form 22</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #000; background: #fff; }
-  .page { width: 190mm; }
-
-  /* ── Header ── */
-  .header { display: flex; justify-content: space-between; align-items: flex-start;
-            border-bottom: 2.5px solid #000; padding-bottom: 7px; margin-bottom: 10px; }
-  .company-name { font-size: 30px; font-weight: 900; color: #cc0000; letter-spacing: 1px; line-height: 1; }
-  .company-info  { font-size: 11px; line-height: 1.7; margin-top: 4px; }
-  .logo-area     { display: flex; align-items: flex-start; gap: 8px; }
-  .bull-logo-img { height: 58px; width: auto; object-fit: contain; }
-  .bull-logo-text{ font-size: 14px; font-weight: 900; color: #cc0000; border: 2.5px solid #cc0000;
-                   padding: 5px 10px; display: inline-block; letter-spacing: 2px; }
-  .bull-sub      { font-size: 8px; font-weight: bold; letter-spacing: 0.5px; text-align: center; margin-top: 2px; }
-
-  .dated { text-align: right; font-size: 11.5px; margin-bottom: 14px; }
-
-  /* ── Title block ── */
-  .form-title   { text-align: center; font-size: 20px; font-weight: 900; letter-spacing: 1px; margin-bottom: 4px; }
-  .rules-ref    { text-align: center; font-size: 11.5px; margin-bottom: 10px; }
-  .cert-title   { text-align: center; font-size: 13px; font-weight: 800; line-height: 1.5;
-                  margin: 0 auto 20px auto; max-width: 150mm; }
-
-  /* ── Certification paragraph ── */
-  .cert-para { font-size: 12.5px; line-height: 1.9; margin-bottom: 24px; text-align: justify; }
-  .cert-para b { font-weight: 700; }
-
-  /* ── Parameter table ── */
-  table.param { border-collapse: collapse; margin-bottom: 30px; }
-  table.param td, table.param th { border: none; padding: 3px 0; font-size: 12px; vertical-align: top; }
-  table.param td.lbl { width: 70mm; }
-  table.param td.val { padding-left: 10px; font-weight: 600; }
-
-  /* ── Signatory ── */
-  .signatory { text-align: right; margin-top: 10px; }
-  .signatory .for-co { font-size: 12px; margin-bottom: 40px; }
-  .signatory .role   { font-size: 11.5px; font-weight: bold; }
-
-  /* ── Footer ── */
-  .footer { margin-top: 40px; padding-top: 8px; border-top: 1px solid #ccc;
-            font-size: 9.5px; color: #333; text-align: center; }
-  .footer div { margin-top: 2px; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Calibri, Carlito, Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.4; color: #000; }
+  .date { font-weight: 700; margin-top: 4px; text-align: right; }
+  .titles { text-align: center; margin: 8px 0 8px; }
+  .titles b { font-size: 15px; }
+  .titles div { margin-top: 1px; }
+  .titles small { font-size: 12px; display: block; padding: 0 12mm; }
+  .item { display: flex; margin-left: 5mm; margin-top: 2px; }
+  .item > span:first-child { flex: 0 0 7mm; }
+  .sub { display: flex; margin-left: 14mm; margin-top: 1px; }
+  .sub > span:first-child { flex: 0 0 10mm; }
+  .noise { display: flex; margin-left: 24mm; margin-top: 1px; }
+  .noise > span:first-child { flex: 0 0 7mm; }
+  .cap { text-align: center; margin: 2px 0; }
+  .page { padding-right: 2px; }   /* keeps the table's right border inside the print area */
+  table { width: 100%; border-collapse: collapse; line-height: 1.25; }
+  th, td { border: 1px solid #000; padding: 2px 6px; vertical-align: top; text-align: left; font-weight: 400; }
+  td:first-child, th:first-child, .nums td { text-align: center; }
+  td:first-child { font-weight: 700; }
+  .nums td:first-child { font-weight: 400; }
+  td:last-child { font-weight: 700; }
+  .nums td:last-child { font-weight: 400; }
+  .sign { text-align: center; width: 70mm; margin: 20mm 0 0 auto; }
 </style>
 </head>
 <body>
+<% const BLANK = '........................'; /* no value and no default: write in by hand */
+   const noise = (v) => v === '-' ? 'Not applicable' : (v || BLANK) + ' dB(A)'; %>
 <div class="page">
+  <div class="date">Date: <%= cert.displayDate %></div>
 
-  <!-- HEADER -->
-  <div class="header">
-    <div>
-      <div class="company-name"><%= settings.company_name %></div>
-      <div class="company-info">
-        GSTIN : <%= settings.company_gstin %><br>
-        Auth. Dealer - <%= settings.dealer_of %><br>
-        <%= settings.company_address %>
-      </div>
-    </div>
-    <div class="logo-area">
-      <% if (bullLogoB64) { %>
-        <img src="<%= bullLogoB64 %>" class="bull-logo-img" alt="Bull">
-      <% } else { %>
-        <div><div class="bull-logo-text">&#9679; BULL</div><div class="bull-sub">CONSTRUCTION EQUIPMENT</div></div>
-      <% } %>
-    </div>
+  <div class="titles">
+    <b>Form 22</b>
+    <div>[Refer rule 47(1)(g)]</div>
+    <div>ROAD-WORTHINESS CERTIFICATE</div>
+    <div>For Compliance to Emission and Noise Standards</div>
+    <small>(To be issued by the Manufacturer or Importer or Registered Association in case of E-rickshaw or E-cart, along with the vehicle)</small>
   </div>
 
-  <div class="dated">Dated : <%= cert.displayDate %></div>
+  <p>It is certified that the following vehicle complies with the provisions of the Motor Vehicles Act, 1988, and the rules made thereunder:</p>
 
-  <!-- TITLE -->
-  <div class="form-title">FORM - 22</div>
-  <div class="rules-ref">(See Rules 47(g), 115A, 124, 126A, 127)</div>
-  <div class="cert-title">
-    INITIAL CERTIFICATE OF COMPLIANCE WITH POLLUTION STANDARDS,<br>
-    SAFETY STANDARDS OF COMPONENTS AND ROAD WORTHINESS
-  </div>
+  <div class="item" style="margin-top:6px"><span>1.</span><span>Model/Commercial Name of the vehicle: &nbsp; <b><%= cert.model %></b></span></div>
+  <div class="item"><span>2.</span><span>PIN number: &nbsp; <b>*<%= cert.pin_number %>*</b></span></div>
+  <div class="item"><span>3.</span><span>Chassis no: &nbsp; <b><%= cert.chassis_number %></b></span></div>
+  <div class="item"><span>4.</span><span>(Example: - Vehicle Identification Number (VIN) or ATIN or PIN/Trailer Identification Number etc)</span></div>
+  <div class="item"><span>5.</span><span>Engine number (Motor number, in case of Battery-Operated Vehicles): <b><%= cert.engine_number %></b></span></div>
+  <div class="item"><span>6.</span><span>Applicable Emission norms: <b><%= cert.norms %></b></span></div>
+  <div class="item"><span>7.</span><span>Emission, Sound Level for Horn and Pass by noise values of the above vehicle model, obtained during Type Approval Testing as per Central Motor Vehicle Rules, 1989 are given below:</span></div>
+  <div class="sub"><span>(i)</span><span>Type Approval certificate No.: <b><%= cert.approval_no && cert.approval_no !== '-' ? cert.approval_no : BLANK %></b></span></div>
+  <div class="sub"><span>(ii)</span><span>Type of Fuel: <b><%= cert.fuel %></b></span></div>
+  <div class="sub"><span>(iii)</span><span>Emission values for vehicles:</span></div>
 
-  <!-- CERTIFICATION PARAGRAPH -->
-  <div class="cert-para">
-    Certified that <b><%= cert.model %></b> bearing
-    <% if (cert.chassis_number) { %>Chassis No., <b><%= cert.chassis_number %></b> <% } %>Serial No., <b><%= cert.serial_number %></b> and
-    Engine No., <b><%= cert.engine_number %></b> complies with the provisions of the Motor Vehicle
-    Act, 1988 and the Rules made there under. <b><%= cert.norms %> Certified.</b>
-  </div>
-
-  <!-- PARAMETER TABLE -->
-  <table class="param">
-    <tr><td class="lbl"><b>Parameter</b></td><td class="val"></td></tr>
-    <tr><td class="lbl">Carbon Monoxide</td><td class="val">5.00</td></tr>
-    <tr><td class="lbl">Zhydro</td><td class="val">NOT APPLICABLE</td></tr>
-    <tr><td class="lbl">Non-Methane HC</td><td class="val">NOT APPLICABLE</td></tr>
-    <tr><td class="lbl">Nox, if applicable</td><td class="val">NOT APPLICABLE</td></tr>
-    <tr><td class="lbl">HC + Nox, if applicable</td><td class="val">4.70</td></tr>
-    <tr><td class="lbl">PM</td><td class="val">0.40</td></tr>
+  <div class="cap"><b>TABLE</b><br>Positive Ignition Engine or Compression Ignition Engine Vehicle</div>
+  <table>
+    <colgroup><col style="width:9%"><col style="width:33%"><col style="width:30%"><col style="width:28%"></colgroup>
+    <tr><th>Sr. No</th><th>Pollutant (as applicable)</th><th>Units (as applicable)</th><th>Value (up to 3 No. decimal places)</th></tr>
+    <tr class="nums"><td>(1)</td><td>(2)</td><td>(3)</td><td>(4)</td></tr>
+    <% POLLUTANTS.forEach(([k, no, name, unit]) => { %><tr><td><%= no %></td><td><%= name %></td><td><%= unit %></td><td><%= cert[k] || '-' %></td></tr><% }) %>
   </table>
 
-  <!-- SIGNATORY -->
-  <div class="signatory">
-    <div class="for-co">For <%= settings.company_name %></div>
-    <div class="role">(Authorized Signatory)</div>
-  </div>
+  <div class="sub" style="margin-top:4px"><span>(iv)</span><span>Noise level (as applicable):</span></div>
+  <div class="noise"><span>(a)</span><span>Horn (for all vehicles other than agricultural tractors and construction equipment vehicle) as installed on the vehicle: <b><%= cert.horn && cert.horn !== '-' ? cert.horn : 'Not applicable' %></b> dB(A).</span></div>
+  <div class="noise"><span>(b)</span><span>Pass by or Bystander’s position: <b><%= noise(cert.passby) %>;</b></span></div>
+  <div class="noise"><span>(c)</span><span>Driver-perceived or Operator’s ear level (as applicable for agricultural tractors and construction equipment vehicles): <b><%= noise(cert.ear) %>.</b></span></div>
 
-  <!-- FOOTER -->
-  <div class="footer">
-    <div><%= settings.company_address %></div>
-    <div>
-      <% if (settings.company_phone_sales) { %>Sales : <%= settings.company_phone_sales %> &nbsp; <% } %>
-      <% if (settings.company_phone_service) { %>Service : <%= settings.company_phone_service %> &nbsp; <% } %>
-      <% if (settings.company_email) { %>Email : <%= settings.company_email %><% } %>
-    </div>
-  </div>
-
+  <div class="sign">(Signature of Manufacturer)</div>
 </div>
 </body>
 </html>

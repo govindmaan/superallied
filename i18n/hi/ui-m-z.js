@@ -1,5 +1,13 @@
 // Screen text M–Z, plus fragments and symbols-led labels
 module.exports = {
+  "Model, Chassis Number and Engine Number are required.": "मॉडल, चेसिस नंबर और इंजन नंबर ज़रूरी हैं।",
+  "New model: blank fields print the default values.": "नया मॉडल: खाली फ़ील्ड में डिफ़ॉल्ट मान छपेंगे।",
+  "Operator's ear level noise, dB(A)": "ऑपरेटर के कान के पास ध्वनि, dB(A)",
+  "Pass by / bystander noise, dB(A)": "पास से गुजरने की ध्वनि, dB(A)",
+  "Type of Fuel": "ईंधन का प्रकार",
+  "Type Approval certificate No.": "टाइप अप्रूवल प्रमाणपत्र नंबर",
+  "Type approval of this model": "इस मॉडल का टाइप अप्रूवल",
+  "PIN Number": "PIN नंबर",
   'No DSE found for this report.': 'इस रिपोर्ट के लिए कोई DSE नहीं मिला।',
   'Selected dates': 'चुनी हुई तारीखें',
   'Pending for visit': 'विज़िट बाकी',

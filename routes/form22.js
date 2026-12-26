@@ -1,45 +1,38 @@
 const express = require('express');
+const fs      = require('fs');
+const path    = require('path');
 const router  = express.Router();
-const { getSettings } = require('../db');
-const { generatePDF } = require('../pdf');
+const { auditLog } = require('../db');
+const { generatePDFWithLetterhead } = require('../pdf');
+const f22 = require('../lib/form22');
 
-router.get('/', (req, res) => {
-  res.render('form22', { title: 'Form 22' });
-});
+// The manufacturer's letterpad (Bull Machines, one-page A4 PDF). The certificate
+// is only ever printed on it.
+const LETTERPAD_PATH = path.join(__dirname, '..', 'Form 22 Letterpad.pdf');
+
+const show = (res, form = {}, error = '') => res.status(error ? 400 : 200).render('form22', { title: 'Form 22', form, error,
+  DEFAULTS: f22.DEFAULTS, POLLUTANTS: f22.POLLUTANTS, MODEL_FIELDS: f22.MODEL_FIELDS, saved: f22.savedModels(), catalog: f22.catalogModels() });
+
+router.get('/', (req, res) => show(res));
 
 router.post('/pdf', async (req, res) => {
-  const f = req.body;
-  if (!f.model?.trim() || !f.engine_number?.trim() || !f.serial_number?.trim()) {
-    req.session.flash = { error: 'Model, Engine Number and Serial Number are required.' };
-    return res.redirect('/form-22');
-  }
-
-  const [y, m, d] = (f.date || '').split('-');
-  const displayDate = (y && m && d) ? `${d}.${m}.${y}` : new Date().toLocaleDateString('en-GB').split('/').join('.');
-
-  const cert = {
-    displayDate,
-    model: f.model.trim(),
-    chassis_number: (f.chassis_number || '').trim(),
-    serial_number: f.serial_number.trim(),
-    engine_number: f.engine_number.trim(),
-    norms: (f.norms || 'BS V CEV').trim(),
-  };
-
-  const settings = getSettings();
-  const html = await new Promise((resolve, reject) =>
-    res.app.render('form22-pdf', { cert, settings, bullLogoB64: req.app.locals.bullLogoB64 },
-      (err, h) => err ? reject(err) : resolve(h)));
+  const { entered, cert, error } = f22.parse(req.body);
+  if (error) return show(res, entered, error);     // keeps everything typed
 
   try {
-    const pdfBuffer = await generatePDF(html);
+    if (!fs.existsSync(LETTERPAD_PATH)) throw new Error('Form 22 letterpad file is missing');
+    const html = await new Promise((resolve, reject) =>
+      res.app.render('form22-pdf', { cert, POLLUTANTS: f22.POLLUTANTS },
+        (err, h) => err ? reject(err) : resolve(h)));
+    const pdfBuffer = await generatePDFWithLetterhead(html, LETTERPAD_PATH, { fitOnePage: true, minScale: 0.7 });
+    f22.rememberModel(entered, req.session.userId);
+    auditLog(req.session.userId, 'form22_generated', 'form22', cert.chassis_number, `${cert.model}, type approval ${cert.approval_no || 'not entered'}`);
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="Form22-${cert.serial_number.replace(/[^a-zA-Z0-9]/g, '')}.pdf"`);
+    res.setHeader('Content-Disposition', `attachment; filename="Form22-${cert.chassis_number.replace(/[^a-zA-Z0-9]/g, '')}.pdf"`);
     res.send(pdfBuffer);
   } catch (err) {
     console.error('Form 22 PDF error:', err);
-    req.session.flash = { error: 'PDF generation failed. Is Puppeteer installed?' };
-    res.redirect('/form-22');
+    show(res, entered, 'PDF generation failed.');
   }
 });
 
