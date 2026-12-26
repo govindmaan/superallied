@@ -31,6 +31,7 @@
 </head>
 <body>
 <% const BLANK = '........................'; /* no value and no default: write in by hand */
+   const isNone = (v) => /^(-|na|n\/a|nil|not applicable)$/i.test(v);
    const noise = (v) => v === '-' ? 'Not applicable' : (v || BLANK) + ' dB(A)'; %>
 <div class="page">
   <div class="date">Date: <%= cert.displayDate %></div>
@@ -52,7 +53,7 @@
   <div class="item"><span>5.</span><span>Engine number (Motor number, in case of Battery-Operated Vehicles): <b><%= cert.engine_number %></b></span></div>
   <div class="item"><span>6.</span><span>Applicable Emission norms: <b><%= cert.norms %></b></span></div>
   <div class="item"><span>7.</span><span>Emission, Sound Level for Horn and Pass by noise values of the above vehicle model, obtained during Type Approval Testing as per Central Motor Vehicle Rules, 1989 are given below:</span></div>
-  <div class="sub"><span>(i)</span><span>Type Approval certificate No.: <b><%= cert.approval_no && cert.approval_no !== '-' ? cert.approval_no : BLANK %></b></span></div>
+  <div class="sub"><span>(i)</span><span>Type Approval certificate No.: <b><%= cert.approval_no && !isNone(cert.approval_no) ? cert.approval_no : BLANK %></b><% if (cert.approval_date && !isNone(cert.approval_date)) { %> &nbsp; Applicable date: <b><%= cert.approval_date %></b><% } %></span></div>
   <div class="sub"><span>(ii)</span><span>Type of Fuel: <b><%= cert.fuel %></b></span></div>
   <div class="sub"><span>(iii)</span><span>Emission values for vehicles:</span></div>
 

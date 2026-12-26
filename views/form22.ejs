@@ -31,9 +31,10 @@
     <div class="card border-0 shadow-sm mb-3">
       <div class="card-header bg-white fw-semibold"><%= t("Type approval of this model") %></div>
       <div class="card-body">
-        <div class="alert alert-info small py-2"><%= t("Type any value to print it. A field left blank prints the default shown in grey. Type - for not applicable. A blank approval number or noise level prints as a line to fill in by hand.") %></div>
+        <div class="alert alert-info small py-2"><%= t("Type any value to print it. A field left blank prints the default shown in grey. Type - for not applicable. A blank noise level prints as a line to fill in by hand.") %></div>
         <div class="row g-3 mb-3">
           <div class="col-md-4"><label class="form-label" for="approval_no"><%= t("Type Approval certificate No.") %></label><input id="approval_no" name="approval_no" class="form-control" value="<%= v('approval_no') %>" maxlength="60" placeholder="<%= DEFAULTS['approval_no'] || '' %>"></div>
+          <div class="col-md-4"><label class="form-label" for="approval_date"><%= t("Applicable date") %></label><input id="approval_date" name="approval_date" class="form-control" value="<%= v('approval_date') %>" maxlength="20" placeholder="<%= DEFAULTS['approval_date'] || '' %>"></div>
           <div class="col-md-4"><label class="form-label" for="norms"><%= t("Applicable Emission Norms") %></label><input id="norms" name="norms" class="form-control" value="<%= v('norms') %>" maxlength="60" placeholder="<%= DEFAULTS['norms'] || '' %>"></div>
           <div class="col-md-4"><label class="form-label" for="fuel"><%= t("Type of Fuel") %></label><input id="fuel" name="fuel" class="form-control" value="<%= v('fuel') %>" maxlength="60" placeholder="<%= DEFAULTS['fuel'] || '' %>"></div>
         </div>

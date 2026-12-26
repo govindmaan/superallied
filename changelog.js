@@ -9,7 +9,8 @@ module.exports = [
       { commit: '', type: 'improved', title: 'Form 22 in the new format',
         details: [
           'Form 22 now prints on the Bull Machines letterpad as the Road-Worthiness Certificate under rule 47(1)(g), with the emission table and noise levels.',
-          'Every field can be typed. A field left blank prints the default value shown in grey. A blank type approval number or noise level prints as a line to fill in by hand.',
+          'Every field can be typed. A field left blank prints the default value shown in grey. A blank noise level prints as a line to fill in by hand.',
+          'Type approval number GATN 0003 (applicable date 19.09.2024) and Bharat Stage V (CEV) now print by default.',
           'What you type for a model is remembered and fills in the next time you choose it. Check it before generating.',
           'Chassis number is now required. PIN number is the same as the chassis number unless you enter another one.',
         ],

@@ -43,9 +43,11 @@ test('the certificate prints what was typed', async () => {
 test('blank fields print the defaults; - overrides a default', async () => {
   const bare = { model: 'M', chassis_number: 'C', engine_number: 'E' };
   const html = await render(bare);
-  for (const s of ['<td>5.00</td>', '<td>4.70</td>', '<td>0.40</td>', 'Bharat stage V (CEV)', 'Diesel']) assert.ok(html.includes(s), s);
+  for (const s of ['<td>5.00</td>', '<td>4.70</td>', '<td>0.40</td>', 'Bharat Stage V (CEV)', 'Diesel', 'GATN 0003', '19.09.2024']) assert.ok(html.includes(s), s);
   assert.equal((html.match(/<td>-<\/td>/g) || []).length, 7);
   assert.match(html, /ear level[^<]*<b>\.+ dB\(A\)\.<\/b>/);          // no default: a line to fill in
+  const own = await render({ ...bare, approval_no: 'OTHER-1' });
+  assert.ok(own.includes('OTHER-1') && !own.includes('19.09.2024'));   // the default date is GATN 0003's own
   const over = await render({ ...bare, pm: '-', passby: 'NA' });
   assert.ok(!over.includes('0.40') && over.includes('Bystander’s position: <b>Not applicable;</b>'));
 });
